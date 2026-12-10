@@ -587,6 +587,28 @@
     damagedVehicleState: artillerymod_1
     gunnerZoomBonus: 1
 
+# EW suite (MVP РЭБ 2026-12-10): LWR о пуске ПТУР в секторе + 1 авто-дым; не полный jammer.
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankEwSuite
+  name: tank EW suite
+  description: A laser-warning receiver and a single automatic smoke charge. Warns the crew of an ATGM launch in the forward arc and pops a brief stern smoke. Takes the place of the smoke dischargers — not a full onboard jammer.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: warray
+  - type: DHHardpoint
+    slot: Support
+    families: [ TankRepublic, TankEmpire ]
+    maxIntegrity: 200
+    integrity: 200
+    damageShare: 0.08
+    vehicleState: warray_0
+    damagedVehicleState: warray_1
+    ewSuite: true
+    autoSmokeCharges: 1
+    autoSmokeRemaining: 1
+
 # ------------------------------------------------------------------ ящики боеприпасов
 
 - type: entity

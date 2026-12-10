@@ -67,8 +67,11 @@ dh-ew-log-point-stop = Pinpoint scan released.
 dh-ew-log-point-power = Pinpoint scan lost: out of power.
 dh-ew-log-breached = Camouflage field at ({$x}, {$y}) broken!
 dh-ew-breached-announce = Enemy camouflage field at ({$x}, {$y}) broken — scans see what is under it.
-dh-ew-log-jam = Jamming ({$x}, {$y}) for {$seconds} s.
+dh-ew-log-jam = Jamming ({$tier}) at ({$x}, {$y}) for {$seconds} s.
 dh-ew-log-decoy = False signatures near ({$x}, {$y}).
+dh-ew-tier-radio = Radio
+dh-ew-tier-noise = Noise
+dh-ew-tier-hard = Hard
 dh-ew-log-designate = Target designated: mark {$code} at ({$x}, {$y}).
 dh-ew-log-designate-no-data = No scan data near the point — cannot designate.
 dh-ew-breach-progress = Breaking the field: {$percent}%
@@ -96,7 +99,8 @@ dh-ew-being-scanned = A dry crackle in your headset: the area is being scanned.
 
 ## Tactical map
 dh-tacmap-scan-sector = Enemy scan: {$mode}
-dh-tacmap-jam-zone = Jamming
+dh-tacmap-jam-zone = Jamming ({$tier})
+dh-tacmap-jam-bearing = DF: jam ({$tier})
 dh-tacmap-bearing = ~{$distance} m
 
 ## Post window
@@ -116,6 +120,7 @@ dh-ew-ui-point-stop = Release
 dh-ew-ui-passive-on = Signals intercept: ON
 dh-ew-ui-passive-off = Signals intercept: off
 dh-ew-ui-designate = Designate ({$cost})
+dh-ew-ui-jam-tier = Mode: {$tier} (cycle)
 dh-ew-ui-jam = Jam ({$cost})
 dh-ew-ui-decoy = False targets ({$cost})
 dh-ew-ui-log = Log

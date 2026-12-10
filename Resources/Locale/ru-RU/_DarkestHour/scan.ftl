@@ -67,8 +67,11 @@ dh-ew-log-point-stop = Точечный скан снят.
 dh-ew-log-point-power = Точечный скан сорван: кончилась мощность.
 dh-ew-log-breached = Маскировочное поле в ({$x}, {$y}) пробито!
 dh-ew-breached-announce = Маскировочное поле противника в ({$x}, {$y}) пробито — сканы видят, что под ним.
-dh-ew-log-jam = РЭБ по ({$x}, {$y}) на {$seconds} с.
+dh-ew-log-jam = РЭБ ({$tier}) по ({$x}, {$y}) на {$seconds} с.
 dh-ew-log-decoy = Ложные сигнатуры у ({$x}, {$y}).
+dh-ew-tier-radio = Радио
+dh-ew-tier-noise = Шум
+dh-ew-tier-hard = Жёсткий
 dh-ew-log-designate = Целеуказание: метка {$code} в ({$x}, {$y}).
 dh-ew-log-designate-no-data = Нет данных скана рядом с точкой — целеуказание невозможно.
 dh-ew-breach-progress = Пробитие поля: {$percent}%
@@ -96,7 +99,8 @@ dh-ew-being-scanned = В наушниках сухой треск: район с
 
 ## Тактическая карта
 dh-tacmap-scan-sector = Скан противника: {$mode}
-dh-tacmap-jam-zone = РЭБ
+dh-tacmap-jam-zone = РЭБ ({$tier})
+dh-tacmap-jam-bearing = Пеленг: РЭБ ({$tier})
 dh-tacmap-bearing = ~{$distance} м
 
 ## Окно поста
@@ -116,6 +120,7 @@ dh-ew-ui-point-stop = Снять
 dh-ew-ui-passive-on = Пассивный перехват: ВКЛ
 dh-ew-ui-passive-off = Пассивный перехват: выкл
 dh-ew-ui-designate = Целеуказание ({$cost})
+dh-ew-ui-jam-tier = Режим: {$tier} (сменить)
 dh-ew-ui-jam = РЭБ ({$cost})
 dh-ew-ui-decoy = Ложные цели ({$cost})
 dh-ew-ui-log = Журнал

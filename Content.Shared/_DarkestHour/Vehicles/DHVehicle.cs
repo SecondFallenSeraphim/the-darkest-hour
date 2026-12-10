@@ -80,6 +80,18 @@ public sealed partial class DHVehicleComponent : Component
     [DataField]
     public EntProtoId SmokeAction = "DHActionVehicleSmoke";
 
+    /// <summary>Бортовой EW suite (LWR + авто-дым): ставится Support-модулем.</summary>
+    [ViewVariables]
+    public bool EwSuite;
+
+    /// <summary>Сектор LWR от носа машины, градусов в обе стороны.</summary>
+    [DataField]
+    public float EwLwrHalfAngle = 60f;
+
+    /// <summary>Дальность LWR, метров.</summary>
+    [DataField]
+    public float EwLwrRange = 40f;
+
     /// <summary>Слои спрайта, которые поворачиваются вместе с башней.</summary>
     [DataField]
     public List<string> TurretLayers = new() { "turret", "primary" };

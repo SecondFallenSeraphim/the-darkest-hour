@@ -503,7 +503,7 @@
     options:
       Primary: [ DHHardpointTankRepublicCannon, DHHardpointTankRepublicRailgun ]
       Secondary: [ DHHardpointTankRepublicCoaxMG, DHHardpointTankRepublicHJ35 ]
-      Support: [ DHHardpointTankRepublicSmoke, DHHardpointTankSensorArray, DHHardpointTankOverdrive, DHHardpointTankArtilleryModule ]
+      Support: [ DHHardpointTankRepublicSmoke, DHHardpointTankSensorArray, DHHardpointTankOverdrive, DHHardpointTankArtilleryModule, DHHardpointTankEwSuite ]
     starting:
       Primary: DHHardpointTankRepublicCannon
       Secondary: DHHardpointTankRepublicCoaxMG
@@ -600,7 +600,7 @@
     options:
       Primary: [ DHHardpointTankEmpireCannon, DHHardpointTankEmpireAutocannon, DHHardpointTankEmpireFlamer ]
       Secondary: [ DHHardpointTankEmpireCupolaMG, DHHardpointTankEmpireTOW, DHHardpointTankEmpireGrenadeLauncher ]
-      Support: [ DHHardpointTankEmpireSmoke, DHHardpointTankSensorArray, DHHardpointTankOverdrive, DHHardpointTankArtilleryModule ]
+      Support: [ DHHardpointTankEmpireSmoke, DHHardpointTankSensorArray, DHHardpointTankOverdrive, DHHardpointTankArtilleryModule, DHHardpointTankEwSuite ]
     starting:
       Primary: DHHardpointTankEmpireCannon
       Secondary: DHHardpointTankEmpireCupolaMG

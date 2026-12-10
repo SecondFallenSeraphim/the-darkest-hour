@@ -53,8 +53,8 @@ public sealed partial class DHHeavyGunSystem
     /// </summary>
     public bool RadarWorking(EntityUid uid, DHRadarComponent radar)
     {
-        // РЭБ противника в секторе РЛС слепит её (пост РЭР, решение автора 2026-12-03).
-        return radar.Active && !Unpowered(uid) && !_ewRadar.Jammed(uid, radar.Faction);
+        // HardJam слепит РЛС полностью; RadarNoise оставляет её «живой», но портит блитпы на tacmap.
+        return radar.Active && !Unpowered(uid) && !_ewRadar.HardJammed(uid, radar.Faction);
     }
 
     /// <summary>Есть ли живая РЛС своей стороны на том же гриде (корабль) или той же карте (поверхность).</summary>
@@ -87,10 +87,15 @@ public sealed partial class DHHeavyGunSystem
         return map;
     }
 
-    /// <summary>Множитель шанса ПВО: 1 с РЛС, меньше — вслепую.</summary>
+    /// <summary>Множитель шанса ПВО: 1 с РЛС, меньше — вслепую; RadarNoise дополнительно режет шанс.</summary>
     private float RadarFactor(EntityUid uid)
     {
-        return RadarCovers(uid) ? 1f : RadarBlindFactor;
+        var factor = RadarCovers(uid) ? 1f : RadarBlindFactor;
+        var faction = FactionOf(uid);
+        if (_ewRadar.JamTierAt(uid, faction) == Content.Shared._DarkestHour.Recon.DHJamTier.RadarNoise)
+            factor *= 0.65f;
+
+        return factor;
     }
 
     /// <summary>

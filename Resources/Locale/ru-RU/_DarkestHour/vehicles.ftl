@@ -36,6 +36,10 @@ dh-hardpoint-slot-wheels = колёса / гусеницы
 dh-hardpoint-slot-port-left = левый порт
 dh-hardpoint-slot-port-right = правый порт
 
+## EW suite (LWR + авто-дым)
+dh-vehicle-ew-lwr-atgm = Пуск ПТУР в секторе!
+dh-vehicle-ew-auto-smoke = Авто-дым отстрелян.
+
 # Экипаж (DHVehicleServerSystem.Crew)
 dh-vehicle-locked = Люки заперты изнутри.
 dh-vehicle-verb-lock = Запереть люки

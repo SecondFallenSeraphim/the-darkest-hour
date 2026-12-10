@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Server._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Levels;
+using Content.Shared._DarkestHour.Recon;
 using Content.Shared.Popups;
 using Content.Shared.Radio;
 using Robust.Shared.Timing;
@@ -9,9 +10,9 @@ using Robust.Shared.Timing;
 namespace Content.Server._DarkestHour.Recon;
 
 /// <summary>
-/// Радиоэлектронная обстановка поля боя (решения автора 2026-12-03): зоны РЭБ (глушат рации противника, у Империи —
-/// ещё и РЛС Республики), ложные цели, засечённые противником сканы и перехваченные радиопередачи. Хранит их и
-/// отвечает на вопросы «заглушено ли», «есть ли тут обманка»; ставят их посты РЭР (DHScanSystem).
+/// Радиоэлектронная обстановка поля боя (решения автора 2026-12-03 / MVP углубления 2026-12-10): зоны РЭБ с уровнями
+/// RadioOnly → RadarNoise → HardJam (глушат рации; HardJam ещё слепит РЛС; RadarNoise портит блитпы), ложные цели,
+/// засечённые сканы и перехваченные радиопередачи. Ставят их посты РЭР (DHScanSystem).
 /// Координаты — мировые, карта — земля стопки Z-уровней (уровни одной поверхности считаются одним полем боя).
 /// </summary>
 public sealed partial class DHElectronicWarfareSystem : EntitySystem
@@ -35,6 +36,9 @@ public sealed partial class DHElectronicWarfareSystem : EntitySystem
         public Vector2 Center;
         public float Radius;
         public TimeSpan Until;
+
+        /// <summary>Уровень помех (мягкая деградация вместо бинарного jam).</summary>
+        public DHJamTier Tier = DHJamTier.HardJam;
     }
 
     public sealed class Decoy
@@ -114,8 +118,12 @@ public sealed partial class DHElectronicWarfareSystem : EntitySystem
 
     #region РЭБ
 
-    public void AddJam(DHAssaultFaction by, EntityUid ground, Vector2 center, float radius, TimeSpan duration)
+    public void AddJam(DHAssaultFaction by, EntityUid ground, Vector2 center, float radius, TimeSpan duration,
+        DHJamTier tier = DHJamTier.HardJam)
     {
+        if (tier <= DHJamTier.None)
+            tier = DHJamTier.HardJam;
+
         _zones.Add(new Zone
         {
             By = by,
@@ -123,31 +131,56 @@ public sealed partial class DHElectronicWarfareSystem : EntitySystem
             Center = center,
             Radius = radius,
             Until = _timing.CurTime + duration,
+            Tier = tier,
         });
     }
 
-    /// <summary>Сущность стороны <paramref name="victim"/> в зоне РЭБ противника.</summary>
+    /// <summary>
+    /// Сущность стороны <paramref name="victim"/> в зоне РЭБ противника любого уровня (RadioOnly+).
+    /// Для раций и «есть ли помехи здесь»; для слепого РЛС/ПВО используйте <see cref="HardJammed"/>.
+    /// </summary>
     public bool Jammed(EntityUid uid, DHAssaultFaction? victim)
     {
+        return JamTierAt(uid, victim) >= DHJamTier.RadioOnly;
+    }
+
+    /// <summary>HardJam: слепит РЛС и бьёт по проводному ПТУР (прежнее поведение бинарного jam).</summary>
+    public bool HardJammed(EntityUid uid, DHAssaultFaction? victim)
+    {
+        return JamTierAt(uid, victim) >= DHJamTier.HardJam;
+    }
+
+    /// <summary>Наивысший уровень помех противника в точке сущности (или <see cref="DHJamTier.None"/>).</summary>
+    public DHJamTier JamTierAt(EntityUid uid, DHAssaultFaction? victim)
+    {
         if (_zones.Count == 0 || !Exists(uid))
-            return false;
+            return DHJamTier.None;
 
         var xform = Transform(uid);
         if (Ground(xform.MapUid) is not { } ground)
-            return false;
+            return DHJamTier.None;
 
-        var position = _transform.GetWorldPosition(xform);
+        return JamTierAt(ground, _transform.GetWorldPosition(xform), victim);
+    }
+
+    /// <summary>Наивысший уровень помех противника в мировой точке на земле стопки.</summary>
+    public DHJamTier JamTierAt(EntityUid ground, Vector2 position, DHAssaultFaction? victim)
+    {
+        var best = DHJamTier.None;
         var now = _timing.CurTime;
         foreach (var zone in _zones)
         {
-            if (zone.Until > now && zone.Ground == ground && zone.By != victim &&
-                Vector2.Distance(zone.Center, position) <= zone.Radius)
+            if (zone.Until <= now || zone.Ground != ground || zone.By == victim ||
+                Vector2.Distance(zone.Center, position) > zone.Radius)
             {
-                return true;
+                continue;
             }
+
+            if (zone.Tier > best)
+                best = zone.Tier;
         }
 
-        return false;
+        return best;
     }
 
     /// <summary>Сторона говорящего: сам источник радио или тот, на ком он надет.</summary>

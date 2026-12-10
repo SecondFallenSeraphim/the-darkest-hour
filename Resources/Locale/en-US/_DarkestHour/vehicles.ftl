@@ -36,6 +36,10 @@ dh-hardpoint-slot-wheels = wheels / tracks
 dh-hardpoint-slot-port-left = left port
 dh-hardpoint-slot-port-right = right port
 
+## EW suite (LWR + auto-smoke)
+dh-vehicle-ew-lwr-atgm = ATGM launch in sector!
+dh-vehicle-ew-auto-smoke = Auto-smoke discharged.
+
 # Crew (DHVehicleServerSystem.Crew)
 dh-vehicle-locked = The hatches are locked from inside.
 dh-vehicle-verb-lock = Lock the hatches

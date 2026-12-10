@@ -51,12 +51,19 @@ public sealed partial class DHVehicleServerSystem
         SubscribeLocalEvent<DHVehicleHardpointsComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
         SubscribeLocalEvent<DHVehicleHardpointsComponent, ExaminedEvent>(OnHardpointsExamined);
 
+        SubscribeLocalEvent<DHHardpointComponent, MapInitEvent>(OnModuleMapInit);
         SubscribeLocalEvent<DHHardpointComponent, InteractUsingEvent>(OnModuleInteractUsing);
         SubscribeLocalEvent<DHHardpointComponent, DHHardpointRepairDoAfterEvent>(OnModuleRepairDoAfter);
         SubscribeLocalEvent<DHHardpointComponent, ExaminedEvent>(OnModuleExamined);
     }
 
     #region Установка и снятие
+
+    private void OnModuleMapInit(Entity<DHHardpointComponent> ent, ref MapInitEvent args)
+    {
+        if (ent.Comp.EwSuite && ent.Comp.AutoSmokeRemaining <= 0)
+            ent.Comp.AutoSmokeRemaining = Math.Max(1, ent.Comp.AutoSmokeCharges);
+    }
 
     private void OnHardpointsMapInit(Entity<DHVehicleHardpointsComponent> ent, ref MapInitEvent args)
     {
@@ -616,6 +623,7 @@ public sealed partial class DHVehicleServerSystem
         var canDrive = false;
         var speed = 1f;
         var smoke = false;
+        var ewSuite = false;
         var driveBoost = 1f;
         var fireRate = 1f;
         var spread = 1f;
@@ -643,6 +651,9 @@ public sealed partial class DHVehicleServerSystem
                 // Модули поддержки работают, пока целы.
                 if (!m.Comp.Broken)
                 {
+                    if (m.Comp.EwSuite)
+                        ewSuite = true;
+
                     driveBoost *= m.Comp.DriveSpeedMultiplier;
                     fireRate *= m.Comp.FireRateMultiplier;
                     spread *= m.Comp.SpreadMultiplier;
@@ -693,7 +704,10 @@ public sealed partial class DHVehicleServerSystem
             canDrive = true;
 
         if (vehicle != null && ent.Comp.Slots.ContainsKey(DHHardpointSlot.Support))
+        {
             vehicle.Smoke = smoke;
+            vehicle.EwSuite = ewSuite;
+        }
 
         speed *= driveBoost;
         if (Math.Abs(ent.Comp.GunFireRateMultiplier - fireRate) > 0.001f ||

@@ -186,6 +186,7 @@ public sealed partial class DHScanSystem : EntitySystem
             subs.Event<DHEWActionMessage>(OnAction);
             subs.Event<DHEWStopPointMessage>(OnStopPoint);
             subs.Event<DHEWPassiveMessage>(OnPassive);
+            subs.Event<DHEWJamTierMessage>(OnJamTier);
             subs.Event<DHTacticalMapRequestMessage>(OnTerrainRequest);
         });
     }
@@ -777,12 +778,15 @@ public sealed partial class DHScanSystem : EntitySystem
                 break;
             case DHEWAbility.Jam:
             {
-                if (where.Side is not { } faction || !Spend(ent, comp.JamCost))
+                var tier = comp.SelectedJamTier <= DHJamTier.None ? DHJamTier.HardJam : comp.SelectedJamTier;
+                var jamCost = JamCostOf(comp, tier);
+                if (where.Side is not { } faction || !Spend(ent, jamCost))
                     break;
 
-                _ew.AddJam(faction, ground, point, comp.JamRadius, comp.JamTime);
+                _ew.AddJam(faction, ground, point, comp.JamRadius, comp.JamTime, tier);
                 AddLog(ent, Loc.GetString("dh-ew-log-jam", ("x", (int) point.X), ("y", (int) point.Y),
-                    ("seconds", (int) comp.JamTime.TotalSeconds)));
+                    ("seconds", (int) comp.JamTime.TotalSeconds),
+                    ("tier", Loc.GetString(JamTierLoc(tier)))));
                 break;
             }
             case DHEWAbility.Decoy:
@@ -825,6 +829,40 @@ public sealed partial class DHScanSystem : EntitySystem
         }
 
         UpdateUi(ent);
+    }
+
+    private void OnJamTier(Entity<DHEWConsoleComponent> ent, ref DHEWJamTierMessage args)
+    {
+        if ((ent.Comp.Abilities & DHEWAbility.Jam) == 0)
+            return;
+
+        ent.Comp.SelectedJamTier = ent.Comp.SelectedJamTier switch
+        {
+            DHJamTier.RadioOnly => DHJamTier.RadarNoise,
+            DHJamTier.RadarNoise => DHJamTier.HardJam,
+            _ => DHJamTier.RadioOnly,
+        };
+        UpdateUi(ent);
+    }
+
+    private static float JamCostOf(DHEWConsoleComponent comp, DHJamTier tier)
+    {
+        return tier switch
+        {
+            DHJamTier.RadioOnly => comp.JamRadioCost,
+            DHJamTier.RadarNoise => comp.JamNoiseCost,
+            _ => comp.JamCost,
+        };
+    }
+
+    public static string JamTierLoc(DHJamTier tier)
+    {
+        return tier switch
+        {
+            DHJamTier.RadioOnly => "dh-ew-tier-radio",
+            DHJamTier.RadarNoise => "dh-ew-tier-noise",
+            _ => "dh-ew-tier-hard",
+        };
     }
 
     private bool Spend(Entity<DHEWConsoleComponent> ent, float cost)
@@ -1271,8 +1309,11 @@ public sealed partial class DHScanSystem : EntitySystem
             PointStartCost = comp.PointStartCost,
             PointDrain = comp.PointDrain,
             DesignateCost = comp.DesignateCost,
-            JamCost = comp.JamCost,
+            JamCost = JamCostOf(comp, comp.SelectedJamTier <= DHJamTier.None ? DHJamTier.HardJam : comp.SelectedJamTier),
+            JamRadioCost = comp.JamRadioCost,
+            JamNoiseCost = comp.JamNoiseCost,
             DecoyCost = comp.DecoyCost,
+            SelectedJamTier = comp.SelectedJamTier <= DHJamTier.None ? DHJamTier.HardJam : comp.SelectedJamTier,
             Log = new List<string>(comp.Log),
         };
 

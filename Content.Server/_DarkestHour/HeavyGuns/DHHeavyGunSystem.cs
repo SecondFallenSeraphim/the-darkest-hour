@@ -885,9 +885,10 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         while (interceptors.MoveNext(out var uid, out var comp, out var xform))
         {
             // На крыше дома ПВО бьёт как с земли; под крышей и под землёй — нет.
-            // РЭБ противника (пост РЭР, контейнер РЭБ самолёта) глушит наведение ПВО.
+            // HardJam глушит наведение ПВО; RadarNoise только ухудшает шанс (см. RadarFactor).
+            var aaFaction = FactionOf(uid) ?? DHAssaultFaction.Republic;
             if (comp.AirRange <= 0f || comp.Ammo <= 0 || now < comp.NextReady || !xform.Anchored || Unpowered(uid) ||
-                _ewRadar.Jammed(uid, FactionOf(uid) ?? DHAssaultFaction.Republic) ||
+                _ewRadar.HardJammed(uid, aaFaction) ||
                 DefenceGround(uid, xform) is not { } defenceGround ||
                 !TryComp<DHPlanetSurfaceMapComponent>(defenceGround, out var surface) ||
                 _landing.GetAtmosphere(surface.System, surface.Body) is not { } sky)

@@ -7,3 +7,5 @@ dh-atgm-already-loaded = ПТУР уже заряжен.
 dh-atgm-examine-loaded = Ракета [color=green]в трубе[/color].
 dh-atgm-examine-empty = Труба [color=red]пуста[/color].
 dh-atgm-verb-fold = Сложить ПТУР
+dh-atgm-wire-jammed = Жёсткий РЭБ рвёт провод наведения — ракета летит прямо!
+dh-atgm-guidance-jammed = Жёсткий РЭБ глушит провод — ракета доворачивает вяло.
