@@ -34,7 +34,9 @@ dh-heavy-gun-targets-found = Ships in orbit within reach: {$count}.
 dh-heavy-gun-not-on-surface = The computer is not on the surface of a world: anti-orbital guns fire only from the ground.
 dh-heavy-gun-no-bodies = No world with known surface coordinates within {$range} below.
 dh-heavy-gun-bodies-found = Choose the world and the coordinates on its surface.
+dh-heavy-gun-bodies-orbit = Orbit λ={$longitude}°, coverage arc {$arc}°. The aim point must lie in that arc.
 dh-heavy-gun-not-in-orbit = The ship is not in orbit of a world: naval artillery fires only from orbit.
+dh-heavy-gun-orbit-out-of-arc = Target is outside the carrier's orbital coverage arc. Change longitude with a maneuver.
 
 dh-heavy-gun-ui-title = Fire control
 dh-heavy-gun-ui-guns = Gun

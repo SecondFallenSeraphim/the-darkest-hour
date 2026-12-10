@@ -3,6 +3,8 @@
 dh-assault-title = Siege
 dh-assault-description = An Imperial landing carrier jumps in from a neighbouring system to storm a Republican garrison base on REP-27-7 and carry off an experimental sample. The garrison has a few minutes to dig in.
 
+dh-planet-sector-terminus = Terminus
+
 dh-assault-carrier-name = IC-3 Sovereign
 dh-celestial-rep27-7 = REP-27-7
 dh-celestial-rep27-7-desc = A hot desert world of the REP-27 system with thin but breathable air. The Republican Army Corps keeps Terminus Military Base here, its anti-orbital guns dug into a mountain massif.

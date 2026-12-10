@@ -23,7 +23,15 @@ public sealed class DHOperationMapSystem : EntitySystem
         if (TryGetCampaign(out var campaign) && campaign.Sectors.Count > 0)
             return FromCampaign(campaign);
 
-        return BuildStub();
+        // Секторы ещё stub (tacmap), но орбита уже может быть живой (S0 DHCarrierOrbitSystem).
+        var stub = BuildStub();
+        if (TryGetCampaign(out campaign))
+        {
+            stub.Orbit = CloneOrbit(campaign.Orbit);
+            stub.StatusText = Loc.GetString("dh-operation-map-status-orbit-live");
+        }
+
+        return stub;
     }
 
     private bool TryGetCampaign(out DHPlanetCampaignStateComponent campaign)
@@ -213,6 +221,8 @@ public sealed class DHOperationMapSystem : EntitySystem
             Owner = src.Owner,
             Masts = masts,
             OrbitSlots = new List<string>(src.OrbitSlots),
+            CenterAngle = src.CenterAngle,
+            HalfWidth = src.HalfWidth,
         };
     }
 
@@ -223,7 +233,10 @@ public sealed class DHOperationMapSystem : EntitySystem
             Mode = src.Mode,
             OverSector = src.OverSector,
             OrbitAngle = src.OrbitAngle,
+            AngularRate = src.AngularRate,
             CoverageHalfAngle = src.CoverageHalfAngle,
+            DisplayOrbitAltitude = src.DisplayOrbitAltitude,
+            TransitPath = new List<System.Numerics.Vector2>(src.TransitPath),
             Attitude = src.Attitude,
             ManeuverBusy = src.ManeuverBusy,
             CruiseBusy = src.CruiseBusy,

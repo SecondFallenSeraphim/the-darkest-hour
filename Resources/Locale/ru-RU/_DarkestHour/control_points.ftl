@@ -51,6 +51,7 @@ dh-operation-map-no-masts = нет мачт
 dh-operation-map-masts-more = + ещё { $count }
 dh-operation-map-status-stub = Stub: один сектор Terminus + заготовки соседей. Граф заполнит PR секторов.
 dh-operation-map-status-live = Данные кампании (DHPlanetCampaignState).
+dh-operation-map-status-orbit-live = Секторы — stub; орбита авианосца — живая (S0).
 dh-operation-map-sector-terminus = Терминус
 dh-operation-map-sector-stub-north = Сектор (север, stub)
 dh-operation-map-sector-stub-east = Сектор (восток, stub)

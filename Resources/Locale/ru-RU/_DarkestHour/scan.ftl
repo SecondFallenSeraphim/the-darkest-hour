@@ -44,8 +44,11 @@ dh-ew-status-radar = РЛС работает: пост на связи.
 dh-ew-status-no-radar = РЛС не работает — пост слеп.
 dh-ew-status-no-surface = Внизу нет поверхности для сканирования.
 dh-ew-status-orbit = С орбиты над «{$surface}»: видно всю поверхность, но слабее.
+dh-ew-status-orbit-arc = Покрытие орбиты: λ={$longitude}°, дуга {$arc}°.
 dh-ew-status-atmosphere = В атмосфере «{$surface}»: скан сильнее и точнее, пробитие поля вдвое быстрее.
 dh-ew-status-damaged = Мостик повреждён: разброс вдвое больше, мощность восстанавливается медленнее.
+dh-ew-orbit-out-of-arc = Точка вне дуги покрытия орбиты авианосца.
+dh-ew-log-orbit-out-of-arc = Отказ: точка вне дуги орбиты.
 dh-ew-mode-wide = широкий скан
 dh-ew-mode-sector = секторный скан
 dh-ew-mode-point = точечный скан

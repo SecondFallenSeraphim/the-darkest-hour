@@ -1,6 +1,18 @@
+using System.Numerics;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._DarkestHour.Assault;
+
+// Планетарная кампания Осады + орбита авианосца (tacmap stubs PR #22; S0 orbit/engines APIs).
+//
+// Соглашение координат (долгота / угол орбиты):
+//   • OrbitAngle ∈ [0, τ): радианы, 0 = +X на карте поверхности тела (восток), рост против часовой
+//     стрелки в мировых XY поверхности (стандартный Atan2(Y, X)).
+//   • «Долгота» в градусах для UI/двигателей: λ° = OrbitAngle · 180/π, нормализация [0, 360).
+//   • Точка поверхности (x, y) → угол = Atan2(y, x); покрытие = |Δangle| ≤ CoverageHalfAngle.
+//   • На карте системы маркер: body.Position + (cos θ, sin θ) · (Radius + DisplayOrbitAltitude).
+//   • Экранный ToPixel зеркалит Y только при отрисовке; мировые углы не инвертируются.
+//   • Мягкие пояса карт секторов — позже (CenterAngle / HalfWidth на секторе уже заготовлены).
 
 /// <summary>
 /// Состояние планетарной кампании Осады (сектора + орбита авианосца).
@@ -17,6 +29,18 @@ public sealed partial class DHPlanetCampaignStateComponent : Component
     /// <summary>Орбита имперского авианосца (один state на носитель).</summary>
     [DataField]
     public DHCarrierOrbitState Orbit = new();
+
+    /// <summary>Звёздная система целевой планеты (REP-27).</summary>
+    [DataField]
+    public string System = "DHSystemREP27";
+
+    /// <summary>Id небесного тела (Terminus = P7).</summary>
+    [DataField]
+    public string Body = "P7";
+
+    /// <summary>Корпус авианосца (hull), если уже заспавнен.</summary>
+    [ViewVariables]
+    public EntityUid? CarrierHull;
 }
 
 /// <summary>Сектор планеты: отдельная карта (или stub до нарезки).</summary>
@@ -52,6 +76,14 @@ public sealed partial class DHPlanetSectorEntry
     /// <summary>Слоты орбиты, с которых ОБ/РЭБ бьют этот сектор (обычно сам id).</summary>
     [DataField]
     public List<string> OrbitSlots = new();
+
+    /// <summary>Центр мягкого пояса долготы (радианы). S1 заполнит по картам.</summary>
+    [DataField]
+    public float CenterAngle;
+
+    /// <summary>Полуширина пояса (радианы). π = весь диск (stub Terminus).</summary>
+    [DataField]
+    public float HalfWidth = MathF.PI;
 }
 
 /// <summary>Мачта / флагшток / объект инфраструктуры на карте операции.</summary>
@@ -83,7 +115,7 @@ public enum DHCarrierOrbitMode : byte
     ParkedExternal,
 }
 
-/// <summary>Орбита авианосца — shared state для UI и будущих систем ОБ/ПКО/РЭБ.</summary>
+/// <summary>Орбита авианосца — shared state для UI и систем ОБ/ПКО/РЭБ / двигателей (TDH-28).</summary>
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class DHCarrierOrbitState
 {
@@ -94,13 +126,27 @@ public sealed partial class DHCarrierOrbitState
     [DataField]
     public string? OverSector;
 
-    /// <summary>Непрерывный угол на кольце вокруг планеты, радианы 0…τ (отрисовка дуги покрытия).</summary>
+    /// <summary>Непрерывный угол на кольце вокруг планеты, радианы 0…τ.</summary>
     [DataField]
     public float OrbitAngle;
 
+    /// <summary>Угловая скорость орбиты, рад/с (марш / ротация; TDH-28).</summary>
+    [DataField]
+    public float AngularRate;
+
     /// <summary>Половина угла дуги покрытия ОБ/РЭБ (радианы).</summary>
     [DataField]
-    public float CoverageHalfAngle = 0.55f;
+    public float CoverageHalfAngle = MathF.PI / 2f;
+
+    /// <summary>Высота отображаемой орбиты над радиусом тела на карте системы, м.</summary>
+    [DataField]
+    public float DisplayOrbitAltitude = 8000f;
+
+    /// <summary>
+    /// Пунктирный путь транзита в координатах звёздной системы (карта разрыва). Пусто — только кольцо.
+    /// </summary>
+    [DataField]
+    public List<Vector2> TransitPath = new();
 
     /// <summary>Курс / attitude корпуса (радианы), для турелей позже.</summary>
     [DataField]
@@ -125,4 +171,84 @@ public sealed class DHOperationMapState
 
     /// <summary>Краткий статус для легенды (локализованная строка с сервера).</summary>
     public string StatusText = string.Empty;
+}
+
+/// <summary>Математика угла орбиты / покрытия (без EntitySystem).</summary>
+public static class DHCarrierOrbitMath
+{
+    public static float Normalize(float radians)
+    {
+        var x = radians % MathF.Tau;
+        if (x < 0f)
+            x += MathF.Tau;
+        return x;
+    }
+
+    public static float NormalizeDegrees(float degrees)
+    {
+        var x = degrees % 360f;
+        if (x < 0f)
+            x += 360f;
+        return x;
+    }
+
+    public static float ToDegrees(float radians) => NormalizeDegrees(radians * (180f / MathF.PI));
+
+    public static float ToRadians(float degrees) => Normalize(degrees * (MathF.PI / 180f));
+
+    /// <summary>Кратчайшая подписанная разность to − from в (−π, π].</summary>
+    public static float Delta(float fromRad, float toRad)
+    {
+        var d = Normalize(toRad) - Normalize(fromRad);
+        if (d > MathF.PI)
+            d -= MathF.Tau;
+        else if (d <= -MathF.PI)
+            d += MathF.Tau;
+        return d;
+    }
+
+    public static float AbsDelta(float a, float b) => MathF.Abs(Delta(a, b));
+
+    public static bool InArc(float pointRad, float centerRad, float halfWidthRad)
+    {
+        if (halfWidthRad >= MathF.PI)
+            return true;
+
+        return AbsDelta(centerRad, pointRad) <= halfWidthRad;
+    }
+
+    /// <summary>Угол точки поверхности: Atan2(y, x) ∈ [0, τ). У начала координат — 0.</summary>
+    public static float SurfaceAngle(Vector2 surfaceXy)
+    {
+        if (surfaceXy.LengthSquared() < 0.0001f)
+            return 0f;
+
+        return Normalize(MathF.Atan2(surfaceXy.Y, surfaceXy.X));
+    }
+
+    public static bool Covers(DHCarrierOrbitState orbit, float surfaceAngleRad) =>
+        InArc(surfaceAngleRad, orbit.OrbitAngle, orbit.CoverageHalfAngle);
+
+    public static bool CoversPoint(DHCarrierOrbitState orbit, Vector2 surfaceXy) =>
+        Covers(orbit, SurfaceAngle(surfaceXy));
+
+    public static Vector2 OrbitMarkerPosition(Vector2 bodyPosition, float bodyRadius, float displayAltitude,
+        float orbitAngleRad)
+    {
+        var radius = bodyRadius + MathF.Max(0f, displayAltitude);
+        var a = Normalize(orbitAngleRad);
+        return bodyPosition + new Vector2(MathF.Cos(a), MathF.Sin(a)) * radius;
+    }
+
+    /// <summary>Первый сектор, чей пояс содержит угол; иначе null.</summary>
+    public static string? SectorAt(IReadOnlyList<DHPlanetSectorEntry> sectors, float orbitAngleRad)
+    {
+        foreach (var sector in sectors)
+        {
+            if (InArc(orbitAngleRad, sector.CenterAngle, sector.HalfWidth))
+                return sector.Id;
+        }
+
+        return null;
+    }
 }

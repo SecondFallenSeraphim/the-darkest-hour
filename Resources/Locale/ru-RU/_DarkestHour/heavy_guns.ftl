@@ -35,7 +35,9 @@ dh-heavy-gun-targets-found = Кораблей на орбите в зоне до
 dh-heavy-gun-not-on-surface = Компьютер не на поверхности мира: ПКО стреляет только с земли.
 dh-heavy-gun-no-bodies = Внизу в пределах {$range} нет мира с известными координатами поверхности.
 dh-heavy-gun-bodies-found = Выберите мир и координаты на его поверхности.
+dh-heavy-gun-bodies-orbit = Орбита λ={$longitude}°, дуга покрытия {$arc}°. Цель должна лежать в этой дуге.
 dh-heavy-gun-not-in-orbit = Корабль не на орбите мира: корабельная артиллерия стреляет только с орбиты.
+dh-heavy-gun-orbit-out-of-arc = Цель вне дуги покрытия орбиты авианосца. Смените долготу манёвром.
 
 dh-heavy-gun-ui-title = Управление огнём
 dh-heavy-gun-ui-guns = Орудие

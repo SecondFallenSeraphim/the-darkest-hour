@@ -51,6 +51,7 @@ dh-operation-map-no-masts = no masts
 dh-operation-map-masts-more = +{ $count } more
 dh-operation-map-status-stub = Stub: Terminus sector + neighbor placeholders. Sector graph PR will fill live data.
 dh-operation-map-status-live = Campaign data (DHPlanetCampaignState).
+dh-operation-map-status-orbit-live = Sectors are stub; carrier orbit is live (S0).
 dh-operation-map-sector-terminus = Terminus
 dh-operation-map-sector-stub-north = Sector (north, stub)
 dh-operation-map-sector-stub-east = Sector (east, stub)

@@ -44,8 +44,11 @@ dh-ew-status-radar = Radar is up: the post is online.
 dh-ew-status-no-radar = Radar is down — the post is blind.
 dh-ew-status-no-surface = No surface below to scan.
 dh-ew-status-orbit = In orbit over "{$surface}": the whole surface is in view, but weaker.
+dh-ew-status-orbit-arc = Orbit coverage: λ={$longitude}°, arc {$arc}°.
 dh-ew-status-atmosphere = In the atmosphere of "{$surface}": scans are stronger and sharper, fields break twice as fast.
 dh-ew-status-damaged = The bridge is damaged: twice the spread, power recovers slower.
+dh-ew-orbit-out-of-arc = Point is outside the carrier's orbital coverage arc.
+dh-ew-log-orbit-out-of-arc = Rejected: point outside the orbital arc.
 dh-ew-mode-wide = wide scan
 dh-ew-mode-sector = sector scan
 dh-ew-mode-point = pinpoint scan

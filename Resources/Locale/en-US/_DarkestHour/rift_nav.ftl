@@ -14,6 +14,7 @@ dh-celestial-helios-2 = Helios-2 c
 dh-rift-use-nav-console = Jumps to another star system are plotted on the rift navigation computer.
 
 dh-rift-nav-title = Rift navigation
+dh-rift-nav-carrier-orbit = {$name} · λ {$longitude}°
 dh-rift-nav-systems = Star systems
 dh-rift-nav-system-current = {$name} (here)
 dh-rift-nav-viewing = System: {$name}

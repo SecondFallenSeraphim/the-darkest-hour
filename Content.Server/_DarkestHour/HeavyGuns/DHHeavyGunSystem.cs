@@ -45,6 +45,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
     [Dependency] private Content.Server._DarkestHour.Aviation.DHAircraftSystem _aircraft = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
+    [Dependency] private DHCarrierOrbitSystem _carrierOrbit = default!;
     [Dependency] private Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem _battlefield = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private DHAssaultRuleSystem _assault = default!;
@@ -538,6 +539,39 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                Vector2.Distance(_transform.GetWorldPosition(target) - origin, body.Position) - body.Radius <= range;
     }
 
+    /// <summary>
+    /// Мягкий гейт орбиты: авианосец Осады «над» долготой орудия. Нет кампании — не гейтим.
+    /// </summary>
+    private bool OrbitAllowsAntiOrbital(EntityUid gunOrConsole, EntityUid? targetGrid)
+    {
+        if (!_carrierOrbit.HasLiveOrbit())
+            return true;
+
+        // Гейтим только удары по авианосцу Осады (корпус с орбитой кампании).
+        if (targetGrid is not { } grid)
+            return true;
+
+        var hull = _carrierDecks.HullOf(grid);
+        if (!HasComp<DHAssaultCarrierComponent>(hull))
+            return true;
+
+        return _carrierOrbit.CarrierOverGun(_transform.GetWorldPosition(gunOrConsole));
+    }
+
+    /// <summary>ОБ: точка удара в покрытии долготы авианосца.</summary>
+    private bool OrbitAllowsArtillery(EntityUid console, Vector2 surfaceAim)
+    {
+        if (!_carrierOrbit.HasLiveOrbit())
+            return true;
+
+        // Только консоли на авианосце Осады.
+        if (Transform(console).GridUid is not { } grid ||
+            !HasComp<DHAssaultCarrierComponent>(_carrierDecks.HullOf(grid)))
+            return true;
+
+        return _carrierOrbit.CoversSurfacePoint(surfaceAim);
+    }
+
     /// <summary>Артиллерия: тела под кораблём — с орбиты в пределах дальности или тело, в атмосфере которого он висит.</summary>
     private List<(DHStarSystemPrototype System, DHCelestialBody Body, float Altitude)> ArtilleryBodies(
         Entity<DHHeavyGunConsoleComponent> ent)
@@ -605,6 +639,9 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                     if (altitude > ent.Comp.OrbitalRange)
                         continue;
 
+                    if (!OrbitAllowsAntiOrbital(ent, uid))
+                        continue;
+
                     var label = _shuttle.GetIFFLabel(uid) ?? Name(uid);
                     targets.Add(new DHGunTargetEntry(GetNetEntity(uid), label, altitude));
                 }
@@ -616,6 +653,9 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                     while (hovering.MoveNext(out var uid, out _, out var xform))
                     {
                         if (xform.MapUid != atmosphereMap || !HasComp<MapGridComponent>(uid))
+                            continue;
+
+                        if (!OrbitAllowsAntiOrbital(ent, uid))
                             continue;
 
                         var label = _shuttle.GetIFFLabel(uid) ?? Name(uid);
@@ -648,9 +688,23 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 if (ent.Comp.SelectedBody == null || bodies.Find(b => b.Id == ent.Comp.SelectedBody) == null)
                     ent.Comp.SelectedBody = bodies.Count > 0 ? bodies[0].Id : null;
 
-                status2 = bodies.Count == 0
-                    ? Loc.GetString("dh-heavy-gun-no-bodies", ("range", DHCelestial.FormatDistance(ent.Comp.ArtilleryRange)))
-                    : Loc.GetString("dh-heavy-gun-bodies-found");
+                if (bodies.Count == 0)
+                {
+                    status2 = Loc.GetString("dh-heavy-gun-no-bodies",
+                        ("range", DHCelestial.FormatDistance(ent.Comp.ArtilleryRange)));
+                }
+                else if (Transform(ent).GridUid is { } artGrid &&
+                         HasComp<DHAssaultCarrierComponent>(_carrierDecks.HullOf(artGrid)) &&
+                         _carrierOrbit.TryGetOrbit(out var artOrbit))
+                {
+                    status2 = Loc.GetString("dh-heavy-gun-bodies-orbit",
+                        ("longitude", DHCarrierOrbitMath.ToDegrees(artOrbit.OrbitAngle).ToString("0")),
+                        ("arc", (DHCarrierOrbitMath.ToDegrees(artOrbit.CoverageHalfAngle) * 2f).ToString("0")));
+                }
+                else
+                {
+                    status2 = Loc.GetString("dh-heavy-gun-bodies-found");
+                }
             }
             else
             {
@@ -714,6 +768,12 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 return;
             }
 
+            if (!OrbitAllowsAntiOrbital(ent, target))
+            {
+                _popup.PopupEntity(Loc.GetString("dh-heavy-gun-orbit-out-of-arc"), ent, args.Actor);
+                return;
+            }
+
             template = new Strike { Role = DHGunRole.AntiOrbital, TargetGrid = target.Value };
         }
         else
@@ -726,6 +786,12 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 MathF.Abs(args.Position.X) > ent.Comp.TargetZone || MathF.Abs(args.Position.Y) > ent.Comp.TargetZone)
             {
                 _popup.PopupEntity(Loc.GetString("dh-heavy-gun-bad-target"), ent, args.Actor);
+                return;
+            }
+
+            if (!OrbitAllowsArtillery(ent, args.Position))
+            {
+                _popup.PopupEntity(Loc.GetString("dh-heavy-gun-orbit-out-of-arc"), ent, args.Actor);
                 return;
             }
 
@@ -916,7 +982,8 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             while (carriers.MoveNext(out var carrier, out var carrierComp, out var carrierXform))
             {
                 if (carrierComp.Downed || carrierXform.MapUid != sky ||
-                    Vector2.Distance(_transform.GetWorldPosition(carrierXform), position) > comp.AirRange)
+                    Vector2.Distance(_transform.GetWorldPosition(carrierXform), position) > comp.AirRange ||
+                    !OrbitAllowsAntiOrbital(uid, carrier))
                 {
                     continue;
                 }
