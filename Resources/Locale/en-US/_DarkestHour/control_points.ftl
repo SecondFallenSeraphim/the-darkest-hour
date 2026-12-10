@@ -30,6 +30,8 @@ dh-control-point-pvo = Air defence site
 dh-control-point-pvo-desc = Air defence intercepts strikes, the attack aircraft and dropships only while the Republic holds the site and the power plant. Gives 4 command points per minute.
 dh-control-point-rls = Radar and comms post
 dh-control-point-rls-desc = The radar shows the Republic enemy signatures while it holds the post and the power plant. Losing the post jams the garrison's common channel: only nearby radios hear it. Gives 4 command points per minute.
+dh-control-point-military-base = Military Base
+dh-control-point-military-base-desc = Republic home sector flagpole. Gives 5 command points per minute.
 
 dh-overwatch-ui-tacmap = Tactical map
 dh-tacmap-title = Tactical map
