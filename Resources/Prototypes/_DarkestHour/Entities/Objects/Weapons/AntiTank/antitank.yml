@@ -169,6 +169,9 @@
     folded: DHATGMFolded
     missile: DHMissileATGM
     missileItem: DHATGMMissile
+  # Прицел поверх проводного наведения (осада P1b).
+  - type: DHSightMode
+    zoom: 2.5
   - type: DHBackblast
     damage:
       types:

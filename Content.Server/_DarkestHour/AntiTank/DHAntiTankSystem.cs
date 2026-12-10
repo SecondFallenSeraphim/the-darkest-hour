@@ -3,6 +3,7 @@ using Content.Server._DarkestHour.Assault;
 using Content.Server._DarkestHour.Recon;
 using Content.Shared._DarkestHour.AntiTank;
 using Content.Shared._DarkestHour.Assault;
+using Content.Shared._DarkestHour.Weapons.Optics;
 using Content.Shared.Actions;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Damage.Systems;
@@ -68,6 +69,7 @@ public sealed partial class DHAntiTankSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private DHSightZoomSystem _sightZoom = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
@@ -288,6 +290,8 @@ public sealed partial class DHAntiTankSystem : EntitySystem
         ent.Comp.Aim = null;
         Dirty(ent);
         _actions.AddAction(user, ref ent.Comp.FireActionEntity, ent.Comp.FireAction, ent);
+        if (TryComp<DHSightModeComponent>(ent, out var sight))
+            _sightZoom.EnterSight(user, sight, sight.Zoom);
         _popup.PopupEntity(Loc.GetString("dh-atgm-seated"), user, user);
     }
 
@@ -296,6 +300,8 @@ public sealed partial class DHAntiTankSystem : EntitySystem
         var user = args.Buckle.Owner;
         if (ent.Comp.FireActionEntity is { } action)
             _actions.RemoveAction(user, action);
+
+        _sightZoom.ExitSight(user);
 
         ent.Comp.FireActionEntity = null;
         ent.Comp.Operator = null;

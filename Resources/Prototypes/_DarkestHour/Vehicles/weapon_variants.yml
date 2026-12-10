@@ -202,6 +202,9 @@
   - type: DHVehicleGun
     muzzleOffset: 2.2
     turret: false # пусковую ведёт командир, башню не поворачивает
+  # Прицел ПТУР (осада P1b): zoom + сетка при управлении; ракета по-прежнему F&F.
+  - type: DHSightMode
+    zoom: 2.5
   - type: BasicEntityAmmoProvider
     proto: DHVehicleMissileAT
     capacity: 2

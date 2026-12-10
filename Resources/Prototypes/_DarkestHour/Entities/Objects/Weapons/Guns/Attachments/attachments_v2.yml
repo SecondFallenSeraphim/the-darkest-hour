@@ -118,7 +118,7 @@
   parent: BaseItem
   id: DHAttachmentOpticHolo
   name: holographic sight
-  description: "A holographic sight: quick target acquisition, a little further view."
+  description: "A holographic sight: quick target acquisition with a short cursor pull (no heavy zoom-out)."
   components:
   - type: Sprite
     sprite: _DarkestHour/Objects/Weapons/Guns/Attachments/attachments.rsi
@@ -146,7 +146,7 @@
   parent: BaseItem
   id: DHAttachmentOptic3x
   name: 3x optic
-  description: "A short 3x scope. Look further while aiming with both hands."
+  description: "A short 3x scope. Shoulder the gun for a mild camera zoom-out and a short cursor pull."
   components:
   - type: Sprite
     sprite: _DarkestHour/Objects/Weapons/Guns/Attachments/attachments.rsi
@@ -162,8 +162,10 @@
     component:
     - type: CursorOffsetRequiresWield
     - type: EyeCursorOffset
-      maxOffset: 2.2
-      pvsIncrease: 0.3
+      maxOffset: 1.6
+      pvsIncrease: 0.4
+    - type: DHWieldZoom
+      zoom: 1.4
 
 - type: entity
   parent: BaseItem
