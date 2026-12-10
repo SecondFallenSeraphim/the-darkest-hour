@@ -916,11 +916,17 @@
 
 # ------------------------------------------------------------------ боеприпасы техники
 
+# Спрайты полёта — RMC-14 / cmss13 (CC-BY-SA): ltb, autocannon, bullet и т.д. Ящики уже на vehicles.rsi.
 - type: entity
   parent: DHShipBullet30mmAP
   id: DHVehicleBullet30mmAP
   categories: [ HideSpawnMenu ]
   components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/shotgun_projectiles.rsi
+    layers:
+    - state: autocannon
+      shader: unshaded
   - type: DHAntiArmor
 
 - type: entity
@@ -928,6 +934,11 @@
   id: DHVehicleBulletTankMG
   categories: [ HideSpawnMenu ]
   components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/bullet_projectiles.rsi
+    layers:
+    - state: bullet
+      shader: unshaded
   - type: Projectile
     damage:
       types:
@@ -940,6 +951,13 @@
   name: tank shell
   categories: [ HideSpawnMenu ]
   components:
+  # P0b: RMC LTB cannon flight sprite (было Mono 90mmHE).
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    scale: 1.2, 1.2
+    layers:
+    - state: ltb
+      shader: unshaded
   - type: DHVehicleShellHit # звук попадания по технике (решение автора 2026-11-26)
   - type: DHAntiArmor
     hitsToKill: # танк — 4 попадания, БТР — 3 (хамви и лодки — как БТР, класс Light с этапа ПТ-оружия)
@@ -953,6 +971,12 @@
   name: IM-30 gun shell
   categories: [ HideSpawnMenu ]
   components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    scale: 1.2, 1.2
+    layers:
+    - state: ltb
+      shader: unshaded
   - type: DHVehicleShellHit # звук попадания по технике (решение автора 2026-11-26)
   - type: Projectile
     damage:

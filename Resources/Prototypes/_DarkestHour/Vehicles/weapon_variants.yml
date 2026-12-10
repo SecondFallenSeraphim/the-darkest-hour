@@ -20,9 +20,11 @@
   - type: DHBallistics
     penetrationClass: 3
   - type: Sprite
-    sprite: _Mono/Objects/SpaceArtillery/shells.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    scale: 1.2, 1.2
     layers:
-    - state: 90mmAP
+    - state: ltb
+      shader: unshaded
   - type: Projectile
     damage:
       types:
@@ -51,6 +53,10 @@
   name: vehicle anti-tank missile
   categories: [ HideSpawnMenu ]
   components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/m5spec_projectiles.rsi
+    layers:
+    - state: m5_84mm_ap
   - type: DHAntiArmor
     hitsToKill:
       Tank: 3
@@ -70,9 +76,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _DarkestHour/Objects/Weapons/AntiTank/atgm_missile.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/m5spec_projectiles.rsi
     layers:
-    - state: projectile
+    - state: m5_84mm_he
   - type: Projectile
     angle: 180
     damage:
@@ -108,9 +114,10 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/shotgun_projectiles.rsi
     layers:
-    - state: grenade
+    - state: shrapnelshot
+      shader: unshaded
   - type: Projectile
     damage:
       types:
@@ -141,9 +148,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: Effects/fire.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/firesentry_projectile.rsi
     layers:
-    - state: fire
+    - state: pulse0
       shader: unshaded
   - type: Projectile
     damage:
