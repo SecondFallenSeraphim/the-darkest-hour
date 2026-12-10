@@ -89,6 +89,7 @@ public sealed partial class DHRastarSystem : EntitySystem
         InitializeEvolution();
         InitializeSubclasses();
         InitializeHunter();
+        InitializeNest();
         InitializeVisibility();
         InitializeMindSupport();
         InitializeGasWallsMindChat();
