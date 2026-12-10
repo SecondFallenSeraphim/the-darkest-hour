@@ -1,0 +1,533 @@
+# Remaining Siege planet sectors (author 2026-12-10).
+# Generators: Tools/_DarkestHour/planet_map/remaining_sectors_build.py
+# Maps: Resources/Maps/_DarkestHour/Assault/Sectors/{CoastDam,OilRig,Forest,FieldVillage,DesertRls,FoothillsPko,Mountains}/
+# Not in DHAssaultMapPool — sector graph (TDH-23/24) wires load; gameMaps stay loadable for editor/playtest.
+
+# ---------- CoastDam ----------
+- type: entity
+  parent: MarkerBase
+  id: DHSectorCoastDam
+  name: Coast + Dam sector
+  suffix: CoastDam
+  components:
+  - type: Sprite
+    sprite: Markers/cross.rsi
+    layers:
+    - state: blue
+
+- type: entity
+  parent: WarpPoint
+  id: DHWarpPointCoastDam
+  suffix: Coast Dam
+  components:
+  - type: WarpPoint
+    location: dh-warp-coast-dam
+
+- type: dhPlanetSector
+  id: CoastDam
+  name: dh-sector-coast-dam
+  description: dh-sector-coast-dam-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/CoastDam/coast_dam.yml
+  neighbors: [ Forest, OilRig, FieldVillage ]
+  stationProto: DHStationCoastDam
+
+- type: entity
+  id: DHStationCoastDam
+  parent: [ BaseStation, BaseStationJobsSpawning, BaseStationRecords ]
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: DHPlanetBase
+    system: DHSystemREP27
+    body: P7
+    mapped: true
+    groundTile: FloorPlanetDirt
+    groundTiles: [ FloorPlanetDirt, FloorPlanetGrass, FloorDirt, FloorAsteroidSand ]
+  - type: DHAssaultFactionStation
+    faction: Republic
+
+- type: gameMap
+  id: DHSectorCoastDam
+  mapName: Coast Dam
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/CoastDam/coast_dam.yml
+  minPlayers: 0
+  stations:
+    CoastDam:
+      stationProto: DHStationCoastDam
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "Coast + Dam"
+      - type: DHAssaultMapBriefing
+        briefings:
+          Republic: dh-assault-briefing-coast-dam-republic
+          Empire: dh-assault-briefing-coast-dam-empire
+      - type: StationJobs
+        availableJobs:
+          DHGarrisonRifleman: [ 4, 4 ]
+          DHGarrisonMedic: [ 1, 1 ]
+          DHGarrisonSapper: [ 1, 1 ]
+
+# ---------- OilRig (ЗП-2) ----------
+- type: entity
+  parent: MarkerBase
+  id: DHSectorOilRig
+  name: Oil Rig sector
+  suffix: OilRig
+  components:
+  - type: Sprite
+    sprite: Markers/cross.rsi
+    layers:
+    - state: blue
+
+- type: entity
+  parent: WarpPoint
+  id: DHWarpPointOilRig
+  suffix: Oil Rig
+  components:
+  - type: WarpPoint
+    location: dh-warp-oil-rig
+
+- type: entity
+  parent: DHControlPointBase
+  id: DHControlPointOilRig
+  suffix: Oil Rig
+  components:
+  - type: DHControlPoint
+    pointId: oil_rig
+    pointsPerMinute: 3
+    pointName: dh-control-point-terminal
+    pointDescription: dh-control-point-terminal-desc
+    radius: 18
+
+- type: dhPlanetSector
+  id: OilRig
+  name: dh-sector-oil-rig
+  description: dh-sector-oil-rig-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig.yml
+  neighbors: [ CoastDam, FieldVillage, Forest ]
+  stationProto: DHStationOilRig
+
+- type: entity
+  id: DHStationOilRig
+  parent: [ BaseStation, BaseStationJobsSpawning, BaseStationRecords ]
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: DHPlanetBase
+    system: DHSystemREP27
+    body: P7
+    levels:
+      1: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig_p1.yml
+    levelLinks:
+      0:
+        mapKey: surface
+        mapAboveKey: level-1
+      1:
+        mapKey: level-1
+        mapBelowKey: surface
+    mapped: true
+    groundTile: FloorAsteroidSand
+    groundTiles: [ FloorAsteroidSand, FloorDesert, FloorLowDesert ]
+  - type: DHAssaultFactionStation
+    faction: Republic
+
+- type: gameMap
+  id: DHSectorOilRig
+  mapName: Oil Rig
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig.yml
+  minPlayers: 0
+  stations:
+    OilRig:
+      stationProto: DHStationOilRig
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "Oil Rig (ЗП-2)"
+      - type: DHAssaultMapBriefing
+        briefings:
+          Republic: dh-assault-briefing-oil-rig-republic
+          Empire: dh-assault-briefing-oil-rig-empire
+      - type: StationJobs
+        availableJobs:
+          DHGarrisonRifleman: [ 4, 4 ]
+          DHGarrisonMedic: [ 1, 1 ]
+          DHGarrisonSapper: [ 2, 2 ]
+
+# ---------- Forest ----------
+- type: entity
+  parent: MarkerBase
+  id: DHSectorForest
+  name: Forest sector
+  suffix: Forest
+  components:
+  - type: Sprite
+    sprite: Markers/cross.rsi
+    layers:
+    - state: green
+
+- type: entity
+  parent: WarpPoint
+  id: DHWarpPointForest
+  suffix: Forest
+  components:
+  - type: WarpPoint
+    location: dh-warp-forest
+
+- type: entity
+  parent: DHControlPointBase
+  id: DHControlPointForest
+  suffix: Forest
+  components:
+  - type: DHControlPoint
+    pointId: forest
+    pointsPerMinute: 2
+    pointName: dh-control-point-forest
+    pointDescription: dh-control-point-forest-desc
+    radius: 16
+
+- type: dhPlanetSector
+  id: Forest
+  name: dh-sector-forest
+  description: dh-sector-forest-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/Forest/forest.yml
+  neighbors: [ MilitaryBase, CoastDam, FieldVillage, FoothillsPko ]
+  stationProto: DHStationForest
+
+- type: entity
+  id: DHStationForest
+  parent: [ BaseStation, BaseStationJobsSpawning, BaseStationRecords ]
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: DHPlanetBase
+    system: DHSystemREP27
+    body: P7
+    mapped: true
+    groundTile: FloorPlanetGrass
+    groundTiles: [ FloorPlanetGrass, FloorPlanetDirt, FloorDirt, FloorGrass ]
+  - type: DHAssaultFactionStation
+    faction: Republic
+
+- type: gameMap
+  id: DHSectorForest
+  mapName: Forest
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/Forest/forest.yml
+  minPlayers: 0
+  stations:
+    Forest:
+      stationProto: DHStationForest
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "Forest"
+      - type: DHAssaultMapBriefing
+        briefings:
+          Republic: dh-assault-briefing-forest-republic
+          Empire: dh-assault-briefing-forest-empire
+      - type: StationJobs
+        availableJobs:
+          DHGarrisonRifleman: [ 4, 4 ]
+          DHGarrisonSniper: [ 1, 1 ]
+          DHGarrisonMedic: [ 1, 1 ]
+
+# ---------- FieldVillage ----------
+- type: entity
+  parent: MarkerBase
+  id: DHSectorFieldVillage
+  name: Field + Village sector
+  suffix: FieldVillage
+  components:
+  - type: Sprite
+    sprite: Markers/cross.rsi
+    layers:
+    - state: green
+
+- type: entity
+  parent: WarpPoint
+  id: DHWarpPointFieldVillage
+  suffix: Field Village
+  components:
+  - type: WarpPoint
+    location: dh-warp-field-village
+
+- type: dhPlanetSector
+  id: FieldVillage
+  name: dh-sector-field-village
+  description: dh-sector-field-village-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village.yml
+  neighbors: [ Spaceport, Forest, OilRig, CoastDam ]
+  stationProto: DHStationFieldVillage
+
+- type: entity
+  id: DHStationFieldVillage
+  parent: [ BaseStation, BaseStationJobsSpawning, BaseStationRecords ]
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: DHPlanetBase
+    system: DHSystemREP27
+    body: P7
+    mapped: true
+    groundTile: FloorPlanetGrass
+    groundTiles: [ FloorPlanetGrass, FloorPlanetDirt, FloorDirt ]
+  - type: DHAssaultFactionStation
+    faction: Republic
+
+- type: gameMap
+  id: DHSectorFieldVillage
+  mapName: Field Village
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village.yml
+  minPlayers: 0
+  stations:
+    FieldVillage:
+      stationProto: DHStationFieldVillage
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "Field + Village"
+      - type: DHAssaultMapBriefing
+        briefings:
+          Republic: dh-assault-briefing-field-village-republic
+          Empire: dh-assault-briefing-field-village-empire
+      - type: StationJobs
+        availableJobs:
+          DHGarrisonRifleman: [ 4, 4 ]
+          DHGarrisonMedic: [ 1, 1 ]
+
+# ---------- DesertRls ----------
+- type: entity
+  parent: MarkerBase
+  id: DHSectorDesertRls
+  name: Desert RLS sector
+  suffix: DesertRls
+  components:
+  - type: Sprite
+    sprite: Markers/cross.rsi
+    layers:
+    - state: yellow
+
+- type: entity
+  parent: WarpPoint
+  id: DHWarpPointDesertRls
+  suffix: Desert RLS
+  components:
+  - type: WarpPoint
+    location: dh-warp-desert-rls
+
+- type: dhPlanetSector
+  id: DesertRls
+  name: dh-sector-desert-rls
+  description: dh-sector-desert-rls-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/DesertRls/desert_rls.yml
+  neighbors: [ MilitaryBase, Spaceport, Mountains, FoothillsPko ]
+  # N mouth → FoothillsPko; E → Mountains (pairs MilitaryBase E stub).
+  stationProto: DHStationDesertRls
+
+- type: entity
+  id: DHStationDesertRls
+  parent: [ BaseStation, BaseStationJobsSpawning, BaseStationRecords ]
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: DHPlanetBase
+    system: DHSystemREP27
+    body: P7
+    levels:
+      1: /Maps/_DarkestHour/Assault/Sectors/DesertRls/desert_rls_p1.yml
+    levelLinks:
+      0:
+        mapKey: surface
+        mapAboveKey: level-1
+      1:
+        mapKey: level-1
+        mapBelowKey: surface
+    mapped: true
+    groundTile: FloorAsteroidSand
+    groundTiles: [ FloorAsteroidSand, FloorDesert, FloorLowDesert ]
+  - type: DHAssaultFactionStation
+    faction: Republic
+
+- type: gameMap
+  id: DHSectorDesertRls
+  mapName: Desert RLS
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/DesertRls/desert_rls.yml
+  minPlayers: 0
+  stations:
+    DesertRls:
+      stationProto: DHStationDesertRls
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "Desert RLS"
+      - type: DHAssaultMapBriefing
+        briefings:
+          Republic: dh-assault-briefing-desert-rls-republic
+          Empire: dh-assault-briefing-desert-rls-empire
+      - type: StationJobs
+        availableJobs:
+          DHGarrisonRifleman: [ 4, 4 ]
+          DHGarrisonRadioTechnician: [ 1, 1 ]
+          DHGarrisonMedic: [ 1, 1 ]
+
+# ---------- FoothillsPko ----------
+- type: entity
+  parent: MarkerBase
+  id: DHSectorFoothillsPko
+  name: Foothills PKO sector
+  suffix: FoothillsPko
+  components:
+  - type: Sprite
+    sprite: Markers/cross.rsi
+    layers:
+    - state: red
+
+- type: entity
+  parent: WarpPoint
+  id: DHWarpPointFoothillsPko
+  suffix: Foothills PKO
+  components:
+  - type: WarpPoint
+    location: dh-warp-foothills-pko
+
+- type: dhPlanetSector
+  id: FoothillsPko
+  name: dh-sector-foothills-pko
+  description: dh-sector-foothills-pko-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko.yml
+  neighbors: [ MilitaryBase, DesertRls, Forest, Mountains ]
+  stationProto: DHStationFoothillsPko
+
+- type: entity
+  id: DHStationFoothillsPko
+  parent: [ BaseStation, BaseStationJobsSpawning, BaseStationRecords ]
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: DHPlanetBase
+    system: DHSystemREP27
+    body: P7
+    underground: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko_m1.yml
+    levelLinks:
+      -1:
+        mapKey: bunker
+        mapAboveKey: surface
+      0:
+        mapKey: surface
+        mapBelowKey: bunker
+    mapped: true
+    groundTile: FloorAsteroidSand
+    groundTiles: [ FloorAsteroidSand, FloorDesert, FloorPlanetDirt ]
+  - type: DHAssaultFactionStation
+    faction: Republic
+
+- type: gameMap
+  id: DHSectorFoothillsPko
+  mapName: Foothills PKO
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko.yml
+  minPlayers: 0
+  stations:
+    FoothillsPko:
+      stationProto: DHStationFoothillsPko
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "Foothills PKO"
+      - type: DHAssaultMapBriefing
+        briefings:
+          Republic: dh-assault-briefing-foothills-pko-republic
+          Empire: dh-assault-briefing-foothills-pko-empire
+      - type: StationJobs
+        availableJobs:
+          DHGarrisonRifleman: [ 4, 4 ]
+          DHGarrisonAAGunner: [ 2, 2 ]
+          DHGarrisonMedic: [ 1, 1 ]
+
+# ---------- Mountains (ЗП-1) ----------
+- type: entity
+  parent: MarkerBase
+  id: DHSectorMountains
+  name: Mountains sector
+  suffix: Mountains
+  components:
+  - type: Sprite
+    sprite: Markers/cross.rsi
+    layers:
+    - state: orange
+
+- type: entity
+  parent: WarpPoint
+  id: DHWarpPointMountains
+  suffix: Mountains
+  components:
+  - type: WarpPoint
+    location: dh-warp-mountains
+
+- type: entity
+  parent: DHControlPointBase
+  id: DHControlPointMountains
+  suffix: Mountains
+  components:
+  - type: DHControlPoint
+    pointId: mountains
+    pointsPerMinute: 3
+    pointName: dh-control-point-mountains
+    pointDescription: dh-control-point-mountains-desc
+    radius: 16
+
+- type: dhPlanetSector
+  id: Mountains
+  name: dh-sector-mountains
+  description: dh-sector-mountains-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains.yml
+  neighbors: [ Spaceport, DesertRls, FoothillsPko ]
+  stationProto: DHStationMountains
+
+- type: entity
+  id: DHStationMountains
+  parent: [ BaseStation, BaseStationJobsSpawning, BaseStationRecords ]
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: DHPlanetBase
+    system: DHSystemREP27
+    body: P7
+    underground: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains_m1.yml
+    levels:
+      1: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains_p1.yml
+      2: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains_p2.yml
+    levelLinks:
+      -1:
+        mapKey: bunker
+        mapAboveKey: surface
+      0:
+        mapKey: surface
+        mapAboveKey: level-1
+        mapBelowKey: bunker
+      1:
+        mapKey: level-1
+        mapAboveKey: level-2
+        mapBelowKey: surface
+      2:
+        mapKey: level-2
+        mapBelowKey: level-1
+    mapped: true
+    groundTile: FloorPlanetDirt
+    groundTiles: [ FloorPlanetDirt, FloorAsteroidSand, FloorAsteroidSandRed, FloorDesert ]
+  - type: DHAssaultFactionStation
+    faction: Republic
+
+- type: gameMap
+  id: DHSectorMountains
+  mapName: Mountains
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains.yml
+  minPlayers: 0
+  stations:
+    Mountains:
+      stationProto: DHStationMountains
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "Mountains (ЗП-1)"
+      - type: DHAssaultMapBriefing
+        briefings:
+          Republic: dh-assault-briefing-mountains-republic
+          Empire: dh-assault-briefing-mountains-empire
+      - type: StationJobs
+        availableJobs:
+          DHGarrisonRifleman: [ 4, 4 ]
+          DHGarrisonSniper: [ 2, 2 ]
+          DHGarrisonMedic: [ 1, 1 ]

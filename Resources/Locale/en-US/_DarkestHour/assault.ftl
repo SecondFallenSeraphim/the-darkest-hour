@@ -303,6 +303,13 @@ dh-construction-barricade-plasteel-desc = A barricade of four plasteel sheets. S
 # Ghost warp points
 dh-warp-terminus = Terminus base (HQ)
 dh-warp-carrier = Carrier Sovereign (bridge)
+dh-warp-coast-dam = Coast Dam
+dh-warp-oil-rig = Oil Rig (LZ-2)
+dh-warp-forest = Forest outpost
+dh-warp-field-village = Field Village
+dh-warp-desert-rls = Desert RLS
+dh-warp-foothills-pko = Foothills PKO
+dh-warp-mountains = Mountains (LZ-1)
 
 # Командование сторон, командный доступ Империи, сети «СКАТ» и снабжения (2026-11-13)
 dh-department-republic-command = Republic Command
@@ -394,6 +401,37 @@ dh-assault-briefing-terminus-empire = You are the Imperial Marines aboard the la
     Landing zones: LZ-1 in the south-western fields, LZ-2 on the tanker deck by the oil terminal, LZ-3 at the spaceport; a dropship can also set down in the open, but takes longer to lift off. The mountain anti-orbital, anti-air and radar posts cover the base — knock them out.
     The rift opens in about {$minutes} min. A Republic Navy squadron will arrive in about {$relief} min — we must be gone by then.
     Guard the carrier: it is your only way home. More about the war and the sides is in the guidebook, "Lore" section.
+
+# Remaining Siege planet sectors (multi-map stubs / generators)
+dh-sector-coast-dam = Coast + Dam
+dh-sector-coast-dam-desc = Coastal sector with the river dam crossing and 10-tile road tunnels.
+dh-sector-oil-rig = Oil Rig
+dh-sector-oil-rig-desc = Offshore platform and tanker (LZ-2) with shore terminal.
+dh-sector-forest = Forest
+dh-sector-forest-desc = Temperate forest approaches west of the Military Base.
+dh-sector-field-village = Field + Village
+dh-sector-field-village-desc = Fields, village, and crash site west of the Spaceport.
+dh-sector-desert-rls = Desert RLS
+dh-sector-desert-rls-desc = Desert radar/comms post with mast pre-deploy pad.
+dh-sector-foothills-pko = Foothills PKO
+dh-sector-foothills-pko-desc = Foothills anti-orbital battery with mast pre-deploy pad.
+dh-sector-mountains = Mountains
+dh-sector-mountains-desc = Mountain paths, LZ-1 plateau, and multi-level observation posts.
+
+dh-assault-briefing-coast-dam-republic = Hold the dam crossing and the coastal outpost. Road tunnels link to Forest, Oil Rig, and Field Village.
+dh-assault-briefing-coast-dam-empire = Seize the dam for the river crossing. Approach by dropship LZ or the 10-tile tunnels from neighboring sectors.
+dh-assault-briefing-oil-rig-republic = Guard the oil platform, tanker (LZ-2), and shore terminal.
+dh-assault-briefing-oil-rig-empire = Primary drop: LZ-2 on the platform/tanker. Seize the terminal and push inland through the tunnels.
+dh-assault-briefing-forest-republic = Hold the forest outpost on the western approach to the Military Base.
+dh-assault-briefing-forest-empire = Clear the forest road and tunnels toward the Military Base and coast.
+dh-assault-briefing-field-village-republic = Hold the village and fields; the crash site is a supply wreck, not a capture point.
+dh-assault-briefing-field-village-empire = Take the village flagpole, then push east to the Spaceport through the road tunnel.
+dh-assault-briefing-desert-rls-republic = Hold the RLS/comms post. The Republic mast is live; a spare pre-deploy pad sits on the east pad.
+dh-assault-briefing-desert-rls-empire = Silence the radar post and cut Republic long-range comms. Mast pad can be used after capture doctrine lands.
+dh-assault-briefing-foothills-pko-republic = Hold the PKO battery. Guns threaten the carrier while the Republic keeps the flagpole.
+dh-assault-briefing-foothills-pko-empire = Knock out the anti-orbital battery in the foothills before parking over this sector.
+dh-assault-briefing-mountains-republic = Hold LZ-1 plateau and the mountain observation levels. Narrow paths favor defense.
+dh-assault-briefing-mountains-empire = Primary mountain drop: LZ-1. Expect multi-level fighting and chokepoint paths.
 
 # Round summary
 dh-assault-stats-republic = Republic

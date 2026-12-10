@@ -305,6 +305,13 @@ dh-construction-barricade-plasteel-desc = Баррикада из четырёх
 # Метки телепорта призраков
 dh-warp-terminus = База «Терминус» (штаб)
 dh-warp-carrier = Авианосец «Суверен» (мостик)
+dh-warp-coast-dam = Побережье / дамба
+dh-warp-oil-rig = Нефтевышка (ЗП-2)
+dh-warp-forest = Лесной пост
+dh-warp-field-village = Поле / деревня
+dh-warp-desert-rls = Пустыня / РЛС
+dh-warp-foothills-pko = Предгорья / ПКО
+dh-warp-mountains = Горы (ЗП-1)
 
 # Командование сторон, командный доступ Империи, сети «СКАТ» и снабжения (2026-11-13)
 dh-department-republic-command = Командование Республики
@@ -397,6 +404,37 @@ dh-assault-briefing-terminus-empire = Вы — имперская морская
     Зоны высадки: ЗП-1 в полях на юго-западе, ЗП-2 на палубе танкера у нефтяного терминала, ЗП-3 на космодроме; челнок может сесть и в поле, но взлетать оттуда дольше. Горные ПКО, ПВО и РЛС прикрывают базу — подавите их.
     Разрыв откроется примерно через {$minutes} мин. Эскадра республиканского флота подойдёт примерно через {$relief} мин. — к этому времени нас здесь быть не должно.
     Берегите авианосец — это единственный путь домой. Подробнее о войне и сторонах — в гайдбуке, раздел «Лор».
+
+# Оставшиеся сектора планеты Осады (multi-map stubs / generators)
+dh-sector-coast-dam = Побережье + дамба
+dh-sector-coast-dam-desc = Береговой сектор с дамбой через реку и дорожными тоннелями 10 тайлов.
+dh-sector-oil-rig = Нефтевышка
+dh-sector-oil-rig-desc = Платформа и танкер (ЗП-2) с береговым терминалом.
+dh-sector-forest = Лес
+dh-sector-forest-desc = Лесные подходы к западу от Военной Базы.
+dh-sector-field-village = Поле + деревня
+dh-sector-field-village-desc = Поля, деревня и место падения к западу от Космопорта.
+dh-sector-desert-rls = Пустыня / РЛС
+dh-sector-desert-rls-desc = Пустынный пост РЛС/связи с площадкой под мачту.
+dh-sector-foothills-pko = Предгорья / ПКО
+dh-sector-foothills-pko-desc = Батарея ПКО в предгорьях с площадкой под мачту.
+dh-sector-mountains = Горы
+dh-sector-mountains-desc = Горные тропы, плато ЗП-1 и многоуровневые посты наблюдения.
+
+dh-assault-briefing-coast-dam-republic = Удержите дамбу и береговой пост. Тоннели ведут в Лес, к Нефтевышке и в Поле/деревню.
+dh-assault-briefing-coast-dam-empire = Захватите дамбу — единственный безопасный переход. Подход через ЗП или тоннели 10 тайлов.
+dh-assault-briefing-oil-rig-republic = Охраняйте платформу, танкер (ЗП-2) и береговой терминал.
+dh-assault-briefing-oil-rig-empire = Основная высадка: ЗП-2 на платформе/танкере. Возьмите терминал и идите вглубь по тоннелям.
+dh-assault-briefing-forest-republic = Удержите лесной пост на западном подходе к Военной Базе.
+dh-assault-briefing-forest-empire = Расчистите лесную дорогу и тоннели к Военной Базе и побережью.
+dh-assault-briefing-field-village-republic = Удержите деревню и поля; место падения — обломки снабжения, не точка захвата.
+dh-assault-briefing-field-village-empire = Возьмите флагшток деревни, затем на восток к Космопорту через тоннель.
+dh-assault-briefing-desert-rls-republic = Удержите пост РЛС/связи. Мачта Республики работает; запасная площадка — на восточной плите.
+dh-assault-briefing-desert-rls-empire = Заглушите РЛС и дальнюю связь Республики.
+dh-assault-briefing-foothills-pko-republic = Удержите батарею ПКО. Орудия бьют по авианосцу, пока флагшток у Республики.
+dh-assault-briefing-foothills-pko-empire = Подавите противоорбитальную батарею в предгорьях до стоянки над сектором.
+dh-assault-briefing-mountains-republic = Удержите плато ЗП-1 и горные уровни наблюдения. Узкие тропы на руку обороне.
+dh-assault-briefing-mountains-empire = Горная высадка: ЗП-1. Ждите боя на нескольких Z и узких тропах.
 
 # Итоги раунда (план осады п. 6)
 dh-assault-stats-republic = Республика
