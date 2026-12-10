@@ -797,6 +797,41 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Залп космической турели / внешней артиллерии по точке поверхности (Siege S3).
+    /// Разброс уже должен быть учтён вызывающим, либо передан в <paramref name="spread"/>.
+    /// </summary>
+    public void EnqueueArtilleryStrike(
+        DHWarhead warhead,
+        int caliber,
+        MapCoordinates target,
+        TimeSpan flightTime,
+        float spread,
+        DHAssaultFaction? faction,
+        EntityUid? reportTo,
+        EntityUid? muzzleFrom = null)
+    {
+        if (spread > 0f)
+        {
+            var offset = _random.NextAngle().ToVec() * _random.NextFloat(0f, spread);
+            target = new MapCoordinates(target.Position + offset, target.MapId);
+        }
+
+        _strikes.Add(new Strike
+        {
+            Role = DHGunRole.Artillery,
+            Warhead = warhead,
+            Caliber = caliber,
+            Target = target,
+            ImpactAt = _timing.CurTime + flightTime,
+            Faction = faction,
+            Console = reportTo,
+        });
+
+        if (muzzleFrom is { } gun && Exists(gun))
+            Muzzle(gun);
+    }
+
     #endregion
 
     #region Полёт и попадание
@@ -1113,7 +1148,10 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         var x = (int) MathF.Round(strike.Target.Position.X);
         var y = (int) MathF.Round(strike.Target.Position.Y);
         var text = Loc.GetString(loc, ("x", x), ("y", y));
-        foreach (var actor in _ui.GetActors(console, DHHeavyGunUiKey.Key))
+        var actors = _ui.GetActors(console, DHHeavyGunUiKey.Key).ToList();
+        if (actors.Count == 0)
+            actors = _ui.GetActors(console, DHSpaceTurretFccUiKey.Key).ToList();
+        foreach (var actor in actors)
         {
             _popup.PopupEntity(text, console, actor, PopupType.Medium);
         }

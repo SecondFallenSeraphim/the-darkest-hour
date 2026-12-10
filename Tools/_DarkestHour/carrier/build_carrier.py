@@ -351,6 +351,12 @@ for i, wh in enumerate(('HighExplosive', 'ArmorPiercing', 'Incendiary', 'Cluster
     put('DHHeavyShell300' + wh, x0 + i, y0, n=3)
     put('DHHeavyShell570' + wh, x0 + 5 + i, y0, n=2)
     put('DHHeavyShell300' + wh, x0 + 10 + i, y0, n=3)
+# Космические турели Siege S3 (placeholder RSI): спарка 570 + тройник 300 на палубе орудий.
+# Правый борт скошен — light ближе к центру, чем x1-3 (там уже стена/пусто).
+put('DHSpaceTurretMedium', x0 + 2, gy + 3)
+put('DHSpaceTurretLight', x1 - 5, gy + 3)
+put('DHHeavyShell570HighExplosive', x0 + 2, gy + 2, n=4)
+put('DHHeavyShell300HighExplosive', x1 - 5, gy + 2, n=6)
 put('SyndieFlag', x0, y1)
 put('SyndieFlag', x0 + 6, y1)
 door('art', 'zone', 'AirlockSecurityGlassLocked', width=3)

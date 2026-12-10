@@ -12,6 +12,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Utility;
 
 namespace Content.Server._DarkestHour.Rastar;
@@ -72,7 +73,7 @@ public sealed partial class DHRastarSystem
                 continue;
 
             var tile = origin + new Vector2i(x, y);
-            var mix = _atmosphere.GetTileMixture(grid, null, tile, excite: true);
+            var mix = _atmosphere.GetTileMixture(grid.Owner, null, tile, excite: true);
             if (mix == null || mix.Immutable)
                 continue;
 
@@ -120,7 +121,7 @@ public sealed partial class DHRastarSystem
             if (xform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var gridComp))
                 continue;
 
-            var grid = (gridUid, gridComp);
+            Entity<MapGridComponent> grid = (gridUid, gridComp);
             var tile = _map.TileIndicesFor(gridUid, gridComp, xform.Coordinates);
             var boosted = FedBoosted(xform);
             // Без буста — ~50% шанс на соседнюю стену за тик; с Nourish/Boost — всегда.

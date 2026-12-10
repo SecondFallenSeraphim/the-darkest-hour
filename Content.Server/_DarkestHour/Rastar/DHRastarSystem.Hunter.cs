@@ -135,7 +135,7 @@ public sealed partial class DHRastarSystem
         args.Handled = true;
         EnsureComp<DHRastarHideComponent>(ent);
         var stealth = EnsureComp<StealthComponent>(ent);
-        stealth.EnabledOnDeath = false;
+        // EnabledOnDeath is Access(SharedStealthSystem)-only; leave default.
         _stealth.SetEnabled(ent.Owner, true, stealth);
         // Partial invis — not full Camouflage bloom; examinable at close range.
         _stealth.SetVisibility(ent.Owner, -0.35f, stealth);

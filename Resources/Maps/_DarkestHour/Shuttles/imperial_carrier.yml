@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2026 08:00:00
-  entityCount: 4108
+  entityCount: 4120
 maps: []
 grids:
 - 1
@@ -19179,6 +19179,74 @@ entities:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 9.5,22.5
+      parent: 1
+- proto: DHSpaceTurretMedium
+  entities:
+  - uid: 4109
+    components:
+    - type: Transform
+      pos: 3.5,25.5
+      parent: 1
+- proto: DHSpaceTurretLight
+  entities:
+  - uid: 4110
+    components:
+    - type: Transform
+      pos: 15.5,25.5
+      parent: 1
+- proto: DHHeavyShell570HighExplosive
+  entities:
+  - uid: 4111
+    components:
+    - type: Transform
+      pos: 3.5,24.5
+      parent: 1
+  - uid: 4112
+    components:
+    - type: Transform
+      pos: 3.5,24.5
+      parent: 1
+  - uid: 4113
+    components:
+    - type: Transform
+      pos: 3.5,24.5
+      parent: 1
+  - uid: 4114
+    components:
+    - type: Transform
+      pos: 3.5,24.5
+      parent: 1
+- proto: DHHeavyShell300HighExplosive
+  entities:
+  - uid: 4115
+    components:
+    - type: Transform
+      pos: 15.5,24.5
+      parent: 1
+  - uid: 4116
+    components:
+    - type: Transform
+      pos: 15.5,24.5
+      parent: 1
+  - uid: 4117
+    components:
+    - type: Transform
+      pos: 15.5,24.5
+      parent: 1
+  - uid: 4118
+    components:
+    - type: Transform
+      pos: 15.5,24.5
+      parent: 1
+  - uid: 4119
+    components:
+    - type: Transform
+      pos: 15.5,24.5
+      parent: 1
+  - uid: 4120
+    components:
+    - type: Transform
+      pos: 15.5,24.5
       parent: 1
 - proto: DHHeavyShell300ArmorPiercing
   entities:
