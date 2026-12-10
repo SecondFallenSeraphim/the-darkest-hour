@@ -211,7 +211,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
                     Name = StoredName(uid),
                     Pallet = HasComp<DHDropPalletComponent>(uid),
                     LockedBy = LockedBy(lift.Comp.Faction, uid),
-                    Slots = SlotRows(uid),
+                    Slots = SlotRows(uid, lift.Comp.Faction),
                 })
                 .ToList();
 
@@ -253,7 +253,8 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
         return true;
     }
 
-    private List<DHVehicleLiftSlotRow> SlotRows(EntityUid cargo)
+    /// <summary>Варианты модулей на лифте: только открытые узлом командования (сток всегда виден).</summary>
+    private List<DHVehicleLiftSlotRow> SlotRows(EntityUid cargo, DHAssaultFaction faction)
     {
         var rows = new List<DHVehicleLiftSlotRow>();
         if (!TryGetHardpoints(cargo, out var hardpoints, out var pallet))
@@ -261,27 +262,33 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
 
         foreach (var (slot, options) in hardpoints.Options)
         {
-            if (options.Count < 2)
+            var available = options.Where(o => _vehicles.HardpointAvailable(faction, o)).ToList();
+            if (available.Count < 2)
                 continue;
 
             var row = new DHVehicleLiftSlotRow { Slot = slot };
-            foreach (var option in options)
+            foreach (var option in available)
             {
                 row.Options.Add(option.Id);
                 row.Names.Add(_prototypes.TryIndex(option, out var proto) ? proto.Name : option.Id);
             }
 
+            string selected;
             if (pallet != null)
             {
-                row.Selected = pallet.Loadout.TryGetValue(slot, out var chosen) ? chosen.Id
+                selected = pallet.Loadout.TryGetValue(slot, out var chosen) && available.Contains(chosen)
+                    ? chosen.Id
                     : hardpoints.Starting.TryGetValue(slot, out var starting) ? starting.Id
                     : string.Empty;
             }
             else
             {
-                row.Selected = _vehicles.ModuleProto(cargo, slot) ?? string.Empty;
+                selected = _vehicles.ModuleProto(cargo, slot) ?? string.Empty;
+                if (available.All(o => o.Id != selected))
+                    selected = hardpoints.Starting.TryGetValue(slot, out var starting) ? starting.Id : string.Empty;
             }
 
+            row.Selected = selected;
             rows.Add(row);
         }
 
@@ -302,7 +309,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
         // args — ref-параметр: в лямбде его использовать нельзя (CS1628), берём копию.
         var module = args.Module;
         var choice = options.FirstOrDefault(o => o.Id == module);
-        if (choice.Id != module)
+        if (choice.Id != module || !_vehicles.HardpointAvailable(lift.Comp.Faction, choice))
             return;
 
         if (pallet != null)
@@ -312,7 +319,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
             else
                 pallet.Loadout[args.Slot] = choice;
         }
-        else if (!_vehicles.SwapModule(cargo.Value, args.Slot, choice))
+        else if (!_vehicles.SwapModule(cargo.Value, args.Slot, choice, lift.Comp.Faction))
         {
             return;
         }
@@ -343,7 +350,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
         if (!TryGetEntity(args.Cargo, out var cargo) || !lift.Comp.Stored.Contains(cargo.Value))
             return;
 
-        // Техника, закрытая древом командования (танк — ветка «Техника»).
+        // Техника, закрытая древом командования (самолёты и т.п. — ветка equipment).
         if (LockedBy(lift.Comp.Faction, cargo.Value) is { } node)
         {
             _popup.PopupEntity(Loc.GetString("dh-equipment-locked", ("node", Loc.GetString(node))), ent, args.Actor);
@@ -354,6 +361,16 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
         var pallet = HasComp<DHDropPalletComponent>(cargo.Value);
         if (args.AsPallet && (!pallet || !lift.Comp.AllowPallet))
             return;
+
+        // Сбросить с лоадаута закрытые обвесы (на случай старого выбора до ребаланса узлов).
+        if (TryComp<DHDropPalletComponent>(cargo.Value, out var dropPallet))
+        {
+            foreach (var (slot, proto) in dropPallet.Loadout.ToList())
+            {
+                if (!_vehicles.HardpointAvailable(lift.Comp.Faction, proto))
+                    dropPallet.Loadout.Remove(slot);
+            }
+        }
 
         lift.Comp.Stored.Remove(cargo.Value);
         lift.Comp.Cargo = cargo;
@@ -427,7 +444,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
                     var coordinates = new EntityCoordinates(xform.ParentUid, xform.LocalPosition);
                     if (lift.UnpackCargo && HasComp<DHDropPalletComponent>(cargo))
                     {
-                        var vehicle = _vehicles.SpawnFromPallet(cargo, coordinates); // с выбранными модулями
+                        var vehicle = _vehicles.SpawnFromPallet(cargo, coordinates, lift.Faction); // с выбранными модулями
                         _transform.SetLocalRotation(vehicle, xform.LocalRotation);
                         Del(cargo);
                     }

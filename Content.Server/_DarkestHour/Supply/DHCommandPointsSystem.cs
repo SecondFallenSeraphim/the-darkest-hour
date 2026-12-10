@@ -262,6 +262,30 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
         return null;
     }
 
+    /// <summary>Модуль техники закрыт узлом стороны, который ещё не открыт.</summary>
+    public bool HardpointLocked(DHAssaultFaction faction, string proto)
+    {
+        foreach (var node in _proto.EnumeratePrototypes<DHSupplyNodePrototype>())
+        {
+            if (node.Faction == faction && node.Hardpoints.Any(h => h.Id == proto) && !_opened.Contains(node.ID))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Узел стороны, который закрывает модуль техники, или null.</summary>
+    public DHSupplyNodePrototype? HardpointNode(DHAssaultFaction faction, string proto)
+    {
+        foreach (var node in _proto.EnumeratePrototypes<DHSupplyNodePrototype>())
+        {
+            if (node.Faction == faction && node.Hardpoints.Any(h => h.Id == proto) && !_opened.Contains(node.ID))
+                return node;
+        }
+
+        return null;
+    }
+
     /// <summary>Другая доктрина группы уже выбрана.</summary>
     private bool DoctrineTaken(DHSupplyNodePrototype node)
     {
@@ -381,6 +405,7 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
                 Discount = node.Discount,
                 DiscountCategory = node.DiscountCategory?.Id,
                 Equipment = node.Equipment.Select(e => e.Id).ToList(),
+                Hardpoints = node.Hardpoints.Select(h => h.Id).ToList(),
             });
         }
 

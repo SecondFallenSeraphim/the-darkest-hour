@@ -2,8 +2,9 @@
 # командование за очки командования на компьютере штаба (DHComputerCommandTree*). У стороны 4–5 веток по ступеням:
 # 1–2 — базовые узлы, 3 — доктрина (exclusive: из пары открывается один), 4 — вершина (requires из другой ветки и
 # requiresAny — любая доктрина ветки). Узел даёт позиции каталога (unlocks), машины (equipment: самолёты авиалифта,
-# поддоны техники в трюме), пассивные бонусы (incomeBonus, maxBonus, elevatorTime, discount). Со старта открыто только
-# базовое снабжение: всё, что указано в unlocks, закрыто до узла. Сгенерировано: Tools/_DarkestHour/supply/gen_tree.py.
+# поддоны техники в трюме), обвесы техники (hardpoints), пассивные бонусы (incomeBonus, maxBonus, elevatorTime,
+# discount). Со старта открыто только базовое снабжение: всё, что указано в unlocks/equipment/hardpoints, закрыто до
+# узла. Танк со старта; премиум-обвесы — через узлы ветки техники. Сгенерировано: Tools/_DarkestHour/supply/gen_tree.py.
 # Код — DHCommandPointsSystem.
 
 # --- Империя ---
@@ -276,7 +277,7 @@
   tier: 2
   cost: 160
   requires: [ DHNodeEmpireHumvee ]
-  equipment: [ DHVehicleDropPalletTankEmpire ]
+  hardpoints: [ DHHardpointTankEmpireAutocannon, DHHardpointTankEmpireFlamer, DHHardpointTankEmpireTOW, DHHardpointTankEmpireGrenadeLauncher, DHHardpointTankSensorArray, DHHardpointTankOverdrive, DHHardpointTankArtilleryModule ]
 
 - type: dhSupplyNode
   id: DHNodeEmpireRiver
@@ -289,6 +290,18 @@
   cost: 60
   requires: [ DHNodeEmpireArmor ]
   unlocks: [ pontoons, boats, folding-barricades ]
+
+- type: dhSupplyNode
+  id: DHNodeEmpireApcModules
+  faction: Empire
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-empire-apc-modules
+  description: dh-command-node-empire-apc-modules-desc
+  tier: 2
+  slot: 2
+  cost: 100
+  requires: [ DHNodeEmpireHumvee ]
+  hardpoints: [ DHHardpointIM30VLS, DHHardpointIM30BowGun ]
 
 - type: dhSupplyNode
   id: DHNodeEmpireHeavyInfantry
@@ -617,7 +630,7 @@
   tier: 2
   cost: 160
   requires: [ DHNodeRepublicHumvee ]
-  equipment: [ DHVehicleDropPalletTankRepublic ]
+  hardpoints: [ DHHardpointTankRepublicRailgun, DHHardpointTankRepublicHJ35, DHHardpointTankSensorArray, DHHardpointTankOverdrive, DHHardpointTankArtilleryModule ]
 
 - type: dhSupplyNode
   id: DHNodeRepublicMedicine
@@ -630,6 +643,18 @@
   cost: 80
   requires: [ DHNodeRepublicArmor ]
   unlocks: [ prosthetics ]
+
+- type: dhSupplyNode
+  id: DHNodeRepublicApcModules
+  faction: Republic
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-republic-apc-modules
+  description: dh-command-node-republic-apc-modules-desc
+  tier: 2
+  slot: 2
+  cost: 100
+  requires: [ DHNodeRepublicHumvee ]
+  hardpoints: [ DHHardpointRAM45Minigun, DHHardpointRAM45HJ35 ]
 
 - type: dhSupplyNode
   id: DHNodeRepublicHeavyInfantry

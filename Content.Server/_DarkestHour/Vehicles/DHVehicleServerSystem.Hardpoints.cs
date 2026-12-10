@@ -1,4 +1,8 @@
 using System.Linq;
+using Content.Server._DarkestHour.Assault;
+using Content.Server._DarkestHour.Supply;
+using Content.Shared._DarkestHour.Assault;
+using Content.Shared._DarkestHour.Supply;
 using Content.Shared._DarkestHour.Vehicles;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
@@ -24,11 +28,13 @@ namespace Content.Server._DarkestHour.Vehicles;
 /// <summary>
 /// Модули техники (hardpoints), как в CM-SS13 / RMC: установка предметом по машине, снятие гаечным ключом,
 /// ремонт сваркой, доля урона по машине на каждый модуль, броня забирает часть урона на себя, разбитые модули не
-/// работают (колёса — машина стоит, орудие — молчит, гранатомёты — нет дыма).
+/// работают (колёса — машина стоит, орудие — молчит, гранатомёты — нет дыма). Премиум-варианты закрыты узлами
+/// командного древа (<see cref="DHSupplyNodePrototype.Hardpoints"/>).
 /// </summary>
 public sealed partial class DHVehicleServerSystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private DHCommandPointsSystem _commandPoints = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
     [Dependency] private SharedToolSystem _tool = default!;
@@ -93,7 +99,7 @@ public sealed partial class DHVehicleServerSystem
     }
 
     private bool CanInstall(Entity<DHVehicleHardpointsComponent> ent, Entity<DHHardpointComponent> module,
-        out string reason)
+        out string reason, DHAssaultFaction? faction = null)
     {
         reason = string.Empty;
         if (!module.Comp.Families.Contains(ent.Comp.Family) || !ent.Comp.Slots.ContainsKey(module.Comp.Slot))
@@ -108,7 +114,22 @@ public sealed partial class DHVehicleServerSystem
             return false;
         }
 
+        if (faction is { } side &&
+            MetaData(module).EntityPrototype is { } proto &&
+            _commandPoints.HardpointLocked(side, proto.ID) &&
+            _commandPoints.HardpointNode(side, proto.ID) is { } node)
+        {
+            reason = Loc.GetString("dh-hardpoint-locked", ("node", Loc.GetString(node.Name)));
+            return false;
+        }
+
         return true;
+    }
+
+    /// <summary>Модуль доступен стороне на лифте / при установке (нет записи в неоткрытом узле древа).</summary>
+    public bool HardpointAvailable(DHAssaultFaction faction, EntProtoId proto)
+    {
+        return !_commandPoints.HardpointLocked(faction, proto.Id);
     }
 
     private bool Install(Entity<DHVehicleHardpointsComponent> ent, Entity<DHHardpointComponent> module)
@@ -199,13 +220,17 @@ public sealed partial class DHVehicleServerSystem
     /// Поставить в слот другой модуль из <see cref="DHVehicleHardpointsComponent.Options"/> (компьютер лифта, машина
     /// в трюме): прежний модуль убирается на склад, запасные боеприпасы нового кладутся в отсек.
     /// </summary>
-    public bool SwapModule(EntityUid vehicle, DHHardpointSlot slot, EntProtoId proto)
+    public bool SwapModule(EntityUid vehicle, DHHardpointSlot slot, EntProtoId proto,
+        DHAssaultFaction? faction = null)
     {
         if (!TryComp<DHVehicleHardpointsComponent>(vehicle, out var hardpoints) ||
             !hardpoints.Options.TryGetValue(slot, out var options) || !options.Contains(proto))
         {
             return false;
         }
+
+        if (faction is { } side && _commandPoints.HardpointLocked(side, proto.Id))
+            return false;
 
         var ent = new Entity<DHVehicleHardpointsComponent>(vehicle, hardpoints);
         if (ModuleProto(vehicle, slot) == proto.Id)
@@ -240,13 +265,14 @@ public sealed partial class DHVehicleServerSystem
     }
 
     /// <summary>Распаковать поддон сброса в машину с выбранными на лифте модулями.</summary>
-    public EntityUid SpawnFromPallet(EntityUid pallet, Robust.Shared.Map.EntityCoordinates coordinates)
+    public EntityUid SpawnFromPallet(EntityUid pallet, Robust.Shared.Map.EntityCoordinates coordinates,
+        DHAssaultFaction? faction = null)
     {
         var comp = Comp<Content.Shared._DarkestHour.Paradrop.DHDropPalletComponent>(pallet);
         var vehicle = Spawn(comp.Spawn, coordinates);
         foreach (var (slot, proto) in comp.Loadout)
         {
-            SwapModule(vehicle, slot, proto);
+            SwapModule(vehicle, slot, proto, faction);
         }
 
         return vehicle;
@@ -258,7 +284,10 @@ public sealed partial class DHVehicleServerSystem
             return;
 
         args.Handled = true;
-        if (!CanInstall(ent, (args.Used, module), out var reason))
+        DHAssaultFaction? faction = TryComp<DHAssaultFighterComponent>(args.User, out var fighter)
+            ? fighter.Faction
+            : null;
+        if (!CanInstall(ent, (args.Used, module), out var reason, faction))
         {
             _popup.PopupEntity(reason, ent, args.User);
             return;
@@ -282,6 +311,17 @@ public sealed partial class DHVehicleServerSystem
         }
 
         args.Handled = true;
+        DHAssaultFaction? faction = args.User is { } user &&
+                                    TryComp<DHAssaultFighterComponent>(user, out var fighter)
+            ? fighter.Faction
+            : null;
+        if (!CanInstall(ent, (used, module), out var reason, faction))
+        {
+            if (args.User is { } actor)
+                _popup.PopupEntity(reason, ent, actor);
+            return;
+        }
+
         if (Install(ent, (used, module)))
             _popup.PopupEntity(Loc.GetString("dh-hardpoint-installed", ("module", used)), ent, args.User);
     }
