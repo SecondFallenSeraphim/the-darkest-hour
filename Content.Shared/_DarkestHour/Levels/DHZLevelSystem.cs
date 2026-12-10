@@ -7,6 +7,7 @@ using Content.Shared.Light.EntitySystems;
 using Content.Shared.Wieldable.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics;
 
 namespace Content.Shared._DarkestHour.Levels;
 
@@ -17,6 +18,7 @@ namespace Content.Shared._DarkestHour.Levels;
 public sealed partial class DHZLevelSystem : EntitySystem
 {
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedRoofSystem _roof = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -25,6 +27,9 @@ public sealed partial class DHZLevelSystem : EntitySystem
     /// <summary>Насколько дальше края выносится пуля, вылетающая на другом уровне (чтобы не бить в стену под ногами).</summary>
     private const float CrossLevelMuzzle = 1.2f;
     private const int MaxOpeningLosChecks = 24;
+
+    /// <summary>Рядом с вертикальной лестницей/люком (не ступени, не лифт) — для look вниз и обхода пола у шахты.</summary>
+    public const float VerticalLadderRange = 1.6f;
 
     public override void Initialize()
     {
@@ -618,21 +623,115 @@ public sealed partial class DHZLevelSystem : EntitySystem
     {
         var from = _transform.ToMapCoordinates(args.Origin);
         var to = _transform.ToMapCoordinates(args.Target);
-        if (from.MapId == to.MapId ||
-            !TryGetLevel(from.MapId, out var shooterLevel) ||
-            !TryGetLevel(to.MapId, out var targetLevel) ||
-            shooterLevel.Stack != targetLevel.Stack ||
-            ent.Comp.Camera is not { } camera || Transform(camera).MapID != to.MapId)
-        {
+        if (!TryGetLevel(from.MapId, out var shooterLevel))
             return;
-        }
 
         var direction = to.Position - from.Position;
         var muzzle = direction.LengthSquared() > 0.01f
             ? from.Position + Vector2.Normalize(direction) * MathF.Min(CrossLevelMuzzle, direction.Length() * 0.5f)
             : from.Position;
 
-        args.Origin = new EntityCoordinates(_map.GetMapOrInvalid(to.MapId), muzzle);
+        // 1) Полный look: глаз на другом уровне стопки (лестница вверх/вниз).
+        if (from.MapId != to.MapId &&
+            TryGetLevel(to.MapId, out var lookTarget) &&
+            shooterLevel.Stack == lookTarget.Stack &&
+            ent.Comp.Camera is { } camera && Transform(camera).MapID == to.MapId)
+        {
+            var lookingDown = lookTarget.Level < shooterLevel.Level;
+            if (lookingDown &&
+                !CanFireDownThrough(from.MapId, to.MapId, muzzle) &&
+                !NearVerticalLadder(from))
+            {
+                return;
+            }
+
+            args.Origin = new EntityCoordinates(_map.GetMapOrInvalid(to.MapId), muzzle);
+            return;
+        }
+
+        // 2) Aim-down: клик на своём уровне, проём в точке прицела → пуля на наведённом нижнем уровне.
+        if (from.MapId != to.MapId || ent.Comp.AimLevel is not { } aimLevel)
+            return;
+
+        if (aimLevel >= shooterLevel.Level)
+            return;
+
+        var maxDepth = SightDepth(ent);
+        if (shooterLevel.Level - aimLevel > maxDepth)
+            aimLevel = shooterLevel.Level - maxDepth;
+
+        if (!TryResolveFireDownMap(from.MapId, shooterLevel, to.Position, aimLevel, out var destMap))
+            return;
+
+        args.Origin = new EntityCoordinates(destMap, muzzle);
+        args.Target = new EntityCoordinates(destMap, to.Position);
+    }
+
+    /// <summary>
+    /// Вертикальная лестница или люк рядом (не <see cref="DHZStairsComponent"/>, не лифт).
+    /// </summary>
+    public bool NearVerticalLadder(MapCoordinates at, float range = VerticalLadderRange)
+    {
+        foreach (var uid in _lookup.GetEntitiesInRange(at, range, LookupFlags.Static | LookupFlags.Sundries))
+        {
+            if (HasComp<DHZLadderComponent>(uid) || HasComp<DHLadderComponent>(uid))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Можно ли провести выстрел вниз с карты <paramref name="fromMapId"/> на <paramref name="toMapId"/> в точке XY
+    /// через проёмы (без сплошного пола на пути). Лестничная шахта с полом под лестницей этим не покрывается —
+    /// для look используйте <see cref="NearVerticalLadder"/>.
+    /// </summary>
+    public bool CanFireDownThrough(MapId fromMapId, MapId toMapId, Vector2 xy)
+    {
+        if (!TryGetLevel(fromMapId, out var fromLevel) || !TryGetLevel(toMapId, out var toLevel) ||
+            fromLevel.Stack != toLevel.Stack || toLevel.Level >= fromLevel.Level)
+        {
+            return false;
+        }
+
+        return TryResolveFireDownMap(fromMapId, fromLevel, xy, toLevel.Level, out var dest) &&
+               Transform(dest).MapID == toMapId;
+    }
+
+    /// <summary>
+    /// Куда уходит выстрел вниз через проём в <paramref name="xy"/> (RuCM/CMU): не глубже
+    /// <paramref name="aimLevel"/>, останавливается на первом полу ниже проёма. Сквозь сплошной пол — нельзя.
+    /// </summary>
+    public bool TryResolveFireDownMap(MapId fromMapId, DHZLevelComponent shooterLevel, Vector2 xy, int aimLevel,
+        out EntityUid destMap)
+    {
+        destMap = default;
+
+        if (aimLevel >= shooterLevel.Level)
+            return false;
+
+        // Точка прицела на уровне стрелка должна быть проёмом — иначе это огонь по своему полу.
+        if (HasFloor(new MapCoordinates(xy, fromMapId)))
+            return false;
+
+        var currentMap = _map.GetMapOrInvalid(fromMapId);
+
+        while (TryGetAdjacentMap(currentMap, -1, out var lowerMap) &&
+               TryComp(lowerMap, out DHZLevelComponent? lower))
+        {
+            currentMap = lowerMap;
+            var point = new MapCoordinates(xy, Transform(lowerMap).MapID);
+
+            // Первый пол ниже проёма — сюда вылет; дальше сквозь бетон нельзя.
+            // Либо достигли уровня наведения (даже без пола — край/воздух).
+            if (HasFloor(point) || lower.Level <= aimLevel)
+            {
+                destMap = lowerMap;
+                return true;
+            }
+        }
+
+        return false;
     }
 
     #endregion

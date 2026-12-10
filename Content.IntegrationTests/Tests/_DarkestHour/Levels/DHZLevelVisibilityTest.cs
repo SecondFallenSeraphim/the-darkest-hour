@@ -541,7 +541,7 @@ public sealed class DHZLevelVisibilityTest : GameTest
     }
 
     [Test]
-    public async Task ViewerCanLookUpAndDownThroughOpenings()
+    public async Task ViewerCanLookUpOpenSkyAndLookDownOnlyAtLadder()
     {
         var server = Pair.Server;
         var entityManager = server.ResolveDependency<IEntityManager>();
@@ -549,6 +549,7 @@ public sealed class DHZLevelVisibilityTest : GameTest
         EntityUid lower;
         EntityUid upper;
         EntityUid viewer = default;
+        EntityUid upperLadder = default;
         MapId lowerMapId = default;
         MapId upperMapId = default;
 
@@ -559,9 +560,13 @@ public sealed class DHZLevelVisibilityTest : GameTest
             var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lower);
             lowerLevel.Stack = 8;
             lowerLevel.Level = 0;
+            lowerLevel.MapKey = "ground";
+            lowerLevel.MapAboveKey = "floor";
             var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upper);
             upperLevel.Stack = 8;
             upperLevel.Level = 1;
+            upperLevel.MapKey = "floor";
+            upperLevel.MapBelowKey = "ground";
             server.System<DHZLevelSystem>().RebuildMapLinks(8);
 
             viewer = entityManager.SpawnEntity(null, new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId));
@@ -583,10 +588,90 @@ public sealed class DHZLevelVisibilityTest : GameTest
             transit.StopViewing((viewer, viewerComponent), false);
             entityManager.System<SharedTransformSystem>().SetMapCoordinates(viewer,
                 new MapCoordinates(new Vector2(0.5f, 0.5f), upperMapId));
+
+            // Край / дыра больше не дают look вниз.
+            transit.Look((viewer, viewerComponent), -1);
+            Assert.That(viewerComponent.Camera, Is.Null);
+
+            upperLadder = entityManager.SpawnEntity(Ladder,
+                new MapCoordinates(new Vector2(0.5f, 0.5f), upperMapId));
+            entityManager.SpawnEntity(Ladder,
+                new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId));
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var transit = server.System<DHZTransitSystem>();
+            var viewerComponent = entityManager.GetComponent<DHZViewerComponent>(viewer);
+            Assert.That(entityManager.EntityExists(upperLadder), Is.True);
             transit.Look((viewer, viewerComponent), -1);
             Assert.That(viewerComponent.Camera, Is.Not.Null);
             Assert.That(entityManager.GetComponent<TransformComponent>(viewerComponent.Camera!.Value).MapID,
                 Is.EqualTo(lowerMapId));
+        });
+    }
+
+    [Test]
+    public async Task AimDownResolvesFireThroughOpeningNotSolidFloor()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        EntityUid lower = default;
+        EntityUid upper = default;
+        EntityUid viewer = default;
+        MapId lowerMapId = default;
+        MapId upperMapId = default;
+
+        await server.WaitAssertion(() =>
+        {
+            lower = mapSystem.CreateMap(out lowerMapId);
+            upper = mapSystem.CreateMap(out upperMapId);
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lower);
+            lowerLevel.Stack = 11;
+            lowerLevel.Level = 0;
+            lowerLevel.MapKey = "ground";
+            lowerLevel.MapAboveKey = "roof";
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upper);
+            upperLevel.Stack = 11;
+            upperLevel.Level = 1;
+            upperLevel.MapKey = "roof";
+            upperLevel.MapBelowKey = "ground";
+            server.System<DHZLevelSystem>().RebuildMapLinks(11);
+
+            // Пол на земле в точке проёма; на крыше — дыра (пустая карта = нет пола).
+            var groundGrid = mapSystem.CreateGridEntity(lowerMapId);
+            mapSystem.SetTile(groundGrid, new Vector2i(0, 0), new Tile(1));
+
+            viewer = entityManager.SpawnEntity(null, new MapCoordinates(new Vector2(0.5f, 0.5f), upperMapId));
+            entityManager.AddComponent<EyeComponent>(viewer);
+            var viewerComp = entityManager.AddComponent<DHZViewerComponent>(viewer);
+            viewerComp.AimLevel = 0;
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var z = server.System<DHZLevelSystem>();
+            var shooter = entityManager.GetComponent<DHZLevelComponent>(upper);
+            Assert.That(z.TryResolveFireDownMap(upperMapId, shooter, new Vector2(0.5f, 0.5f), 0, out var dest),
+                Is.True);
+            Assert.That(dest, Is.EqualTo(lower));
+
+            // Сплошной пол на уровне стрелка — вниз не стреляем.
+            var roofGrid = mapSystem.CreateGridEntity(upperMapId);
+            mapSystem.SetTile(roofGrid, new Vector2i(2, 2), new Tile(1));
+            Assert.That(z.TryResolveFireDownMap(upperMapId, shooter, new Vector2(2.5f, 2.5f), 0, out _),
+                Is.False);
+
+            var transit = server.System<DHZTransitSystem>();
+            var viewerComponent = entityManager.GetComponent<DHZViewerComponent>(viewer);
+            transit.AimDown((viewer, viewerComponent));
+            // Уже наведено на 0 — глубже некуда → выключает.
+            Assert.That(viewerComponent.AimLevel, Is.Null);
         });
     }
 
