@@ -105,7 +105,8 @@
   components:
   - type: Sprite
     sprite: _CMU14/Dropships/Mohawk/turf/midway/belly.rsi
-    drawdepth: FloorObjects
+    # Below ramp plates so the boarding ramp stays visible while lowering (Siege P2c).
+    drawdepth: BelowFloor
     offset: "8,11.5"
     color: "#ffffff96"
     layers:
@@ -117,6 +118,27 @@
   id: DHMidwayRampLoweredBase
   name: boarding ramp
   description: The dropship's boarding ramp. Walk up it to board, walk down it to leave.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Dropships/Mohawk/turf/midway/ramp.rsi
+    # Above belly / gear hatches so stages read clearly from outside and through Z openings.
+    drawdepth: WallTops
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.DHDropshipRampVisuals.Lowered:
+        ramp:
+          True: { visible: true }
+          False: { visible: false }
+  - type: DHDropshipRampSegment
+
+# Cabin-facing lowered plates: same RampStage sync as underside, visual only (no crush).
+- type: entity
+  abstract: true
+  parent: DHMidwayHullBase
+  id: DHMidwayRampCabinBase
+  name: boarding ramp
+  description: The dropship's boarding ramp as seen from inside the cabin.
   components:
   - type: Sprite
     sprite: _CMU14/Dropships/Mohawk/turf/midway/ramp.rsi
@@ -238,6 +260,116 @@
       visible: false
       map: [ "ramp" ]
 
+# --- Cabin mirrors (Siege P2c): same stages as underside, visible from inside ---
+
+- type: entity
+  parent: DHMidwayRampCabinBase
+  id: DHMidwayRampCabin4
+  components:
+  - type: DHDropshipRampSegment
+    stage: 2
+  - type: Sprite
+    layers:
+    - state: ramp-4-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMidwayRampCabinBase
+  id: DHMidwayRampCabin5
+  components:
+  - type: DHDropshipRampSegment
+    stage: 2
+  - type: Sprite
+    layers:
+    - state: ramp-5-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMidwayRampCabinBase
+  id: DHMidwayRampCabin6
+  components:
+  - type: DHDropshipRampSegment
+    stage: 2
+  - type: Sprite
+    layers:
+    - state: ramp-6-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMidwayRampCabinBase
+  id: DHMidwayRampCabin7
+  components:
+  - type: DHDropshipRampSegment
+    stage: 1
+  - type: Sprite
+    layers:
+    - state: ramp-7-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMidwayRampCabinBase
+  id: DHMidwayRampCabin8
+  components:
+  - type: DHDropshipRampSegment
+    stage: 1
+  - type: Sprite
+    layers:
+    - state: ramp-8-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMidwayRampCabinBase
+  id: DHMidwayRampCabin9
+  components:
+  - type: DHDropshipRampSegment
+    stage: 1
+  - type: Sprite
+    layers:
+    - state: ramp-9-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMidwayRampCabinBase
+  id: DHMidwayRampCabin10
+  components:
+  - type: DHDropshipRampSegment
+    stage: 0
+  - type: Sprite
+    layers:
+    - state: ramp-10-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMidwayRampCabinBase
+  id: DHMidwayRampCabin11
+  components:
+  - type: DHDropshipRampSegment
+    stage: 0
+  - type: Sprite
+    layers:
+    - state: ramp-11-low
+      visible: false
+      map: [ "ramp" ]
+
+- type: entity
+  parent: DHMidwayRampCabinBase
+  id: DHMidwayRampCabin12
+  components:
+  - type: DHDropshipRampSegment
+    stage: 0
+  - type: Sprite
+    layers:
+    - state: ramp-12-low
+      visible: false
+      map: [ "ramp" ]
+
 - type: entity
   parent: DHMidwayRampLoweredBase
   id: DHMidwayRampBulkhead
@@ -245,6 +377,7 @@
   components:
   - type: Sprite
     sprite: _CMU14/Dropships/Mohawk/turf/midway/walls.rsi
+    drawdepth: WallTops
     layers:
     - state: "3,16"
       visible: false

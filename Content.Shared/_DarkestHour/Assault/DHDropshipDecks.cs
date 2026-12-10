@@ -24,6 +24,13 @@ public sealed partial class DHDropshipRampSegmentComponent : Component
     /// </summary>
     [DataField]
     public int Stage;
+
+    /// <summary>
+    /// Edging inside the cabin while the ramp is stowed. Hidden row-by-row as <see cref="Stage"/> lowers
+    /// (<c>shown = Stage &gt;= RampStage</c>); lowered segments use the inverse.
+    /// </summary>
+    [DataField]
+    public bool Raised;
 }
 
 /// <summary>
