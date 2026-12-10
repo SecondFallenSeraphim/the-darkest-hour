@@ -267,6 +267,7 @@ public sealed partial class DHDropshipSystem : EntitySystem
     [Dependency] private DHZLevelSystem _zLevels = default!;
     [Dependency] private DHDropshipInputSystem _dropshipInput = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
+    [Dependency] private Robust.Shared.Prototypes.IPrototypeManager _proto = default!;
 
     private static readonly SoundSpecifier LaunchSound = new SoundPathSpecifier("/Audio/Effects/Shuttle/hyperspace_begin.ogg");
     private static readonly SoundSpecifier LandSound = new SoundPathSpecifier("/Audio/Effects/Shuttle/hyperspace_end.ogg");
@@ -884,8 +885,32 @@ public sealed partial class DHDropshipSystem : EntitySystem
             if (!available && reason == Loc.GetString("dh-dropship-note-other-system"))
                 continue;
 
-            destinations.Add(new DHDropshipDestination(GetNetEntity(uid), Name(uid), available, reason));
+            // Сначала сектор, потом ЗП (каркас UI; полный двухшаговый выбор — позже).
+            string? sectorId = null;
+            string? sectorName = null;
+            var displayName = Name(uid);
+            if (Transform(uid).MapUid is { } zoneMap &&
+                TryComp<DHSectorMapComponent>(zoneMap, out var sectorMap) &&
+                _proto.TryIndex<DHPlanetSectorPrototype>(sectorMap.Sector, out var sectorProto))
+            {
+                sectorId = sectorMap.Sector;
+                sectorName = Loc.GetString(sectorProto.ShortName ?? sectorProto.Name);
+                displayName = Loc.GetString("dh-dropship-destination-sector", ("sector", sectorName),
+                    ("zone", displayName));
+            }
+
+            destinations.Add(new DHDropshipDestination(GetNetEntity(uid), displayName, available, reason)
+            {
+                SectorId = sectorId,
+                SectorName = sectorName,
+            });
         }
+
+        destinations.Sort(static (a, b) =>
+        {
+            var sector = string.Compare(a.SectorName ?? "\uFFFF", b.SectorName ?? "\uFFFF", StringComparison.Ordinal);
+            return sector != 0 ? sector : string.Compare(a.Name, b.Name, StringComparison.Ordinal);
+        });
 
         string location = comp.State switch
         {

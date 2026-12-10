@@ -162,6 +162,8 @@
   - { id: camo-generator, proto: DHSupplyCrateCamoGenerator, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
   - { id: camo-modules, proto: DHSupplyCrateCamoModules, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
   - { id: em-jammers, proto: DHSupplyCrateEMJammers, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
+  # Мачты связи секторов (2026-12-10): Империи несколько в карго.
+  - { id: comms-masts, proto: DHSupplyCrateCommsMastsEmpire, category: dh-supply-category-misc, initial: 2, refill: 1, max: 4 }
 
 - type: dhSupplyCatalog
   id: DHSupplyRepublic
@@ -310,3 +312,5 @@
   - { id: camo-generator, proto: DHSupplyCrateCamoGenerator, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
   - { id: camo-modules, proto: DHSupplyCrateCamoModules, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
   - { id: em-jammers, proto: DHSupplyCrateEMJammers, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
+  # Мачты связи секторов: РЛС/ПКО уже с мачтой на stub; ещё в карго (2026-12-10).
+  - { id: comms-masts, proto: DHSupplyCrateCommsMastsRepublic, category: dh-supply-category-misc, initial: 2, refill: 1, max: 3 }
