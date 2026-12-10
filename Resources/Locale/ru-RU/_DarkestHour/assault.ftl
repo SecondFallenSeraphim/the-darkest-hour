@@ -264,6 +264,22 @@ dh-construction-sandbag-desc = Мешок для песка, сшитый из �
 
 dh-trench-need-ground = Окоп можно выкопать только в голой земле.
 dh-trench-blocked = Здесь что-то мешает.
+dh-dig-rock-examine = [color=#c4a574]Копаемая порода[/color]: лопатой роют ход. Очистите клетку, затем лопатой снова — шахта вниз.
+dh-dig-rock-start = Вы начинаете прокапывать породу.
+dh-dig-rock-done = Вы пробили ход в породе. Скоро поставьте подпорку — или лопатой по открытой клетке ройте шахту вниз.
+dh-dig-shaft-start = Вы начинаете рыть шахту вниз.
+dh-dig-shaft-done = Вы открыли шахту на уровень ниже.
+dh-dig-shaft-need-clear = Сначала уберите породу с этой клетки, потом ройте шахту.
+dh-dig-shaft-no-level = Ниже нет уровня, куда копать.
+dh-dig-shaft-exists = Здесь уже есть лестница шахты.
+dh-dig-support-deploying = Вы ставите подпорку.
+dh-dig-support-deployed = Подпорка стоит.
+dh-dig-support-need-excavation = Подпорки ставят в выработку.
+dh-dig-support-blocked = Здесь нельзя поставить подпорку.
+dh-dig-excavation-supported = Выработка укреплена.
+dh-dig-excavation-unsupported = [color=#e0a060]Без подпорки[/color] — скоро обвал.
+dh-dig-cave-in = Неукреплённая выработка обвалилась!
+dh-stack-mining-support = подпорки
 dh-weapon-mount-examine-nest = [color=#9fd06f]Пулемётное гнездо[/color]: в окопе или за мешками пулемёт бьёт кучнее.
 
 dh-republic-kit-window-title = Республиканское снабжение

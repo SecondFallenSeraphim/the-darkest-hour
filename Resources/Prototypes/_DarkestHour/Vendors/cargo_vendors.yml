@@ -106,6 +106,8 @@
       entries:
       - proto: Shovel
         stock: 4
+      - proto: DHMiningSupportKit
+        stock: 8
       - proto: DHSandbagsEmpty25
         stock: 4
       - proto: DHBarbedWire10
@@ -228,6 +230,8 @@
       entries:
       - proto: Shovel
         stock: 4
+      - proto: DHMiningSupportKit
+        stock: 8
       - proto: DHSandbagsEmpty25
         stock: 4
       - proto: DHBarbedWire10

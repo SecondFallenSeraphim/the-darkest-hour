@@ -262,6 +262,22 @@ dh-construction-sandbag-desc = A sandbag sewn from cloth. Fill it with a shovel 
 
 dh-trench-need-ground = You can only dig a trench in bare ground.
 dh-trench-blocked = Something is in the way.
+dh-dig-rock-examine = [color=#c4a574]Diggable rock[/color]: shovel to tunnel. Clear a tile, then shovel again to dig a shaft down.
+dh-dig-rock-start = You start digging through the rock.
+dh-dig-rock-done = You clear a tunnel through the rock. Plant a mining support soon, or shovel the open tile again to dig a shaft down.
+dh-dig-shaft-start = You start digging a shaft downward.
+dh-dig-shaft-done = You open a shaft to the level below.
+dh-dig-shaft-need-clear = Clear the rock on this tile before digging a shaft.
+dh-dig-shaft-no-level = There is no level below to dig into.
+dh-dig-shaft-exists = There is already a shaft ladder here.
+dh-dig-support-deploying = You plant a mining support.
+dh-dig-support-deployed = The support is in place.
+dh-dig-support-need-excavation = Plant supports in dug rock excavations.
+dh-dig-support-blocked = You can't plant a support here.
+dh-dig-excavation-supported = The excavation is propped up.
+dh-dig-excavation-unsupported = [color=#e0a060]Unsupported[/color] — cave-in soon without a mining support.
+dh-dig-cave-in = The unsupported excavation caves in!
+dh-stack-mining-support = mining supports
 dh-weapon-mount-examine-nest = [color=#9fd06f]Machine-gun nest[/color]: dug in or behind sandbags, the gun spreads less.
 
 dh-republic-kit-window-title = Republic requisition

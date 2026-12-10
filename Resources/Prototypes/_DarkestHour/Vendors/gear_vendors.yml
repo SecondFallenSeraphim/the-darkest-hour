@@ -191,6 +191,8 @@
         count: 2
       - proto: Binoculars
       - proto: Shovel
+      - proto: DHMiningSupportKit
+        count: 3
       - proto: DHSandbagsEmpty25
       - proto: DHBarbedWire10
       - proto: DHFoldingBarricade
@@ -401,6 +403,8 @@
         count: 2
       - proto: Binoculars
       - proto: Shovel
+      - proto: DHMiningSupportKit
+        count: 3
       - proto: DHSandbagsEmpty25
       - proto: DHBarbedWire10
       - proto: DHFoldingBarricade

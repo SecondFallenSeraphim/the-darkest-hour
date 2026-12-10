@@ -14,3 +14,4 @@ tiles-rmc-cement = cement
 # Terrain tiles (big Terminus)
 tiles-dh-sea-deep = deep water
 tiles-dh-rock-mass = rock mass
+tiles-dh-diggable-rock = diggable rock
