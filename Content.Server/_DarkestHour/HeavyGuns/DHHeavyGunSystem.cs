@@ -117,6 +117,13 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         /// <summary>Мина миномёта: свой свист на подлёте.</summary>
         public bool Mortar;
 
+        /// <summary>
+        /// Пехотная пушка: навес может ударить по −1 только через открытую вертикальную шахту/люк
+        /// (<see cref="Content.Shared._DarkestHour.Levels.DHZLevelSystem.ImpactPointThroughOpenShaft"/>).
+        /// Корабельная артиллерия и миномёты — false.
+        /// </summary>
+        public bool OpenShaft;
+
         /// <summary>Чей выстрел: своя ПВО его не сбивает.</summary>
         public DHAssaultFaction? Faction;
 
@@ -1040,10 +1047,15 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         if (strike.Role == DHGunRole.Artillery)
         {
             // Сверху бьёт в самый верхний пол в точке: крыша дома, иначе земля.
-            var impact = _zLevels.ImpactPoint(strike.Target, out var level);
+            // Пехотная пушка (OpenShaft): при открытой шахте на 0 — удар на −1; сквозь бетон нельзя.
+            int level;
+            var impact = strike.OpenShaft
+                ? _zLevels.ImpactPointThroughOpenShaft(strike.Target, out level)
+                : _zLevels.ImpactPoint(strike.Target, out level);
             if (strike.Mortar)
             {
                 // Миномёт (разрушаемость, решение автора 2026-11-19): бетонную крышу не берёт, лёгкую — проламывает.
+                // Удар по −1 через шахту — без «крыши» на поверхности.
                 var roofFlag = level == 0 && _zLevels.HasRoofFlag(impact);
                 if (strike.Warhead != DHWarhead.Flare && (level > 0 || roofFlag))
                     _battlefield.RoofStrike(strike.Target, Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem.RoofHit.Light, MortarRoofRadius);

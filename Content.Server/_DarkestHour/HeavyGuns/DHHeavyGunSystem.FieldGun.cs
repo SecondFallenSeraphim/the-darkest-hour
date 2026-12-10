@@ -347,11 +347,13 @@ public sealed partial class DHHeavyGunSystem
         else
         {
             // Навесной огонь: падает в расчётной точке, по пути не задевает ничего.
+            // OpenShaft: −1 только через открытый люк/шахту; сквозь бетон — нет (осада P4c).
             var impact = origin + dirVec * range;
             _strikes.Add(new Strike
             {
                 Role = DHGunRole.Artillery,
                 Mortar = true,
+                OpenShaft = true,
                 Faction = FactionOf(args.Actor),
                 Warhead = shell.Warhead,
                 Caliber = ent.Comp.Caliber,
@@ -370,16 +372,24 @@ public sealed partial class DHHeavyGunSystem
         if (ent.Comp.Warhead == DHWarhead.ArmorPiercing)
             return;
 
-        FieldShellBurst(ent);
+        // Попадание в сущность на своей карте — удар здесь, без провала через проём.
+        FieldShellBurst(ent, throughOpening: false);
     }
 
-    private void FieldShellBurst(Entity<DHFieldShellProjectileComponent> ent)
+    /// <param name="throughOpening">
+    /// true — дальность падения над проёмом: импакт на нижнем Z через отверстие (не сквозь пол).
+    /// false — попадание в цель на карте полёта.
+    /// </param>
+    private void FieldShellBurst(Entity<DHFieldShellProjectileComponent> ent, bool throughOpening)
     {
         if (ent.Comp.Done)
             return;
 
         ent.Comp.Done = true;
         var at = _transform.GetMapCoordinates(ent);
+        if (throughOpening)
+            at = _zLevels.ResolveOpeningImpact(at);
+
         if (ent.Comp.Warhead == DHWarhead.ArmorPiercing)
             ScorchAt(at, 0.5f);
         else
@@ -388,7 +398,7 @@ public sealed partial class DHHeavyGunSystem
         QueueDel(ent);
     }
 
-    /// <summary>Снаряды прямой наводки, долетевшие до дальности падения, — рвутся на земле.</summary>
+    /// <summary>Снаряды прямой наводки, долетевшие до дальности падения, — рвутся на земле (или ниже через проём).</summary>
     private void UpdateFieldShells()
     {
         var query = EntityQueryEnumerator<DHFieldShellProjectileComponent, TransformComponent>();
@@ -401,7 +411,7 @@ public sealed partial class DHHeavyGunSystem
 
         foreach (var shell in landed)
         {
-            FieldShellBurst(shell);
+            FieldShellBurst(shell, throughOpening: true);
         }
     }
 
