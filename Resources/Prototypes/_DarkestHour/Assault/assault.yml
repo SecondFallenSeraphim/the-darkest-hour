@@ -1295,6 +1295,40 @@
   - type: DHAssaultFactionStation
     faction: Republic
 
+# Legacy Terminus (pre–v3 layout): same jobs/faction, smaller surface + bunker/+1 only.
+# Re-enabled as a second Assault map-pool entry so lobby map vote works (polish §12).
+# Map files already in tree: terminus.yml / terminus_bunker.yml / terminus_p1.yml
+# (Tools/_DarkestHour/planet_map/terminus_build.py). Not a new layout.
+- type: entity
+  id: DHStationRepublicBaseLegacy
+  parent:
+  - BaseStation
+  - BaseStationJobsSpawning
+  - BaseStationRecords
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: DHPlanetBase
+    system: DHSystemREP27
+    body: P7
+    underground: /Maps/_DarkestHour/Assault/terminus_bunker.yml
+    # Шахтёрский городок: вторые этажи бараков (решение автора 2026-11-12).
+    levels:
+      1: /Maps/_DarkestHour/Assault/terminus_p1.yml
+    mapped: true
+    groundTile: FloorAsteroidSand
+    groundTiles:
+    - FloorAsteroidSandBorderless
+    - FloorAsteroidSandRed
+    - FloorDesert
+    - FloorLowDesert
+    - FloorDirt
+    - FloorPlanetDirt
+    - FloorPlanetGrass
+    - FloorGrass
+  - type: DHAssaultFactionStation
+    faction: Republic
+
 # Имперский десантный авианосец: создаётся правилом «Штурма» в соседней системе.
 - type: entity
   id: DHStationImperialCarrier
@@ -1357,10 +1391,13 @@
   rules:
   - DHAssaultRule
 
+# ≥2 maps so Assault/Siege lobby map vote can run (polish §12). Second entry is the
+# pre–v3 Terminus layout already shipped as terminus.yml (+ bunker / +1), not a new design.
 - type: gameMapPool
   id: DHAssaultMapPool
   maps:
   - DHTerminus
+  - DHTerminusLegacy
 
 - type: gameMap
   id: DHTerminus
@@ -1393,6 +1430,44 @@
           DHGarrisonSapper: [ 3, 3 ]
           DHGarrisonRadioTechnician: [ 1, 1 ] # пост РЭР у РЛС (решение автора 2026-12-03)
           # Расчёты и экипажи (13)
+          DHGarrisonMortarCommander: [ 1, 1 ]
+          DHGarrisonMortarOperator: [ 4, 4 ]
+          DHGarrisonFieldArtillerist: [ 2, 2 ]
+          DHGarrisonTankCommander: [ 1, 1 ]
+          DHGarrisonTankCrew: [ 2, 2 ]
+          DHGarrisonAPCCommander: [ 1, 1 ]
+          DHGarrisonAPCCrew: [ 2, 2 ]
+
+# Pre–v3 Terminus (terminus.yml). Same garrison jobs/briefings as DHTerminus; station uses
+# DHStationRepublicBaseLegacy so Z levels match the legacy bunker/+1 grids.
+- type: gameMap
+  id: DHTerminusLegacy
+  mapName: Terminus Military Base (Legacy)
+  mapPath: /Maps/_DarkestHour/Assault/terminus.yml
+  minPlayers: 0
+  stations:
+    Terminus:
+      stationProto: DHStationRepublicBaseLegacy
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "Terminus Military Base (Legacy)"
+      - type: DHAssaultMapBriefing
+        briefings:
+          Republic: dh-assault-briefing-terminus-republic
+          Empire: dh-assault-briefing-terminus-empire
+      - type: StationJobs
+        availableJobs:
+          DHGarrisonCommander: [ 1, 1 ]
+          DHGarrisonOfficer: [ 4, 4 ]
+          DHGarrisonArtilleryOfficer: [ 1, 1 ]
+          DHGarrisonRifleman: [ 14, 14 ]
+          DHGarrisonMachinegunner: [ 3, 3 ]
+          DHGarrisonSniper: [ 2, 2 ]
+          DHGarrisonFlamer: [ 2, 2 ]
+          DHGarrisonAAGunner: [ 3, 3 ]
+          DHGarrisonMedic: [ 4, 4 ]
+          DHGarrisonSapper: [ 3, 3 ]
+          DHGarrisonRadioTechnician: [ 1, 1 ]
           DHGarrisonMortarCommander: [ 1, 1 ]
           DHGarrisonMortarOperator: [ 4, 4 ]
           DHGarrisonFieldArtillerist: [ 2, 2 ]
