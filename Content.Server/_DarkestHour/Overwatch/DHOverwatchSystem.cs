@@ -31,6 +31,7 @@ public sealed partial class DHOverwatchSystem : EntitySystem
     [Dependency] private DHAssaultRuleSystem _assault = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
     [Dependency] private DHTacticalMapSystem _tacmap = default!;
+    [Dependency] private DHOperationMapSystem _operationMap = default!;
     [Dependency] private Content.Server._DarkestHour.ThirdParty.DHLAVSystem _lav = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedJobSystem _jobs = default!;
@@ -324,6 +325,8 @@ public sealed partial class DHOverwatchSystem : EntitySystem
             FactionOrders = ent.Comp.FactionOrders && !ent.Comp.LAV,
             LAV = ent.Comp.LAV,
             Status = ent.Comp.LAV ? _lav.StatusText() : null,
+            // Карта операции: сектора / мачты / покрытие авианосца (stub, пока нет графа секторов).
+            OperationMap = ent.Comp.LAV ? null : _operationMap.Build(),
         };
 
         if (!ent.Comp.LAV)

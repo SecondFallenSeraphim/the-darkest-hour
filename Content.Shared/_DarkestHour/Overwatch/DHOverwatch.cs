@@ -135,6 +135,12 @@ public sealed class DHOverwatchState : BoundUserInterfaceState
     /// <summary>Планшет LA-V: задание отряда и как идёт операция (решение автора 2026-11-26).</summary>
     public string? Status;
 
+    /// <summary>
+    /// «Карта операции»: сектора, мачты, покрытие авианосца
+    /// (<see cref="Content.Shared._DarkestHour.Assault.DHOperationMapState"/>).
+    /// </summary>
+    public DHOperationMapState? OperationMap;
+
     public DHOverwatchState(DHAssaultFaction faction, List<DHOverwatchEntry> fighters,
         Dictionary<NetEntity, NetEntity> watching, NetEntity? tacticalMap, int terrainVersion,
         List<DHTacticalMarker> markers)
