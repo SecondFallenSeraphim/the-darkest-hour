@@ -18,7 +18,7 @@ namespace Content.Client._DarkestHour.HeavyGuns;
 /// </summary>
 public sealed class DHFieldGunWindow : DefaultWindow
 {
-    public event Action<float, float>? OnAim;
+    public event Action<float, float, string?>? OnAim;
     public event Action? OnFire;
     public event Action<string>? OnLoadCrate;
 
@@ -34,6 +34,7 @@ public sealed class DHFieldGunWindow : DefaultWindow
     private readonly LineEdit _azimuth = new() { MinWidth = 70 };
     private readonly LineEdit _elevation = new() { MinWidth = 70 };
     private readonly Label _limits = new() { FontColorOverride = Dim };
+    private readonly OptionButton _sector = new() { MinWidth = 200 };
     private readonly GridContainer _table = new() { HSeparationOverride = 10, VSeparationOverride = 2 };
     private readonly BoxContainer _marks = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 2 };
     private readonly Button _fire = new() { HorizontalExpand = true };
@@ -47,7 +48,9 @@ public sealed class DHFieldGunWindow : DefaultWindow
 
     private bool _filled;
     private bool _centered;
+    private bool _sectorFilled;
     private DHFieldGunState? _state;
+    private readonly List<string?> _sectorIds = new();
 
     public DHFieldGunWindow()
     {
@@ -69,6 +72,16 @@ public sealed class DHFieldGunWindow : DefaultWindow
         root.AddChild(AngleRow("dh-field-gun-ui-azimuth", _azimuth, new[] { -5f, -1f, -0.5f }, new[] { 0.5f, 1f, 5f }));
         root.AddChild(AngleRow("dh-field-gun-ui-elevation", _elevation, new[] { -5f, -1f, -0.5f }, new[] { 0.5f, 1f, 5f }));
         root.AddChild(_limits);
+
+        var sectorRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
+        sectorRow.AddChild(new Label { Text = Loc.GetString("dh-field-gun-ui-sector"), MinWidth = 120 });
+        sectorRow.AddChild(_sector);
+        _sector.OnItemSelected += args =>
+        {
+            _sector.SelectId(args.Id);
+            Aim();
+        };
+        root.AddChild(sectorRow);
 
         var set = new Button { Text = Loc.GetString("dh-field-gun-ui-set") };
         set.OnPressed += _ => Aim();
@@ -151,14 +164,10 @@ public sealed class DHFieldGunWindow : DefaultWindow
 
     private void Aim()
     {
-        OnAim?.Invoke(Parse(_azimuth.Text), Parse(_elevation.Text));
-    }
-
-    private void SetAngles(float azimuth, float elevation)
-    {
-        _azimuth.Text = azimuth.ToString("0.#", CultureInfo.InvariantCulture);
-        _elevation.Text = elevation.ToString("0.#", CultureInfo.InvariantCulture);
-        Aim();
+        string? sector = null;
+        if (_sector.SelectedId >= 0 && _sector.SelectedId < _sectorIds.Count)
+            sector = _sectorIds[_sector.SelectedId];
+        OnAim?.Invoke(Parse(_azimuth.Text), Parse(_elevation.Text), sector);
     }
 
     public void UpdateState(DHFieldGunState state)
@@ -206,13 +215,18 @@ public sealed class DHFieldGunWindow : DefaultWindow
             _filled = true;
         }
 
+        FillSectors(state);
+
         _limits.Text = Loc.GetString("dh-field-gun-ui-limits", ("traverse", (int) state.Traverse),
             ("min", (int) state.MinElevation), ("max", (int) state.MaxElevation), ("direct", (int) state.DirectMax),
             ("current", state.Azimuth.ToString("0.#", CultureInfo.InvariantCulture)),
             ("elevation", state.Elevation.ToString("0.#", CultureInfo.InvariantCulture)));
 
         var direct = state.Elevation <= state.DirectMax;
-        _mode.Text = Loc.GetString(direct ? "dh-field-gun-ui-mode-direct" : "dh-field-gun-ui-mode-indirect");
+        var cross = !string.IsNullOrEmpty(state.TargetSector) && state.TargetSector != state.CurrentSector;
+        _mode.Text = Loc.GetString(direct
+            ? cross ? "dh-field-gun-ui-mode-direct-sector" : "dh-field-gun-ui-mode-direct"
+            : cross ? "dh-field-gun-ui-mode-indirect-sector" : "dh-field-gun-ui-mode-indirect");
         _mode.FontColorOverride = direct ? Ok : Warn;
         _range.Text = state.PredictedRange is { } range
             ? Loc.GetString("dh-field-gun-ui-range", ("range", range))
@@ -233,21 +247,26 @@ public sealed class DHFieldGunWindow : DefaultWindow
                 _table.AddChild(new Label { Text = value < 0 ? "—" : value.ToString(CultureInfo.InvariantCulture) });
         }
 
-        // Метки ЛЦУ: углы для заряженного снаряда (настильно и навесом).
+        // Метки ЛЦУ: углы для заряженного снаряда (настильно и навесом). LC optional.
         _marks.RemoveAllChildren();
         foreach (var mark in state.Marks)
         {
-            var inSector = MathF.Abs(mark.Azimuth) <= state.Traverse;
+            var inTraverse = MathF.Abs(mark.Azimuth) <= state.Traverse;
             var line = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
+            var markText = mark.Sector == null
+                ? Loc.GetString("dh-field-gun-ui-mark", ("code", mark.Code), ("distance", (int) mark.Distance),
+                    ("azimuth", mark.Azimuth.ToString("0.#", CultureInfo.InvariantCulture)))
+                : Loc.GetString("dh-field-gun-ui-mark-sector", ("code", mark.Code), ("sector", mark.Sector),
+                    ("distance", (int) mark.Distance),
+                    ("azimuth", mark.Azimuth.ToString("0.#", CultureInfo.InvariantCulture)));
             line.AddChild(new Label
             {
-                Text = Loc.GetString("dh-field-gun-ui-mark", ("code", mark.Code), ("distance", (int) mark.Distance),
-                    ("azimuth", mark.Azimuth.ToString("0.#", CultureInfo.InvariantCulture))),
-                FontColorOverride = inSector ? null : Bad,
+                Text = markText,
+                FontColorOverride = inTraverse ? null : Bad,
                 HorizontalExpand = true,
             });
 
-            if (inSector && state.LoadedMaxRange is { } maxRange)
+            if (inTraverse && state.LoadedMaxRange is { } maxRange)
             {
                 AddSolution(line, "dh-field-gun-ui-mark-low", mark, maxRange, false, state);
                 AddSolution(line, "dh-field-gun-ui-mark-high", mark, maxRange, true, state);
@@ -260,6 +279,56 @@ public sealed class DHFieldGunWindow : DefaultWindow
             _marks.AddChild(new Label { Text = Loc.GetString("dh-field-gun-ui-no-marks"), FontColorOverride = Dim });
     }
 
+    private void FillSectors(DHFieldGunState state)
+    {
+        var needRebuild = !_sectorFilled || _sectorIds.Count != state.NeighborSectors.Count + 1;
+        if (!needRebuild)
+        {
+            for (var i = 0; i < state.NeighborSectors.Count; i++)
+            {
+                if (_sectorIds[i + 1] != state.NeighborSectors[i].Id)
+                {
+                    needRebuild = true;
+                    break;
+                }
+            }
+        }
+
+        if (needRebuild)
+        {
+            var previous = _sector.SelectedId >= 0 && _sector.SelectedId < _sectorIds.Count
+                ? _sectorIds[_sector.SelectedId]
+                : state.TargetSector;
+            _sector.Clear();
+            _sectorIds.Clear();
+            _sector.AddItem(Loc.GetString("dh-field-gun-ui-sector-local"));
+            _sectorIds.Add(null);
+            foreach (var entry in state.NeighborSectors)
+            {
+                _sector.AddItem(entry.Name);
+                _sectorIds.Add(entry.Id);
+            }
+
+            var selected = 0;
+            var want = previous ?? state.TargetSector;
+            if (!string.IsNullOrEmpty(want))
+            {
+                for (var i = 0; i < _sectorIds.Count; i++)
+                {
+                    if (_sectorIds[i] != want)
+                        continue;
+                    selected = i;
+                    break;
+                }
+            }
+
+            _sector.SelectId(selected);
+            _sectorFilled = true;
+        }
+
+        _sector.Disabled = state.NeighborSectors.Count == 0;
+    }
+
     private void AddSolution(BoxContainer line, string loc, DHFieldGunMarkEntry mark, float maxRange, bool high,
         DHFieldGunState state)
     {
@@ -269,8 +338,27 @@ public sealed class DHFieldGunWindow : DefaultWindow
 
         var button = new Button { Text = Loc.GetString(loc, ("elevation", value.ToString("0.#", CultureInfo.InvariantCulture))) };
         var azimuth = mark.Azimuth;
-        button.OnPressed += _ => SetAngles(azimuth, value);
+        var sector = mark.Sector;
+        button.OnPressed += _ => SetAngles(azimuth, value, sector);
         line.AddChild(button);
+    }
+
+    private void SetAngles(float azimuth, float elevation, string? targetSector = null)
+    {
+        _azimuth.Text = azimuth.ToString("0.#", CultureInfo.InvariantCulture);
+        _elevation.Text = elevation.ToString("0.#", CultureInfo.InvariantCulture);
+        if (targetSector != null)
+        {
+            for (var i = 0; i < _sectorIds.Count; i++)
+            {
+                if (_sectorIds[i] != targetSector)
+                    continue;
+                _sector.SelectId(i);
+                break;
+            }
+        }
+
+        Aim();
     }
 
     #region Вычислитель на карте

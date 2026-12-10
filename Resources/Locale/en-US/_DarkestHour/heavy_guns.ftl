@@ -91,6 +91,7 @@ dh-mortar-ui-aim = Lay the mortar
 dh-mortar-ui-marks = Laser marks in range
 dh-mortar-ui-mark = Mark {$code}: ({$x}, {$y}), {$distance} m
 dh-mortar-ui-no-marks = No laser marks nearby.
+dh-mortar-same-sector-only = Mortars only fire in their own sector — use a field gun for adjacent sectors.
 
 ## Infantry guns
 dh-field-gun-wrong-caliber = This gun takes {$caliber} mm shells.
@@ -114,6 +115,15 @@ dh-field-gun-ui-limits = Now {$current}° / {$elevation}°. Traverse ±{$travers
 dh-field-gun-ui-set = Lay the gun
 dh-field-gun-ui-mode-direct = Point-blank fire: the shell flies straight and hits the first thing in its way.
 dh-field-gun-ui-mode-indirect = Indirect fire: the shell arcs over obstacles and lands at the computed range.
+dh-field-gun-ui-mode-direct-sector = Point-blank into adjacent sector: shell map-hops through the tunnel link.
+dh-field-gun-ui-mode-indirect-sector = Indirect into adjacent sector: timed strike on the neighbor map (ImpactPoint).
+dh-field-gun-ui-sector = Target sector
+dh-field-gun-ui-sector-local = This sector
+dh-field-gun-ui-mark-sector = Mark {$code} ({$sector}): {$distance} m, traverse {$azimuth}°
+dh-field-gun-sector-not-adjacent = {$sector} is not adjacent — field guns only reach neighboring sectors.
+dh-field-gun-sector-no-graph = No sector graph loaded — fire stays on this map.
+dh-field-gun-sector-map-missing = Adjacent sector {$sector} has no map yet.
+dh-field-gun-sector-no-canister = Canister shot can't be fired into another sector.
 dh-field-gun-ui-range = Computed range for the loaded shell: {$range} m.
 dh-field-gun-ui-range-unknown = Load a shell to see its range.
 dh-field-gun-ui-fire = FIRE

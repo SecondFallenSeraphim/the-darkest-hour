@@ -363,10 +363,40 @@ public sealed partial class DHHeavyGunSystem
             return;
         }
 
+        // SameSectorOnly: цель только на карте миномёта (чужой sector id — отказ).
+        if (!MortarAllowsTargetSector(ent, targetSector: null))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-mortar-same-sector-only"), ent, args.Actor);
+            return;
+        }
+
         ent.Comp.Target = args.Target;
         _popup.PopupEntity(Loc.GetString("dh-mortar-aimed", ("x", (int) MathF.Round(args.Target.X)),
             ("y", (int) MathF.Round(args.Target.Y))), ent, args.Actor);
         UpdateMortarUi(ent);
+    }
+
+    /// <summary>
+    /// Миномёт с <see cref="DHMortarComponent.SameSectorOnly"/> не бьёт в соседний сектор
+    /// (полевые 75/90 — да). Локальная наводка (<paramref name="targetSector"/> null / свой id) — ок.
+    /// </summary>
+    private bool MortarAllowsTargetSector(Entity<DHMortarComponent> ent, string? targetSector)
+    {
+        if (!ent.Comp.SameSectorOnly)
+            return true;
+
+        _sectors.TryGetSectorOfEntity(ent, out var fromSector);
+        var neighbors = string.IsNullOrEmpty(fromSector) ? null : _sectors.NeighborsOf(fromSector);
+        return DHSectorFire.AllowsTarget(fromSector, targetSector, neighbors, sameSectorOnly: true);
+    }
+
+    /// <summary>Удар миномёта обязан остаться на карте миномёта (SameSectorOnly).</summary>
+    private bool MortarStrikeMapAllowed(Entity<DHMortarComponent> ent, MapId targetMap)
+    {
+        if (!ent.Comp.SameSectorOnly)
+            return true;
+
+        return Transform(ent).MapID == targetMap;
     }
 
     private void UpdateMortarUi(Entity<DHMortarComponent> ent)
@@ -421,6 +451,8 @@ public sealed partial class DHHeavyGunSystem
             problem = "dh-mortar-status-not-aimed";
         else if (_timing.CurTime < ent.Comp.NextShot)
             problem = "dh-mortar-status-reloading";
+        else if (!MortarAllowsTargetSector(ent, targetSector: null))
+            problem = "dh-mortar-same-sector-only";
 
         if (problem == null)
             return true;
@@ -438,13 +470,20 @@ public sealed partial class DHHeavyGunSystem
             return;
         }
 
-        args.Handled = true;
         var xform = Transform(ent);
+        if (!MortarStrikeMapAllowed(ent, xform.MapID))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-mortar-same-sector-only"), ent, args.User);
+            return;
+        }
+
+        args.Handled = true;
         var origin = _transform.GetWorldPosition(xform);
         var distance = Vector2.Distance(origin, target);
         var spread = ent.Comp.Spread * Math.Clamp(distance / ent.Comp.MaxRange, 0.2f, 1f);
         var impact = target + _random.NextAngle().ToVec() * _random.NextFloat(0f, spread);
 
+        // SameSectorOnly: Target.MapId всегда карта миномёта — не соседний сектор.
         _strikes.Add(new Strike
         {
             Role = DHGunRole.Artillery,

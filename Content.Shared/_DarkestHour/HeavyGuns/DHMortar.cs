@@ -88,6 +88,12 @@ public sealed partial class DHMortarComponent : Component
     [DataField(required: true)]
     public EntProtoId Folded;
 
+    /// <summary>
+    /// Siege S4: миномёт бьёт только по своему сектору / карте. Cross-sector — только полевые пушки.
+    /// </summary>
+    [DataField]
+    public bool SameSectorOnly = true;
+
     /// <summary>Точка прицеливания (мировые координаты карты миномёта); null — не наведён.</summary>
     [ViewVariables]
     public Vector2? Target;

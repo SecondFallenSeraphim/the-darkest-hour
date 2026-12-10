@@ -92,6 +92,7 @@ dh-mortar-ui-aim = Навести миномёт
 dh-mortar-ui-marks = Лазерные метки в зоне досягаемости
 dh-mortar-ui-mark = Метка {$code}: ({$x}, {$y}), {$distance} м
 dh-mortar-ui-no-marks = Лазерных меток поблизости нет.
+dh-mortar-same-sector-only = Миномёт бьёт только по своему сектору — в соседний нужна полевая пушка.
 
 ## Infantry guns
 dh-field-gun-wrong-caliber = Эта пушка принимает снаряды {$caliber} мм.
@@ -115,6 +116,15 @@ dh-field-gun-ui-limits = Сейчас {$current}° / {$elevation}°. Гориз�
 dh-field-gun-ui-set = Навести
 dh-field-gun-ui-mode-direct = Прямая наводка: снаряд летит прямо и бьёт в первое препятствие.
 dh-field-gun-ui-mode-indirect = Навесной огонь: снаряд перелетает препятствия и падает на расчётной дальности.
+dh-field-gun-ui-mode-direct-sector = Прямая в соседний сектор: снаряд map-hop через тоннель.
+dh-field-gun-ui-mode-indirect-sector = Навес в соседний сектор: удар по соседней карте (ImpactPoint).
+dh-field-gun-ui-sector = Целевой сектор
+dh-field-gun-ui-sector-local = Этот сектор
+dh-field-gun-ui-mark-sector = Метка {$code} ({$sector}): {$distance} м, горизонт {$azimuth}°
+dh-field-gun-sector-not-adjacent = {$sector} не соседний — полевая пушка бьёт только в смежный сектор.
+dh-field-gun-sector-no-graph = Граф секторов не загружен — огонь только по этой карте.
+dh-field-gun-sector-map-missing = У соседнего сектора {$sector} ещё нет карты.
+dh-field-gun-sector-no-canister = Картечью в другой сектор стрелять нельзя.
 dh-field-gun-ui-range = Расчётная дальность заряженного снаряда: {$range} м.
 dh-field-gun-ui-range-unknown = Зарядите снаряд, чтобы увидеть дальность.
 dh-field-gun-ui-fire = ОГОНЬ

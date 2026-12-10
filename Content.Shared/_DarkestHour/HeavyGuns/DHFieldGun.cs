@@ -166,6 +166,13 @@ public sealed partial class DHFieldGunComponent : Component
 
     [ViewVariables]
     public TimeSpan NextLoad;
+
+    /// <summary>
+    /// Целевой сектор обстрела (Siege S4). null / свой id — тот же сектор; id соседа — cross-sector
+    /// (навес через ImpactPoint / прямая с map-hop). Не соседний — огонь запрещён.
+    /// </summary>
+    [ViewVariables, AutoNetworkedField]
+    public string? TargetSector;
 }
 
 /// <summary>Снаряд пехотной пушки.</summary>
@@ -331,11 +338,22 @@ public sealed class DHFieldGunTableRow(string name, float maxElevation, List<int
 
 /// <summary>Метка ЛЦУ для наводчика: дистанция и горизонтальный угол относительно лафета (вне сектора — за ним).</summary>
 [Serializable, NetSerializable]
-public sealed class DHFieldGunMarkEntry(int code, float distance, float azimuth)
+public sealed class DHFieldGunMarkEntry(int code, float distance, float azimuth, string? sector = null)
 {
     public readonly int Code = code;
     public readonly float Distance = distance;
     public readonly float Azimuth = azimuth;
+
+    /// <summary>Сектор метки (null — тот же, что у пушки).</summary>
+    public readonly string? Sector = sector;
+}
+
+/// <summary>Соседний сектор для выбора цели (Siege S4).</summary>
+[Serializable, NetSerializable]
+public sealed class DHFieldGunSectorEntry(string id, string name)
+{
+    public readonly string Id = id;
+    public readonly string Name = name;
 }
 
 [Serializable, NetSerializable]
@@ -398,13 +416,25 @@ public sealed class DHFieldGunState(
 
     /// <summary>Не закреплена: стрелять можно, но откатит и разброс больше.</summary>
     public bool Unanchored;
+
+    /// <summary>Текущий сектор пушки (null — граф секторов не загружен).</summary>
+    public string? CurrentSector;
+
+    /// <summary>Выбранный целевой сектор (null / CurrentSector — локально).</summary>
+    public string? TargetSector;
+
+    /// <summary>Соседи для cross-sector огня.</summary>
+    public List<DHFieldGunSectorEntry> NeighborSectors = new();
 }
 
 [Serializable, NetSerializable]
-public sealed class DHFieldGunAimMessage(float azimuth, float elevation) : BoundUserInterfaceMessage
+public sealed class DHFieldGunAimMessage(float azimuth, float elevation, string? targetSector = null) : BoundUserInterfaceMessage
 {
     public readonly float Azimuth = azimuth;
     public readonly float Elevation = elevation;
+
+    /// <summary>null / пусто — свой сектор; иначе id соседа.</summary>
+    public readonly string? TargetSector = targetSector;
 }
 
 [Serializable, NetSerializable]

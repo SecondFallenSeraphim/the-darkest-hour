@@ -119,6 +119,100 @@ public sealed class DHSectorSystem : EntitySystem
         return false;
     }
 
+    public bool TryGetSectorOfMap(EntityUid map, out string sector)
+    {
+        if (TryComp<DHSectorMapComponent>(map, out var comp) && !string.IsNullOrEmpty(comp.Sector))
+        {
+            sector = comp.Sector;
+            return true;
+        }
+
+        sector = string.Empty;
+        return false;
+    }
+
+    public bool TryGetSectorOfEntity(EntityUid uid, out string sector)
+    {
+        sector = string.Empty;
+        return Transform(uid).MapUid is { } map && TryGetSectorOfMap(map, out sector);
+    }
+
+    /// <summary>Соседи сектора из кампании; если кампании нет — из прототипа.</summary>
+    public IReadOnlyList<string> NeighborsOf(string sector)
+    {
+        if (CampaignEntity is { } campaign &&
+            TryComp<DHPlanetCampaignStateComponent>(campaign, out var state))
+        {
+            foreach (var entry in state.Sectors)
+            {
+                if (entry.Id == sector)
+                    return entry.Neighbors;
+            }
+        }
+
+        if (_proto.TryIndex<DHPlanetSectorPrototype>(sector, out var proto))
+            return proto.Neighbors;
+
+        return Array.Empty<string>();
+    }
+
+    public bool AreNeighbors(string a, string b)
+    {
+        if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b) || a == b)
+            return false;
+
+        var neighbors = NeighborsOf(a);
+        for (var i = 0; i < neighbors.Count; i++)
+        {
+            if (neighbors[i] == b)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Карта соседнего сектора (ровно один hop по графу).</summary>
+    public bool TryResolveAdjacentSectorMap(string fromSector, string toSector, out EntityUid map)
+    {
+        map = default;
+        return AreNeighbors(fromSector, toSector) && TryGetSectorMap(toSector, out map);
+    }
+
+    /// <summary>
+    /// Точка выхода тоннеля на целевом секторе (для прямой наводки / map-hop снаряда).
+    /// </summary>
+    public bool TryGetTunnelExit(string fromSector, string toSector, out Vector2 exitWorld, out Vector2 inwardDir)
+    {
+        exitWorld = default;
+        inwardDir = default;
+
+        var stubs = EntityQueryEnumerator<DHSectorTunnelStubComponent, TransformComponent>();
+        while (stubs.MoveNext(out _, out var stub, out _))
+        {
+            if (stub.FromSector != fromSector || stub.Neighbor != toSector)
+                continue;
+            if (stub.Pair is not { } pair || !Exists(pair) ||
+                !TryComp<DHSectorTunnelStubComponent>(pair, out var pairStub))
+            {
+                continue;
+            }
+
+            var pairPos = _transform.GetWorldPosition(pair);
+            inwardDir = pairStub.Direction.ToUpperInvariant() switch
+            {
+                "N" => new Vector2(0f, -1f),
+                "S" => new Vector2(0f, 1f),
+                "E" => new Vector2(-1f, 0f),
+                "W" => new Vector2(1f, 0f),
+                _ => new Vector2(1f, 0f),
+            };
+            exitWorld = pairPos + inwardDir * 1.5f;
+            return true;
+        }
+
+        return false;
+    }
+
     public DHAssaultFaction? HolderOf(string sector)
     {
         var query = EntityQueryEnumerator<DHSectorFlagpoleComponent, DHControlPointComponent>();
