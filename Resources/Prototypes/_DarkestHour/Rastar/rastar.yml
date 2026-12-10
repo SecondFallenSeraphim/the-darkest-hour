@@ -751,7 +751,7 @@
   - type: DHRastar
   - type: DHRastarStricken
   - type: DHRastarInfectiveMelee
-    chance: 0.2
+    chance: 0.15 # DarkestHour: infection balance P4 (was 0.2)
   - type: NpcFactionMember
     factions:
     - DHRastar
@@ -861,7 +861,7 @@
         Slash: 17
         Piercing: 5
   - type: DHRastarInfectiveMelee
-    chance: 0.3
+    chance: 0.20 # DarkestHour: infection balance P4 (was 0.3); Power upgrade → 0.30
   - type: SlowOnDamage
     speedModifierThresholds:
       140: 0.8

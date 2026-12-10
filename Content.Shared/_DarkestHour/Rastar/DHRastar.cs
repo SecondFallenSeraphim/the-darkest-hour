@@ -236,8 +236,9 @@ public static class DHRastarUnlocks
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class DHRastarInfectedComponent : Component
 {
+    /// <summary>Секунды до Поражённого. Баланс 2026-12-10: 10–15 мин (было 300).</summary>
     [DataField]
-    public float Incubation = 300f;
+    public float Incubation = 720f;
 
     [DataField, AutoPausedField]
     public TimeSpan Start;
@@ -254,12 +255,12 @@ public sealed partial class DHRastarSporeProtectionComponent : Component;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class DHRastarStrickenComponent : Component;
 
-/// <summary>Удары заражают с этим шансом.</summary>
+/// <summary>Удары заражают с этим шансом. Баланс 2026-12-10: stricken 5%, mature 15%.</summary>
 [RegisterComponent]
 public sealed partial class DHRastarInfectiveMeleeComponent : Component
 {
     [DataField]
-    public float Chance = 0.25f;
+    public float Chance = 0.05f;
 }
 
 [Serializable, NetSerializable]
