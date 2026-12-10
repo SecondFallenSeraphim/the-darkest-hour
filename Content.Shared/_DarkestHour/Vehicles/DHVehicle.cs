@@ -2,6 +2,7 @@ using Content.Shared._DarkestHour.Supply;
 using System.Numerics;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared.Actions;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.DoAfter;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -146,6 +147,45 @@ public sealed partial class DHVehicleComponent : Component
 
     [DataField]
     public EntProtoId LockAction = "DHActionVehicleLock";
+
+    // ---------------------------------------------------------------- топливо (Siege P2b: как у авиации)
+
+    /// <summary>
+    /// Машина ест WeldingFuel из раствора корпуса (решение автора, осада п. 10): расход при работающем двигателе;
+    /// пустой бак — глохнет. Лодки без топлива.
+    /// </summary>
+    [DataField]
+    public bool UsesFuel;
+
+    [DataField]
+    public string FuelSolution = "fuel";
+
+    [DataField]
+    public ProtoId<ReagentPrototype> FuelReagent = "WeldingFuel";
+
+    /// <summary>Расход при работе двигателя на месте, ед./с; на ходу — × <see cref="FuelMoveMultiplier"/>.</summary>
+    [DataField]
+    public float FuelPerSecond = 0.08f;
+
+    [DataField]
+    public float FuelMoveMultiplier = 1.5f;
+
+    /// <summary>
+    /// Грузовик снабжения: рядом стоящая техника может заправиться из его бака (как из мирового WeldingFuelTank).
+    /// </summary>
+    [DataField]
+    public bool FuelCarrier;
+
+    /// <summary>Удар с кормы сильнее этого порога может пробить бак (утечка / пожар).</summary>
+    [DataField]
+    public float FuelLeakDamage = 35f;
+
+    /// <summary>Сколько топлива вытекает при пробитии бака за один крит.</summary>
+    [DataField]
+    public float FuelLeakAmount = 40f;
+
+    [ViewVariables]
+    public TimeSpan NextFuelWarning;
 
     /// <summary>Мест в машине (кресел в отсеке); когда все заняты, внутрь не залезть (сервер).</summary>
     [ViewVariables]

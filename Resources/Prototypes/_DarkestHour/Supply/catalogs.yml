@@ -132,6 +132,7 @@
   - { id: steel, proto: CrateMaterialSteel, category: dh-supply-category-engineering, initial: 2, refill: 1, max: 4 }
   - { id: plasteel, proto: CrateMaterialPlasteel, category: dh-supply-category-engineering, initial: 1, refill: 1, max: 2 }
   - { id: fusion-fuel, proto: DHCrateFusionFuel, category: dh-supply-category-engineering, initial: 1, refill: 1, max: 2 }
+  - { id: vehicle-fuel, proto: DHCrateVehicleFuel, category: dh-supply-category-engineering, initial: 2, refill: 1, max: 4 } # канистры для техники (P2b)
   - { id: carrier-repair, proto: DHCrateCarrierRepair, category: dh-supply-category-engineering, initial: 2, refill: 1, max: 4 }
   - { id: parachutes, proto: DHCrateParachutes, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
   - { id: interceptor-missiles, proto: DHSupplyCrateInterceptorMissiles, category: dh-supply-category-air-defence, initial: 2, refill: 1, max: 4 }
@@ -295,6 +296,7 @@
   - { id: steel, proto: CrateMaterialSteel, category: dh-supply-category-engineering, initial: 2, refill: 1, max: 4 }
   - { id: plasteel, proto: CrateMaterialPlasteel, category: dh-supply-category-engineering, initial: 1, refill: 1, max: 2 }
   - { id: fusion-fuel, proto: DHCrateFusionFuel, category: dh-supply-category-engineering, initial: 1, refill: 1, max: 2 }
+  - { id: vehicle-fuel, proto: DHCrateVehicleFuel, category: dh-supply-category-engineering, initial: 2, refill: 1, max: 4 } # канистры для техники (P2b)
   - { id: interceptor-missiles, proto: DHSupplyCrateInterceptorMissiles, category: dh-supply-category-air-defence, initial: 2, refill: 1, max: 4 }
   - { id: flak-30, proto: DHSupplyCrateFlak30, category: dh-supply-category-air-defence, initial: 2, refill: 1, max: 4 }
   - { id: manpads, proto: DHSupplyCrateManpads, category: dh-supply-category-air-defence, initial: 2, refill: 0, max: 2 }

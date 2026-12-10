@@ -9,6 +9,15 @@ dh-vehicle-ammo-loaded = Loaded { $count } into the { $gun }.
 dh-vehicle-ammo-examine = { CAPITALIZE($gun) }: [color=yellow]{ $count }[/color] / { $capacity }.
 
 dh-vehicle-examine-integrity = Hull integrity: [color={ $color }]{ $percent }%[/color].
+dh-vehicle-examine-fuel = Fuel: [color=yellow]{ $fuel }/{ $max }[/color].
+dh-vehicle-verb-refuel = Refuel from nearby tank
+dh-vehicle-refuel-full = Fuel tanks are full.
+dh-vehicle-refueled = Poured in { $amount } units of fuel.
+dh-vehicle-refuel-no-tank = No fuel tank nearby — park a welding fuel tank, fuel can, or supply truck next to the vehicle.
+dh-vehicle-engine-no-fuel = No fuel — the engine won't start.
+dh-vehicle-no-fuel = Out of fuel! The engine stalls.
+dh-vehicle-low-fuel = Fuel is low — refuel soon.
+dh-vehicle-fuel-leak = Fuel tank ruptured! Fuel is spilling and catching fire!
 
 dh-tow-hitch-verb = Hitch to the truck
 dh-tow-unhitch-verb = Unhitch from the truck

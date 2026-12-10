@@ -9,6 +9,15 @@ dh-vehicle-ammo-loaded = Заложено { $count } — { $gun }.
 dh-vehicle-ammo-examine = { CAPITALIZE($gun) }: [color=yellow]{ $count }[/color] / { $capacity }.
 
 dh-vehicle-examine-integrity = Целостность корпуса: [color={ $color }]{ $percent }%[/color].
+dh-vehicle-examine-fuel = Топливо: [color=yellow]{ $fuel }/{ $max }[/color].
+dh-vehicle-verb-refuel = Заправить из бака рядом
+dh-vehicle-refuel-full = Баки полные.
+dh-vehicle-refueled = Залито { $amount } ед. топлива.
+dh-vehicle-refuel-no-tank = Рядом нет бака с горючим — подкатите бак, канистру или грузовик снабжения.
+dh-vehicle-engine-no-fuel = Нет топлива — двигатель не заводится.
+dh-vehicle-no-fuel = Топливо кончилось! Двигатель глохнет.
+dh-vehicle-low-fuel = Мало топлива — пора заправляться.
+dh-vehicle-fuel-leak = Пробит топливный бак! Горючее течёт и вспыхивает!
 
 dh-tow-hitch-verb = Прицепить к грузовику
 dh-tow-unhitch-verb = Отцепить от грузовика

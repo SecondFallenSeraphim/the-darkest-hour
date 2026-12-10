@@ -87,6 +87,18 @@
     rotationDecelerationDegrees: 210
     alignmentAssistDegrees: 8
     smashDamage: 300
+  # Топливо (осада п. 10 / P2b): WeldingFuel как у авиации; заправка из бака рядом или канистры.
+  - type: Solution
+    id: fuel
+    solution:
+      maxVol: 300
+      reagents:
+      - ReagentId: WeldingFuel
+        Quantity: 300
+  - type: RefillableSolution
+    solution: fuel
+  - type: ExaminableSolution
+    solution: fuel
   - type: Fixtures
     fixtures:
       fix1:
@@ -187,6 +199,8 @@
         loop: false
   - type: DHVehicle
     crewSkillLevel: 1 # за пульты — только экипажи (навык «Бронетехника», план осады п. 12)
+    usesFuel: true
+    fuelPerSecond: 0.08
     maxIntegrity: 1500
     faction: Republic
     hullHalfSize: 1.4,2.3
@@ -300,6 +314,8 @@
         loop: false
   - type: DHVehicle
     crewSkillLevel: 1 # за пульты — только экипажи (навык «Бронетехника», план осады п. 12)
+    usesFuel: true
+    fuelPerSecond: 0.08
     maxIntegrity: 1500
     faction: Empire
     hullHalfSize: 1.2,2.25
@@ -374,6 +390,18 @@
       path: /Audio/Effects/metal_slam3.ogg
       params:
         volume: -3
+  # Топливо (осада п. 10 / P2b): больший бак, низкий расход.
+  - type: Solution
+    id: fuel
+    solution:
+      maxVol: 400
+      reagents:
+      - ReagentId: WeldingFuel
+        Quantity: 400
+  - type: RefillableSolution
+    solution: fuel
+  - type: ExaminableSolution
+    solution: fuel
   - type: MovementSpeedModifier
     weightlessModifier: 0
     acceleration: 1
@@ -471,6 +499,8 @@
         loop: false
   - type: DHVehicle
     crewSkillLevel: 1 # за пульты — только экипажи (навык «Бронетехника», план осады п. 12)
+    usesFuel: true
+    fuelPerSecond: 0.06
     mapIcon: Tank
     maxIntegrity: 3000
     faction: Republic
@@ -567,6 +597,8 @@
         loop: false
   - type: DHVehicle
     crewSkillLevel: 1 # за пульты — только экипажи (навык «Бронетехника», план осады п. 12)
+    usesFuel: true
+    fuelPerSecond: 0.06
     mapIcon: Tank
     maxIntegrity: 3000
     faction: Empire

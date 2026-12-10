@@ -82,6 +82,7 @@ public sealed partial class DHVehicleServerSystem : EntitySystem
         InitializeHardpoints();
         InitializeCrew();
         InitializeEngine();
+        InitializeFuel();
         InitializeDelivery();
         InitializeBoats();
     }
