@@ -303,6 +303,7 @@ dh-construction-barricade-plasteel-desc = A barricade of four plasteel sheets. S
 # Ghost warp points
 dh-warp-terminus = Terminus base (HQ)
 dh-warp-carrier = Carrier Sovereign (bridge)
+dh-warp-spaceport = Spaceport (LZ-3)
 
 # Командование сторон, командный доступ Империи, сети «СКАТ» и снабжения (2026-11-13)
 dh-department-republic-command = Republic Command
@@ -394,6 +395,14 @@ dh-assault-briefing-terminus-empire = You are the Imperial Marines aboard the la
     Landing zones: LZ-1 in the south-western fields, LZ-2 on the tanker deck by the oil terminal, LZ-3 at the spaceport; a dropship can also set down in the open, but takes longer to lift off. The mountain anti-orbital, anti-air and radar posts cover the base — knock them out.
     The rift opens in about {$minutes} min. A Republic Navy squadron will arrive in about {$relief} min — we must be gone by then.
     Guard the carrier: it is your only way home. More about the war and the sides is in the guidebook, "Lore" section.
+
+# Spaceport sector (ЗП-3) — Imperial landing focus
+dh-assault-briefing-spaceport-republic = You are the spaceport garrison on REP-27-7.
+    Hold the terminal, tower and apron — LZ-3 is the Empire's preferred drop. Road tunnels (10 tiles) lead west to the fields, north toward the desert approaches, and east to the mountains.
+    Reinforcements and the main garrison come from the military base sector. More about the war is in the guidebook, "Lore" section.
+dh-assault-briefing-spaceport-empire = You are the Imperial Marines aboard the landing carrier IC-3 Sovereign.
+    Primary drop: LZ-3 on the spaceport apron. Seize the control tower and terminal, then push through the road tunnels into neighboring sectors.
+    Secondary pads ЗП-3A/ЗП-3B cover if the main beacon dies. Guard the carrier — it is your only way home.
 
 # Round summary
 dh-assault-stats-republic = Republic

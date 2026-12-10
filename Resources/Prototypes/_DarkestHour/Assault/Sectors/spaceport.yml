@@ -1,0 +1,97 @@
+# Сектор Осады «Космопорт» (ЗП-3). Карты: Tools/_DarkestHour/planet_map/spaceport_build.py
+# → Maps/_DarkestHour/Assault/Sectors/spaceport*.yml. Id сектора: Spaceport / DHSectorSpaceport.
+# В пул DHAssaultMapPool не входит — подключается графом секторов (TDH-23), не как замена Terminus.
+
+- type: Tag
+  id: DHSectorTunnelMouth # 10-tile road tunnel mouth between planet sectors (paired markers).
+
+- type: entity
+  parent: MarkerBase
+  id: DHSectorTunnelConnector
+  name: sector tunnel connector
+  description: Marks a 10-tile road tunnel mouth between planet sectors. Pair with the neighbor map's connector.
+  suffix: Spaceport
+  components:
+  - type: Tag
+    tags:
+    - DHSectorTunnelMouth
+  - type: Sprite
+    sprite: Markers/cross.rsi
+    layers:
+    - state: blue
+
+- type: entity
+  parent: WarpPoint
+  id: DHWarpPointSpaceport
+  suffix: Spaceport
+  components:
+  - type: WarpPoint
+    location: dh-warp-spaceport
+
+- type: entity
+  id: DHStationSpaceport
+  parent:
+  - BaseStation
+  - BaseStationJobsSpawning
+  - BaseStationRecords
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: DHPlanetBase
+    system: DHSystemREP27
+    body: P7
+    # Космопорт: −1 топливный склад (underground), +1 эстакада терминала / мостки ангаров, +2 диспетчерская.
+    underground: /Maps/_DarkestHour/Assault/Sectors/spaceport_m1.yml
+    levels:
+      1: /Maps/_DarkestHour/Assault/Sectors/spaceport_p1.yml
+      2: /Maps/_DarkestHour/Assault/Sectors/spaceport_p2.yml
+    levelLinks:
+      -1:
+        mapKey: bunker
+        mapAboveKey: surface
+      0:
+        mapKey: surface
+        mapAboveKey: level-1
+        mapBelowKey: bunker
+      1:
+        mapKey: level-1
+        mapAboveKey: level-2
+        mapBelowKey: surface
+      2:
+        mapKey: level-2
+        mapBelowKey: level-1
+    mapped: true
+    groundTile: FloorAsteroidSand
+    groundTiles:
+    - FloorAsteroidSandBorderless
+    - FloorAsteroidSandRed
+    - FloorDesert
+    - FloorLowDesert
+    - FloorDirt
+    - FloorPlanetDirt
+  - type: DHAssaultFactionStation
+    faction: Republic
+
+- type: gameMap
+  id: DHSectorSpaceport
+  mapName: Spaceport
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/spaceport.yml
+  minPlayers: 0
+  stations:
+    Spaceport:
+      stationProto: DHStationSpaceport
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "Spaceport (ЗП-3)"
+      - type: DHAssaultMapBriefing
+        briefings:
+          Republic: dh-assault-briefing-spaceport-republic
+          Empire: dh-assault-briefing-spaceport-empire
+      # Локальный гарнизон-скелет (основной спавн Республики — MilitaryBase). Империя — через ЗП-3.
+      - type: StationJobs
+        availableJobs:
+          DHGarrisonCommander: [ 1, 1 ]
+          DHGarrisonOfficer: [ 1, 1 ]
+          DHGarrisonRifleman: [ 6, 6 ]
+          DHGarrisonMachinegunner: [ 1, 1 ]
+          DHGarrisonMedic: [ 1, 1 ]
