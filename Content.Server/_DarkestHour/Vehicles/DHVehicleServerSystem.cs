@@ -407,6 +407,9 @@ public sealed partial class DHVehicleServerSystem : EntitySystem
             args.OtherEntity, PopupType.MediumCaution);
     }
 
+    /// <summary>
+    /// Дымовые гранатомёты бьют кормовой дугой по ориентации корпуса (не башни): ~135° позади, 4 заряда.
+    /// </summary>
     private void OnSmoke(Entity<DHVehicleComponent> ent, ref DHVehicleSmokeActionEvent args)
     {
         if (args.Handled || !ent.Comp.Smoke)
@@ -414,9 +417,17 @@ public sealed partial class DHVehicleServerSystem : EntitySystem
 
         args.Handled = true;
         var center = _transform.GetMapCoordinates(ent);
-        for (var i = 0; i < 6; i++)
+        // Корма корпуса — против WorldRotation (башня на залп не влияет).
+        var rear = _transform.GetWorldRotation(ent) + Angle.FromDegrees(180);
+        const int charges = 4;
+        const float arcDegrees = 135f;
+        const float radius = 3f;
+        var start = rear - Angle.FromDegrees(arcDegrees / 2f);
+        for (var i = 0; i < charges; i++)
         {
-            var offset = Angle.FromDegrees(60 * i).ToWorldVec() * 3f;
+            var t = charges == 1 ? 0.5f : i / (float)(charges - 1);
+            var angle = start + Angle.FromDegrees(arcDegrees * t);
+            var offset = angle.ToWorldVec() * radius;
             Spawn(SmokeCharge, new MapCoordinates(center.Position + offset, center.MapId));
         }
     }

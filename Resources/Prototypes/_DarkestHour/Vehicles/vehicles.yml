@@ -1294,7 +1294,7 @@
   parent: BaseAction
   id: DHActionVehicleSmoke
   name: Smoke screen
-  description: Fire the smoke dischargers — a ring of smoke hides the vehicle for a while.
+  description: Fire the rear smoke dischargers — a smoke arc behind the hull hides the vehicle for a while.
   components:
   - type: Action
     itemIconStyle: NoItem

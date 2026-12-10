@@ -122,7 +122,7 @@ public sealed partial class DHAntiTankSystem : EntitySystem
         }
 
         if (blast.Smoke is { } smoke)
-            Spawn(smoke, new MapCoordinates(origin.Position + back * 0.7f, origin.MapId));
+            Spawn(smoke, new MapCoordinates(origin.Position + back * blast.SmokeDistance, origin.MapId));
     }
 
     #endregion
