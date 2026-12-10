@@ -28,7 +28,8 @@ public sealed partial class GasVentScrubberData : BaseAtmosDeviceData
         Gas.WaterVapor,
         Gas.Ammonia,
         Gas.NitrousOxide,
-        Gas.Frezon
+        Gas.Frezon,
+        Gas.RastarSpores, // DarkestHour: споры Растара
     };
 
     // Presets for 'dumb' air alarm modes

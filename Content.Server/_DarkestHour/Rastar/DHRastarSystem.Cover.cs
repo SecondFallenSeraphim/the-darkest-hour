@@ -60,6 +60,12 @@ public sealed partial class DHRastarSystem
 
             _damageable.TryChangeDamage(uid, Mend, ignoreResistances: true, interruptsDoAfters: false);
             var xform = Transform(uid);
+            // Resin walker (Sporebearer) / Barkplate cover mend — refresh each growth tick.
+            if (TryComp<DHRastarEvolutionComponent>(uid, out var evo) && evo.Form == DHRastarForm.Sporebearer)
+                _speed.RefreshMovementSpeedModifiers(uid);
+            if (TryComp<DHRastarGuardComponent>(uid, out var bark) &&
+                bark.SpeedMultiplier < 1f && _timing.CurTime < bark.Until)
+                _damageable.TryChangeDamage(uid, Mend, ignoreResistances: true, interruptsDoAfters: false);
             foreach (var (grid, position, _, boosted) in _sources)
             {
                 if (!boosted || xform.GridUid != grid || Vector2.DistanceSquared(xform.LocalPosition, position) > 16f)

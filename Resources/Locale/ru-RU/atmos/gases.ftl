@@ -37,3 +37,7 @@ gas-water-vapor-abbreviation = H₂O
 # DarkestHour: боевой стимулятор
 gas-dh-tetraoxygen = Тетракислород (O⁴)
 gas-dh-tetraoxygen-abbreviation = O⁴
+
+# DarkestHour: споры Растара
+gas-dh-rastar-spores = Споры Растара
+gas-dh-rastar-spores-abbreviation = СпР

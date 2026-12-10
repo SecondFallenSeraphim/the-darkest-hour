@@ -132,30 +132,33 @@ public sealed class DHRastarEvolutionWindow : DefaultWindow
 
         if (node.Category)
         {
-            var available = node.Key == "tier2"
-                ? state.Stage == DHRastarEvolutionStage.Mature && state.CanEvolveToTierTwo
-                : state.Stage == DHRastarEvolutionStage.Specialized && state.CanEvolveToTierThree;
-            return available && state.HasMind && state.NearProcessor
-                ? EvolutionNodeStatus.Available
-                : EvolutionNodeStatus.Locked;
+            // T2/T3 bodies are grown by the Mind, not evolved at a processor.
+            return EvolutionNodeStatus.Locked;
         }
 
-        if (node.Upgrade == DHRastarUpgrade.None && (node.Key == "mature" && state.Stage == DHRastarEvolutionStage.Stricken ||
-            node.Form is DHRastarForm.Ram or DHRastarForm.Hunter &&
-            state.Stage == DHRastarEvolutionStage.Mature ||
-            node.Form is DHRastarForm.Sprayer or DHRastarForm.Sporebearer &&
-            state.Stage == DHRastarEvolutionStage.Specialized))
+        if (node.Upgrade == DHRastarUpgrade.None && node.Key == "mature" && state.Stage == DHRastarEvolutionStage.Stricken)
         {
             if (state.Evolving)
                 return EvolutionNodeStatus.Locked;
-            if (node.RequiredStage != state.Stage || node.Choice is not { } choice ||
-                !DHRastarEvolution.TryGetCost(state.Stage, choice, out var cost) ||
-                state.Biomass < cost || !state.HasMind || !state.NearProcessor)
+            if (!DHRastarUnlocks.Has(state.Unlocks, DHRastarUnlockFlags.Mature) ||
+                !DHRastarEvolution.TryGetCost(state.Stage, DHRastarEvolutionChoice.Mature, out var matureCost) ||
+                state.Biomass < matureCost || !state.HasMind || !state.NearProcessor)
                 return EvolutionNodeStatus.Locked;
-            if (node.Form is DHRastarForm.Ram or DHRastarForm.Hunter && !state.CanEvolveToTierTwo ||
-                node.Form is DHRastarForm.Sprayer or DHRastarForm.Sporebearer && !state.CanEvolveToTierThree)
-                return EvolutionNodeStatus.Blocked;
             return EvolutionNodeStatus.Available;
+        }
+
+        // T2/T3 metamorphosis demoted — show as locked (Mind Grow Body).
+        if (node.Upgrade == DHRastarUpgrade.None &&
+            (node.Form is DHRastarForm.Ram or DHRastarForm.Hunter or DHRastarForm.Sprayer or DHRastarForm.Sporebearer) &&
+            node.Choice is DHRastarEvolutionChoice.Ram or DHRastarEvolutionChoice.Hunter
+                or DHRastarEvolutionChoice.Sprayer or DHRastarEvolutionChoice.Sporebearer)
+        {
+            if (state.Stage >= DHRastarEvolutionStage.Specialized && state.Form == node.Form)
+                return EvolutionNodeStatus.Opened;
+            if (state.Stage >= DHRastarEvolutionStage.TierThree && state.PreviousForm == node.Form &&
+                node.Form is DHRastarForm.Ram or DHRastarForm.Hunter)
+                return EvolutionNodeStatus.Opened;
+            return EvolutionNodeStatus.Locked;
         }
 
         if (node.Upgrade == DHRastarUpgrade.None &&
@@ -183,8 +186,12 @@ public sealed class DHRastarEvolutionWindow : DefaultWindow
             if (state.Stage == DHRastarEvolutionStage.Upgraded && node.RequiredStage == DHRastarEvolutionStage.TierThree ||
                 state.Stage >= DHRastarEvolutionStage.TierThree && node.RequiredStage == DHRastarEvolutionStage.Specialized)
                 return EvolutionNodeStatus.Blocked;
+            var unlockFlag = node.Choice == DHRastarEvolutionChoice.Power
+                ? DHRastarUnlockFlags.Power
+                : DHRastarUnlockFlags.Resilience;
             if (state.Stage == node.RequiredStage && state.Form == node.Form &&
                 state.HasMind && state.NearProcessor && !state.Evolving &&
+                DHRastarUnlocks.Has(state.Unlocks, unlockFlag) &&
                 DHRastarEvolution.TryGetCost(state.Stage, node.Choice!.Value, out var upgradeCost) &&
                 state.Biomass >= upgradeCost)
                 return EvolutionNodeStatus.Available;
@@ -246,14 +253,25 @@ public sealed class DHRastarEvolutionWindow : DefaultWindow
             return;
         }
 
+        if (choice is DHRastarEvolutionChoice.Ram or DHRastarEvolutionChoice.Hunter
+            or DHRastarEvolutionChoice.Sprayer or DHRastarEvolutionChoice.Sporebearer)
+        {
+            var growHint = new RichTextLabel();
+            growHint.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString("dh-rastar-evolution-grow-hint")));
+            _details.AddChild(growHint);
+            return;
+        }
+
         if (stage == state.Stage)
         {
             var reason = !state.HasMind ? "dh-rastar-evolution-no-mind-short" :
                 !state.NearProcessor ? "dh-rastar-evolve-no-processor" :
-                stage == DHRastarEvolutionStage.Mature && !state.CanEvolveToTierTwo ? "dh-rastar-evolution-tier2-slots" :
-                stage == DHRastarEvolutionStage.Specialized &&
-                choice is DHRastarEvolutionChoice.Sprayer or DHRastarEvolutionChoice.Sporebearer &&
-                !state.CanEvolveToTierThree ? "dh-rastar-evolution-tier3-slots" :
+                choice == DHRastarEvolutionChoice.Mature &&
+                !DHRastarUnlocks.Has(state.Unlocks, DHRastarUnlockFlags.Mature) ? "dh-rastar-evolution-unlock-mature" :
+                choice == DHRastarEvolutionChoice.Power &&
+                !DHRastarUnlocks.Has(state.Unlocks, DHRastarUnlockFlags.Power) ? "dh-rastar-evolution-unlock-power" :
+                choice == DHRastarEvolutionChoice.Resilience &&
+                !DHRastarUnlocks.Has(state.Unlocks, DHRastarUnlockFlags.Resilience) ? "dh-rastar-evolution-unlock-resilience" :
                 state.Biomass < cost ? "dh-rastar-evolution-not-enough" : null;
             if (reason != null)
             {

@@ -17,6 +17,10 @@ public sealed partial class DHRastarComponent : Component;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class DHRastarCoverComponent : Component;
 
+/// <summary>Нарост на стене (мягкий weedwall); маркер для авто-роста и Expand.</summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class DHRastarWallGrowthMarkerComponent : Component;
+
 /// <summary>Ядро или узел: от них растёт покров.</summary>
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class DHRastarSourceComponent : Component
@@ -131,6 +135,101 @@ public sealed partial class DHRastarMindComponent : Component
     /// <summary>Сколько осталось жить без ядра.</summary>
     [ViewVariables]
     public TimeSpan? CorelessUntil;
+
+    /// <summary>Касты и ветки, купленные Сознанием в магазине разблокировок.</summary>
+    [DataField, AutoNetworkedField]
+    public DHRastarUnlockFlags Unlocks;
+}
+
+[Flags, Serializable, NetSerializable]
+public enum DHRastarUnlockFlags : byte
+{
+    None = 0,
+    Mature = 1 << 0,
+    Ram = 1 << 1,
+    Hunter = 1 << 2,
+    Sprayer = 1 << 3,
+    Sporebearer = 1 << 4,
+    Power = 1 << 5,
+    Resilience = 1 << 6,
+}
+
+[Serializable, NetSerializable]
+public enum DHRastarUnlockChoice : byte
+{
+    Mature,
+    Ram,
+    Hunter,
+    Sprayer,
+    Sporebearer,
+    Power,
+    Resilience,
+}
+
+[Serializable, NetSerializable]
+public enum DHRastarGrowChoice : byte
+{
+    Ram,
+    Hunter,
+    Sprayer,
+    Sporebearer,
+}
+
+public static class DHRastarUnlocks
+{
+    public static int UnlockCost(DHRastarUnlockChoice choice) => choice switch
+    {
+        DHRastarUnlockChoice.Mature => 80,
+        DHRastarUnlockChoice.Ram => 200,
+        DHRastarUnlockChoice.Hunter => 150,
+        DHRastarUnlockChoice.Sprayer => 250,
+        DHRastarUnlockChoice.Sporebearer => 250,
+        DHRastarUnlockChoice.Power => 120,
+        DHRastarUnlockChoice.Resilience => 120,
+        _ => 0,
+    };
+
+    public static int GrowCost(DHRastarGrowChoice choice) => choice switch
+    {
+        DHRastarGrowChoice.Ram => 200,
+        DHRastarGrowChoice.Hunter => 160,
+        DHRastarGrowChoice.Sprayer => 230,
+        DHRastarGrowChoice.Sporebearer => 230,
+        _ => 0,
+    };
+
+    public static DHRastarUnlockFlags Flag(DHRastarUnlockChoice choice) => choice switch
+    {
+        DHRastarUnlockChoice.Mature => DHRastarUnlockFlags.Mature,
+        DHRastarUnlockChoice.Ram => DHRastarUnlockFlags.Ram,
+        DHRastarUnlockChoice.Hunter => DHRastarUnlockFlags.Hunter,
+        DHRastarUnlockChoice.Sprayer => DHRastarUnlockFlags.Sprayer,
+        DHRastarUnlockChoice.Sporebearer => DHRastarUnlockFlags.Sporebearer,
+        DHRastarUnlockChoice.Power => DHRastarUnlockFlags.Power,
+        DHRastarUnlockChoice.Resilience => DHRastarUnlockFlags.Resilience,
+        _ => DHRastarUnlockFlags.None,
+    };
+
+    public static DHRastarUnlockFlags Flag(DHRastarGrowChoice choice) => choice switch
+    {
+        DHRastarGrowChoice.Ram => DHRastarUnlockFlags.Ram,
+        DHRastarGrowChoice.Hunter => DHRastarUnlockFlags.Hunter,
+        DHRastarGrowChoice.Sprayer => DHRastarUnlockFlags.Sprayer,
+        DHRastarGrowChoice.Sporebearer => DHRastarUnlockFlags.Sporebearer,
+        _ => DHRastarUnlockFlags.None,
+    };
+
+    public static EntProtoId BodyPrototype(DHRastarGrowChoice choice) => choice switch
+    {
+        DHRastarGrowChoice.Ram => "DHRastarRam",
+        DHRastarGrowChoice.Hunter => "DHRastarHunter",
+        DHRastarGrowChoice.Sprayer => "DHRastarSprayer",
+        DHRastarGrowChoice.Sporebearer => "DHRastarSporebearer",
+        _ => "DHRastarHunter",
+    };
+
+    public static bool Has(DHRastarUnlockFlags flags, DHRastarUnlockFlags need) =>
+        (flags & need) == need;
 }
 
 /// <summary>Заражённый спорами: скрытая инкубация, затем — Поражённый. Необратимо.</summary>
@@ -240,11 +339,53 @@ public sealed partial class DHRastarMendActionEvent : InstantActionEvent
     public float Heal = 30f;
 }
 
+/// <summary>T3 (Распылитель / Спороносец): уклонение в духе Praetorian Dancer Dodge.</summary>
+public sealed partial class DHRastarSidestepActionEvent : InstantActionEvent
+{
+    [DataField]
+    public float Cost = 25f;
+
+    [DataField]
+    public float Duration = 6f;
+
+    [DataField]
+    public float CrowdRange = 2.5f;
+}
+
+/// <summary>Охотник Power: точечный пронзающий удар.</summary>
+public sealed partial class DHRastarImpaleActionEvent : EntityTargetActionEvent;
+
 /// <summary>Сознание: вернуться к ядру.</summary>
 public sealed partial class DHRastarToCoreActionEvent : InstantActionEvent;
 
 /// <summary>Сознание: сколько биомассы, узлов и тел.</summary>
 public sealed partial class DHRastarStatusActionEvent : InstantActionEvent;
+
+/// <summary>Сознание: магазин разблокировок каст.</summary>
+public sealed partial class DHRastarUnlockMenuActionEvent : InstantActionEvent;
+
+/// <summary>Сознание: вырастить тело касты на покрове.</summary>
+public sealed partial class DHRastarGrowBodyMenuActionEvent : WorldTargetActionEvent;
+
+/// <summary>Сознание: разрастить наросты на стенах у покрова.</summary>
+public sealed partial class DHRastarExpandWeedsActionEvent : WorldTargetActionEvent
+{
+    [DataField]
+    public int Cost = 30;
+
+    [DataField]
+    public float Radius = 3.5f;
+}
+
+/// <summary>Сознание: слово всему рою.</summary>
+public sealed partial class DHRastarWordOfMindActionEvent : InstantActionEvent
+{
+    [DataField]
+    public int Cost = 40;
+}
+
+/// <summary>Сознание: психический шёпот одному телу.</summary>
+public sealed partial class DHRastarPsychicWhisperActionEvent : EntityTargetActionEvent;
 
 [Serializable, NetSerializable]
 public enum DHRastarBuildMenuUiKey : byte
@@ -254,6 +395,30 @@ public enum DHRastarBuildMenuUiKey : byte
 
 [Serializable, NetSerializable]
 public enum DHRastarPheromoneMenuUiKey : byte
+{
+    Key,
+}
+
+[Serializable, NetSerializable]
+public enum DHRastarUnlockMenuUiKey : byte
+{
+    Key,
+}
+
+[Serializable, NetSerializable]
+public enum DHRastarGrowBodyMenuUiKey : byte
+{
+    Key,
+}
+
+[Serializable, NetSerializable]
+public enum DHRastarWordUiKey : byte
+{
+    Key,
+}
+
+[Serializable, NetSerializable]
+public enum DHRastarWhisperUiKey : byte
 {
     Key,
 }
@@ -274,6 +439,43 @@ public sealed class DHRastarBuildSelectMessage(DHRastarBuildChoice choice) : Bou
 public sealed class DHRastarPheromoneSelectMessage(DHRastarPheromoneMode mode) : BoundUserInterfaceMessage
 {
     public readonly DHRastarPheromoneMode Mode = mode;
+}
+
+[Serializable, NetSerializable]
+public sealed class DHRastarUnlockMenuState(DHRastarUnlockFlags unlocks, int points) : BoundUserInterfaceState
+{
+    public readonly DHRastarUnlockFlags Unlocks = unlocks;
+    public readonly int Points = points;
+}
+
+[Serializable, NetSerializable]
+public sealed class DHRastarUnlockSelectMessage(DHRastarUnlockChoice choice) : BoundUserInterfaceMessage
+{
+    public readonly DHRastarUnlockChoice Choice = choice;
+}
+
+[Serializable, NetSerializable]
+public sealed class DHRastarGrowBodyMenuState(Dictionary<DHRastarGrowChoice, string> unavailable) : BoundUserInterfaceState
+{
+    public readonly Dictionary<DHRastarGrowChoice, string> Unavailable = unavailable;
+}
+
+[Serializable, NetSerializable]
+public sealed class DHRastarGrowBodySelectMessage(DHRastarGrowChoice choice) : BoundUserInterfaceMessage
+{
+    public readonly DHRastarGrowChoice Choice = choice;
+}
+
+[Serializable, NetSerializable]
+public sealed class DHRastarWordMessage(string text) : BoundUserInterfaceMessage
+{
+    public readonly string Text = text;
+}
+
+[Serializable, NetSerializable]
+public sealed class DHRastarWhisperMessage(string text) : BoundUserInterfaceMessage
+{
+    public readonly string Text = text;
 }
 
 [Serializable, NetSerializable]

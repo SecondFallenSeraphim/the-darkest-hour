@@ -280,6 +280,113 @@
   - type: InstantAction
     event: !type:DHRastarStatusActionEvent
 
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarUnlockMenu
+  name: Evolution unlocks
+  description: Spend biomass to unlock castes and upgrade branches for the hive.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 1
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: processor
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHRastarUnlockMenuActionEvent
+
+- type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarGrowBody
+  name: Grow body
+  description: Grow an empty caste body on the cover for a ghost to claim.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 45
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: node
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 12
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:DHRastarGrowBodyMenuActionEvent
+
+- type: entity
+  parent: DHActionRastarBuildBase
+  id: DHActionRastarExpandWeeds
+  name: Expand wall weeds
+  description: Force wall growths onto walls bordering cover nearby. Costs 30 biomass.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 15
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: membrane
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 12
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:DHRastarExpandWeedsActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarWordOfMind
+  name: Word of the Mind
+  description: Announce an order to every Rastar body and mind. Costs 40 biomass.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 120
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: whisper
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHRastarWordOfMindActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarPsychicWhisper
+  name: Psychic whisper
+  description: Speak privately into one Rastar body or waiting plant-form.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 10
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: whisper
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 40
+    checkCanAccess: false
+  - type: EntityTargetAction
+    event: !type:DHRastarPsychicWhisperActionEvent
+    whitelist:
+      components:
+      - DHRastar
+
 # ---------------------------------------------------------------- эволюция (у переработчика, за биомассу Сознания)
 
 - type: entity
@@ -416,7 +523,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 25
+    useDelay: 18 # DarkestHour: T3 Sprayer buff
   - type: Sprite
     sprite: _DarkestHour/Rastar/actions.rsi
     layers:
@@ -473,8 +580,8 @@
 - type: entity
   parent: DHActionRastarSpitBase
   id: DHActionRastarSpitCaustic
-  name: dh-rastar-spit-caustic-name
-  description: dh-rastar-spit-caustic-desc
+  name: Acid Vine
+  description: Whip a caustic vine-spit. Costs 20 personal biomass.
   components:
   - type: Action
     useDelay: 14
@@ -500,6 +607,7 @@
       map: [ "enum.ActionVisuals.Icon" ]
   - type: InstantAction
     event: !type:DHRastarSporeBurstActionEvent
+      radius: 3.5 # DarkestHour: T3 Sporebearer buff
 
 - type: entity
   parent: BaseAction
@@ -509,7 +617,7 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 20
+    useDelay: 15 # DarkestHour: T3 Sporebearer buff
   - type: Sprite
     sprite: _DarkestHour/Rastar/actions.rsi
     layers:
@@ -517,6 +625,7 @@
       map: [ "enum.ActionVisuals.Icon" ]
   - type: InstantAction
     event: !type:DHRastarMendActionEvent
+      heal: 40 # DarkestHour: T3 Sporebearer buff
 
 - type: entity
   abstract: true
@@ -537,32 +646,51 @@
 - type: entity
   parent: DHActionRastarSubclassBase
   id: DHActionRastarBrute
-  name: Shockwave
-  description: Knock down nearby enemies for 3 seconds. Costs 35 personal biomass.
+  name: Root Spike
+  description: Spike roots knock enemies down and crack nearby walls. Costs 35 personal biomass.
 
 - type: entity
   parent: DHActionRastarSubclassBase
   id: DHActionRastarGuardian
-  name: Harden
-  description: Reduce incoming damage by 40% for 6 seconds. Costs 35 personal biomass.
+  name: Barkplate
+  description: Harden into bark — take half damage for 5 seconds but move slowly; mend on cover. Costs 35 personal biomass.
 
 - type: entity
   parent: DHActionRastarSubclassBase
   id: DHActionRastarTrapper
-  name: Snare
-  description: Paralyze nearby enemies for 2 seconds. Costs 35 personal biomass.
+  name: Vine Lash
+  description: Legacy id kept for prototypes; prefer DHActionRastarVineLash.
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarVineLash
+  name: Vine Lash
+  description: Lash a nearby enemy with living vines. Costs 30 personal biomass.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 18
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: evolve
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 2
+  - type: EntityTargetAction
+    event: !type:DHRastarImpaleActionEvent
 
 - type: entity
   parent: DHActionRastarSubclassBase
   id: DHActionRastarTracker
-  name: Pursuit
-  description: Move faster for 6 seconds. Costs 35 personal biomass.
+  name: Camouflage bloom
+  description: On cover, blur into the biomass and surge forward for 6 seconds. Costs 25 personal biomass.
 
 - type: entity
   parent: BaseAction
   id: DHActionRastarArtillery
-  name: Long-range spores
-  description: Release a large spore cloud up to 8 tiles away. Costs 35 personal biomass.
+  name: Spore Mortar
+  description: Lob a large spore-gas cloud up to 8 tiles away. Costs 35 personal biomass.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -580,17 +708,36 @@
 - type: entity
   parent: DHActionRastarSubclassBase
   id: DHActionRastarPoisoner
-  name: Caustic spores
-  description: Harm and expose nearby enemies to spores. Bio-protection reduces the damage. Costs 35 personal biomass.
+  name: Choking Bloom
+  description: Burst caustic spores and gas on nearby foes. Costs 35 personal biomass.
 
 - type: entity
   parent: DHActionRastarSubclassBase
   id: DHActionRastarHealer
-  name: Mending wave
-  description: Heal nearby Rastar bodies. Costs 35 personal biomass.
+  name: Mycelial Graft
+  description: Knit allies' wounds and briefly toughen them. Costs 35 personal biomass.
 
 - type: entity
   parent: DHActionRastarSubclassBase
   id: DHActionRastarGardener
-  name: Nourish node
-  description: Boost healing near a nearby node or core for 20 seconds. Costs 35 personal biomass.
+  name: Garden Pulse
+  description: Pulse a nearby node or core — double healing and wall growth for 20 seconds. Costs 35 personal biomass.
+
+- type: entity
+  parent: BaseAction
+  id: DHActionRastarSidestep
+  name: Twining Growth
+  description: Weave aside for 7 seconds — faster near enemies, lighter hits, slip through mobs. Costs 28 personal biomass. Stronger on cover for sporebearers.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 20
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/actions.rsi
+    layers:
+    - state: pounce
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: InstantAction
+    event: !type:DHRastarSidestepActionEvent
+      cost: 28
+      duration: 7

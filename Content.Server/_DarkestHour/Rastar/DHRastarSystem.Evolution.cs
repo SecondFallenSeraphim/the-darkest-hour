@@ -86,6 +86,16 @@ public sealed partial class DHRastarSystem
 
         if (ent.Comp.Stage is DHRastarEvolutionStage.Upgraded or DHRastarEvolutionStage.TierThreeUpgraded)
             AddSubclassAction(ent);
+
+        // DarkestHour: T3 personal biomass regen +1 vs T2 baseline; Sidestep on Sprayer/Sporebearer.
+        if (ent.Comp.Stage is DHRastarEvolutionStage.TierThree or DHRastarEvolutionStage.TierThreeUpgraded)
+        {
+            var personal = EnsureComp<DHRastarPersonalBiomassComponent>(ent);
+            personal.Regen = Math.Max(personal.Regen, 3f);
+            personal.CoverRegen = Math.Max(personal.CoverRegen, 5f);
+            Dirty(ent.Owner, personal);
+            EnsureTierThreeCombatActions(ent);
+        }
     }
 
     private void OnEvolutionMenu(Entity<DHRastarEvolutionComponent> ent, ref DHRastarEvolutionMenuActionEvent args)
@@ -118,7 +128,8 @@ public sealed partial class DHRastarSystem
             new DHRastarEvolutionState(ent.Comp.Stage, ent.Comp.Form, ent.Comp.Upgrade,
                 mind?.Comp.Points ?? 0, mind != null, _processors.Count > 0, ent.Comp.PreviousForm,
                 DHRastarEvolution.CanEvolveToTierTwo(total, tierTwo, tierThree),
-                DHRastarEvolution.CanEvolveToTierThree(total, tierTwo, tierThree), ent.Comp.Evolving));
+                DHRastarEvolution.CanEvolveToTierThree(total, tierTwo, tierThree), ent.Comp.Evolving,
+                mind?.Comp.Unlocks ?? DHRastarUnlockFlags.None));
     }
 
     private void UpdateEvolutionMenus()
@@ -179,13 +190,22 @@ public sealed partial class DHRastarSystem
         if (!DHRastarEvolution.TryGetCost(ent.Comp.Stage, choice, out cost))
             return false;
 
-        CountRastarTiers(out var total, out var tierTwo, out var tierThree);
-        if (ent.Comp.Stage == DHRastarEvolutionStage.Mature &&
-            !DHRastarEvolution.CanEvolveToTierTwo(total, tierTwo, tierThree))
+        // T2/T3 касты выращивает Сознание (Grow Body), не метаморфоз у переработчика.
+        if (choice is DHRastarEvolutionChoice.Ram or DHRastarEvolutionChoice.Hunter or
+            DHRastarEvolutionChoice.Sprayer or DHRastarEvolutionChoice.Sporebearer)
             return false;
-        if (ent.Comp.Stage == DHRastarEvolutionStage.Specialized &&
-            choice is DHRastarEvolutionChoice.Sprayer or DHRastarEvolutionChoice.Sporebearer &&
-            !DHRastarEvolution.CanEvolveToTierThree(total, tierTwo, tierThree))
+
+        var unlocks = GetMind()?.Comp.Unlocks ?? DHRastarUnlockFlags.None;
+        if (choice == DHRastarEvolutionChoice.Mature &&
+            !DHRastarUnlocks.Has(unlocks, DHRastarUnlockFlags.Mature))
+            return false;
+
+        if (choice == DHRastarEvolutionChoice.Power &&
+            !DHRastarUnlocks.Has(unlocks, DHRastarUnlockFlags.Power))
+            return false;
+
+        if (choice == DHRastarEvolutionChoice.Resilience &&
+            !DHRastarUnlocks.Has(unlocks, DHRastarUnlockFlags.Resilience))
             return false;
 
         return true;
@@ -621,7 +641,8 @@ public sealed partial class DHRastarSystem
             return;
 
         args.Handled = true;
-        SporeCloud(target, ent.Comp.Upgrade == DHRastarUpgrade.Power ? 2f : 1.5f);
+        var artillery = ent.Comp.Upgrade == DHRastarUpgrade.Power;
+        SporeCloud(target, artillery ? 2.5f : 1.5f, moles: artillery ? 18f : 10f);
         _popup.PopupEntity(Loc.GetString("dh-rastar-spore-shot"), ent, PopupType.MediumCaution);
     }
 }

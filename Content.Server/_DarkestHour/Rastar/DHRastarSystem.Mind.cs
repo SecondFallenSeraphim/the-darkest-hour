@@ -40,6 +40,8 @@ public sealed partial class DHRastarSystem
             _ui.SetUi((ent.Owner, null), DHRastarBuildMenuUiKey.Key, new InterfaceData("DHRastarBuildMenuBoundUserInterface"));
         if (!_ui.HasUi(ent, DHRastarPheromoneMenuUiKey.Key))
             _ui.SetUi((ent.Owner, null), DHRastarPheromoneMenuUiKey.Key, new InterfaceData("DHRastarPheromoneMenuBoundUserInterface"));
+        EnsureUnlockGrowUis(ent);
+        EnsureWordWhisperUis(ent);
 
         EnsureMindActions(ent);
         _eye.RefreshVisibilityMask(ent.Owner);

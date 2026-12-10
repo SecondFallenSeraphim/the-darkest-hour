@@ -223,7 +223,7 @@ namespace Content.Shared.Atmos
         /// <summary>
         ///     Total number of gases. Increase this if you want to add more!
         /// </summary>
-        public const int TotalNumberOfGases = 10; // DarkestHour: +тетракислород O⁴ (боевые стимуляторы)
+        public const int TotalNumberOfGases = 11; // DarkestHour: +тетракислород O⁴; +споры Растара
 
         /// <summary>
         ///     This is the actual length of the gases arrays in mixtures.
@@ -389,5 +389,6 @@ namespace Content.Shared.Atmos
         NitrousOxide = 7,
         Frezon = 8,
         Tetraoxygen = 9, // DarkestHour: O⁴, стимулятор; вне баллона распадается на O₂
+        RastarSpores = 10, // DarkestHour: споры Растара; scrubbers чистят
     }
 }

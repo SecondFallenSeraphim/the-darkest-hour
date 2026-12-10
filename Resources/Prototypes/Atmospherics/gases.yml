@@ -132,3 +132,19 @@
   reagent: DHTetraoxygen
   pricePerMole: 5
   isOxidizer: true
+
+# DarkestHour: споры Растара — atmos gas; scrubbers чистят; заражение тикает по молям в клетке.
+- type: gas
+  id: RastarSpores
+  name: gas-dh-rastar-spores
+  abbreviation: gas-dh-rastar-spores-abbreviation
+  molarHeatCapacity: 20
+  heatCapacityRatio: 1.4
+  molarMass: 30
+  gasOverlaySprite:
+    sprite: /Textures/Effects/atmospherics.rsi
+    state: frezon
+  gasMolesVisible: 0.8
+  color: '#6a8f3a'
+  reagent: DHRastarSpores
+  pricePerMole: 0

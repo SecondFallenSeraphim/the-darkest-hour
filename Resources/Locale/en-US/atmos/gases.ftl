@@ -20,3 +20,7 @@ gas-frezon-abbreviation = F
 # DarkestHour: combat stimulant
 gas-dh-tetraoxygen = Tetraoxygen (O⁴)
 gas-dh-tetraoxygen-abbreviation = O⁴
+
+# DarkestHour: Rastar spore gas
+gas-dh-rastar-spores = Rastar spores
+gas-dh-rastar-spores-abbreviation = Rsp

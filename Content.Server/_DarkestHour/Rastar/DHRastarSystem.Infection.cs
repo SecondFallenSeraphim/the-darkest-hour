@@ -320,16 +320,10 @@ public sealed partial class DHRastarSystem
 
     private readonly HashSet<Entity<HumanoidProfileComponent>> _sporeTargets = new();
 
-    /// <summary>Облако спор: видимое облачко и заражение незащищённых вокруг.</summary>
-    public void SporeCloud(Robust.Shared.Map.EntityCoordinates coords, float radius, EntProtoId? cloud = null)
+    /// <summary>Облако спор: VFX + газовые споры (scrubbers чистят) + заражение в зоне.</summary>
+    public void SporeCloud(Robust.Shared.Map.EntityCoordinates coords, float radius, EntProtoId? cloud = null, float moles = 8f)
     {
-        Spawn(cloud ?? "DHRastarSporeCloud", coords);
-        _sporeTargets.Clear();
-        _lookup.GetEntitiesInRange(coords, radius, _sporeTargets);
-        foreach (var target in _sporeTargets)
-        {
-            Expose(target);
-        }
+        ReleaseSporeGas(coords, radius, moles, cloud);
     }
 
     private void OnSporeBurst(Entity<DHRastarComponent> ent, ref DHRastarSporeBurstActionEvent args)
@@ -373,7 +367,7 @@ public sealed partial class DHRastarSystem
         args.Handled = true;
         if (!args.Mend)
         {
-            SporeCloud(Transform(ent).Coordinates, args.Radius);
+            SporeCloud(Transform(ent).Coordinates, args.Radius, moles: 16f); // Sporebearer burst
             return;
         }
 

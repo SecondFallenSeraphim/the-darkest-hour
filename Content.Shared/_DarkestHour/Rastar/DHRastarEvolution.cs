@@ -128,7 +128,8 @@ public sealed class DHRastarEvolutionState(
     DHRastarForm previousForm,
     bool canEvolveToTierTwo,
     bool canEvolveToTierThree,
-    bool evolving) : BoundUserInterfaceState
+    bool evolving,
+    DHRastarUnlockFlags unlocks = DHRastarUnlockFlags.None) : BoundUserInterfaceState
 {
     public readonly DHRastarEvolutionStage Stage = stage;
     public readonly DHRastarForm Form = form;
@@ -140,6 +141,8 @@ public sealed class DHRastarEvolutionState(
     public readonly bool CanEvolveToTierTwo = canEvolveToTierTwo;
     public readonly bool CanEvolveToTierThree = canEvolveToTierThree;
     public readonly bool Evolving = evolving;
+    /// <summary>Флаги разблокировок Сознания; T2/T3 метаморфоз отключён — тела выращивает Сознание.</summary>
+    public readonly DHRastarUnlockFlags Unlocks = unlocks;
 }
 
 [Serializable, NetSerializable]

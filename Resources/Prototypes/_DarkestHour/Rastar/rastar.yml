@@ -472,6 +472,7 @@
     - Wall
   components:
   - type: DHRastar
+  - type: DHRastarWallGrowthMarker
   - type: Appearance
   - type: Transform
     anchored: true
@@ -698,6 +699,11 @@
     - DHActionRastarMindDegrade
     - DHActionRastarToCore
     - DHActionRastarStatus
+    - DHActionRastarUnlockMenu
+    - DHActionRastarGrowBody
+    - DHActionRastarExpandWeeds
+    - DHActionRastarWordOfMind
+    - DHActionRastarPsychicWhisper
   - type: Sprite
     sprite: _DarkestHour/Rastar/mind.rsi
     state: eye

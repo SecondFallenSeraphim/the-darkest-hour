@@ -66,6 +66,9 @@ public sealed partial class DHRastarSystem : EntitySystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private Content.Shared.Maps.TurfSystem _turf = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedStealthSystem _stealth = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
 
     /// <summary>Такт роста покрова и лечения на нём.</summary>
     private static readonly TimeSpan GrowthTick = TimeSpan.FromSeconds(2);
@@ -81,11 +84,13 @@ public sealed partial class DHRastarSystem : EntitySystem
     {
         base.Initialize();
         InitializeMind();
+        InitializeUnlockGrow();
         InitializeInfection();
         InitializeEvolution();
         InitializeSubclasses();
         InitializeVisibility();
         InitializeMindSupport();
+        InitializeGasWallsMindChat();
     }
 
     public override void Update(float frameTime)
@@ -99,6 +104,7 @@ public sealed partial class DHRastarSystem : EntitySystem
         {
             _nextSecond = now + TimeSpan.FromSeconds(1);
             UpdateInfection(now);
+            UpdateSporeGasExposure();
             UpdateSporangia(now);
             UpdateProcessors(now);
             UpdateEvolutionMenus();
@@ -112,6 +118,12 @@ public sealed partial class DHRastarSystem : EntitySystem
         {
             _nextGrowth = now + GrowthTick;
             UpdateCover();
+        }
+
+        if (now >= _nextWallGrowth)
+        {
+            _nextWallGrowth = now + WallGrowthTick;
+            UpdateWallGrowths();
         }
     }
 

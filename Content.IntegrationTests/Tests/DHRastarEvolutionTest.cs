@@ -369,16 +369,16 @@ public sealed class DHRastarEvolutionTest : GameTest
         });
     }
 
-    [TestCase(DHRastarEvolutionChoice.Ram, DHRastarForm.Ram, 150, "DHActionRastarSlam", DHRastarEvolutionChoice.Resilience, "DHActionRastarGuardian")]
-    [TestCase(DHRastarEvolutionChoice.Ram, DHRastarForm.Ram, 150, "DHActionRastarSlam", DHRastarEvolutionChoice.Power, "DHActionRastarBrute")]
-    [TestCase(DHRastarEvolutionChoice.Hunter, DHRastarForm.Hunter, 100, "DHActionRastarRush", DHRastarEvolutionChoice.Power, "DHActionRastarTrapper")]
-    [TestCase(DHRastarEvolutionChoice.Hunter, DHRastarForm.Hunter, 100, "DHActionRastarRush", DHRastarEvolutionChoice.Resilience, "DHActionRastarTracker")]
-    [TestCase(DHRastarEvolutionChoice.Sprayer, DHRastarForm.Sprayer, 120, "DHActionRastarSporeShot", DHRastarEvolutionChoice.Power, "DHActionRastarArtillery")]
-    [TestCase(DHRastarEvolutionChoice.Sprayer, DHRastarForm.Sprayer, 120, "DHActionRastarSporeShot", DHRastarEvolutionChoice.Resilience, "DHActionRastarPoisoner")]
-    [TestCase(DHRastarEvolutionChoice.Sporebearer, DHRastarForm.Sporebearer, 120, "DHActionRastarMend", DHRastarEvolutionChoice.Power, "DHActionRastarHealer")]
-    [TestCase(DHRastarEvolutionChoice.Sporebearer, DHRastarForm.Sporebearer, 120, "DHActionRastarMend", DHRastarEvolutionChoice.Resilience, "DHActionRastarGardener")]
+    [TestCase(DHRastarEvolutionChoice.Ram, DHRastarForm.Ram, "DHRastarRam", "DHActionRastarSlam", DHRastarEvolutionChoice.Resilience, "DHActionRastarGuardian")]
+    [TestCase(DHRastarEvolutionChoice.Ram, DHRastarForm.Ram, "DHRastarRam", "DHActionRastarSlam", DHRastarEvolutionChoice.Power, "DHActionRastarBrute")]
+    [TestCase(DHRastarEvolutionChoice.Hunter, DHRastarForm.Hunter, "DHRastarHunter", "DHActionRastarRush", DHRastarEvolutionChoice.Power, "DHActionRastarVineLash")]
+    [TestCase(DHRastarEvolutionChoice.Hunter, DHRastarForm.Hunter, "DHRastarHunter", "DHActionRastarRush", DHRastarEvolutionChoice.Resilience, "DHActionRastarTracker")]
+    [TestCase(DHRastarEvolutionChoice.Sprayer, DHRastarForm.Sprayer, "DHRastarSprayer", "DHActionRastarSporeShot", DHRastarEvolutionChoice.Power, "DHActionRastarArtillery")]
+    [TestCase(DHRastarEvolutionChoice.Sprayer, DHRastarForm.Sprayer, "DHRastarSprayer", "DHActionRastarSporeShot", DHRastarEvolutionChoice.Resilience, "DHActionRastarPoisoner")]
+    [TestCase(DHRastarEvolutionChoice.Sporebearer, DHRastarForm.Sporebearer, "DHRastarSporebearer", "DHActionRastarMend", DHRastarEvolutionChoice.Power, "DHActionRastarHealer")]
+    [TestCase(DHRastarEvolutionChoice.Sporebearer, DHRastarForm.Sporebearer, "DHRastarSporebearer", "DHActionRastarMend", DHRastarEvolutionChoice.Resilience, "DHActionRastarGardener")]
     public async Task EvolutionRequiresStagesAndSpendsBiomass(
-        DHRastarEvolutionChoice specialization, DHRastarForm form, int cost, string ability,
+        DHRastarEvolutionChoice specialization, DHRastarForm form, string bodyProto, string ability,
         DHRastarEvolutionChoice upgrade, string subclassAbility)
     {
         await Pair.CreateTestMap();
@@ -397,6 +397,9 @@ public sealed class DHRastarEvolutionTest : GameTest
             biomass = SEntMan.GetComponent<DHRastarMindComponent>(biomassEntity);
             biomass.Points = 400;
             biomass.Regen = 0;
+            biomass.Unlocks = DHRastarUnlockFlags.Mature | DHRastarUnlockFlags.Ram | DHRastarUnlockFlags.Hunter |
+                              DHRastarUnlockFlags.Sprayer | DHRastarUnlockFlags.Sporebearer |
+                              DHRastarUnlockFlags.Power | DHRastarUnlockFlags.Resilience;
             body = SSpawnAtPosition("MobHuman", coords);
             minds.MakeSentient(body);
             var mind = minds.CreateMind(ServerSession!.UserId, "Rastar test");
@@ -442,6 +445,7 @@ public sealed class DHRastarEvolutionTest : GameTest
             processor = SSpawnAtPosition("DHRastarProcessor", coords);
         });
 
+        // T2/T3 metamorphosis demoted — Hunter choice must not transform the stricken.
         await SendChoice(body, DHRastarEvolutionChoice.Hunter);
         await Server.WaitAssertion(() =>
         {
@@ -485,43 +489,25 @@ public sealed class DHRastarEvolutionTest : GameTest
                 Assert.That(SEntMan.HasComponent<DHCombatStanceComponent>(body), Is.True));
         }
 
-        await Server.WaitPost(() =>
+        var tierThree = form is DHRastarForm.Sprayer or DHRastarForm.Sporebearer;
+        // Grow Body path: spawn caste plant and transfer the player (processor metamorphosis demoted).
+        await Server.WaitAssertion(() =>
         {
-            var personal = SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(body);
+            Assert.That(minds.TryGetMind(body, out var mindUid, out _), Is.True);
+            var grown = SSpawnAtPosition(bodyProto, coords);
+            if (tierThree)
+                SEntMan.GetComponent<DHRastarEvolutionComponent>(grown).PreviousForm = DHRastarForm.Hunter;
+            var personal = SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(grown);
             personal.Amount = 40f;
             personal.Regen = 0f;
             personal.CoverRegen = 0f;
-        });
-        var tierThree = form is DHRastarForm.Sprayer or DHRastarForm.Sporebearer;
-        if (tierThree)
-        {
-            await SendChoice(body, DHRastarEvolutionChoice.Hunter);
-            await Server.WaitAssertion(() =>
-            {
-                body = ServerSession!.AttachedEntity!.Value;
-                Assert.That(SEntMan.GetComponent<DHRastarEvolutionComponent>(body).Form, Is.EqualTo(DHRastarForm.Hunter));
-                var personal = SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(body);
-                personal.Amount = 40f;
-                personal.Regen = 0f;
-                personal.CoverRegen = 0f;
-                ui.OpenUi(body, DHRastarEvolutionUiKey.Key, body);
-            });
-            await Pair.RunTicksSync(15);
-        }
-        await SendChoice(body, specialization);
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(ServerSession!.AttachedEntity, Is.Not.Null);
-            body = ServerSession.AttachedEntity!.Value;
-            var evolution = SEntMan.GetComponent<DHRastarEvolutionComponent>(body);
-            Assert.That(evolution.Stage, Is.EqualTo(tierThree
-                ? DHRastarEvolutionStage.TierThree : DHRastarEvolutionStage.Specialized));
-            Assert.That(evolution.Form, Is.EqualTo(form));
-            Assert.That(SEntMan.GetComponent<DHRastarPersonalBiomassComponent>(body).Amount,
-                Is.InRange(40f, 44f));
+            minds.TransferTo(mindUid, grown, ghostCheckOverride: true);
+            SDeleteNow(body);
+            body = grown;
+            Assert.That(SEntMan.GetComponent<DHRastarEvolutionComponent>(body).Form, Is.EqualTo(form));
             Assert.That(actions.GetActions(body).Any(action =>
                 SEntMan.GetComponent<MetaDataComponent>(action.Owner).EntityPrototype?.ID == ability), Is.True);
-            Assert.That(biomass.Points, Is.EqualTo(340 - cost - (tierThree ? 100 : 0)));
+            Assert.That(biomass.Points, Is.EqualTo(340));
             ui.OpenUi(body, DHRastarEvolutionUiKey.Key, body);
         });
 
@@ -602,18 +588,22 @@ public sealed class DHRastarEvolutionTest : GameTest
             if (upgrade == DHRastarEvolutionChoice.Resilience)
                 Assert.That(thresholds.GetThresholdForState(body, MobState.Dead).Float(),
                     Is.EqualTo(previousThreshold * 1.25f));
-            Assert.That(biomass.Points, Is.EqualTo(240 - cost - (tierThree ? 100 : 0)));
+            Assert.That(biomass.Points, Is.EqualTo(240));
             Assert.That(actions.GetActions(body).Count(action =>
                 SEntMan.GetComponent<MetaDataComponent>(action.Owner).EntityPrototype?.ID == subclassAbility),
                 Is.EqualTo(1));
             var actionIds = actions.GetActions(body)
                 .Select(action => SEntMan.GetComponent<MetaDataComponent>(action.Owner).EntityPrototype?.ID)
                 .ToArray();
-            Assert.That(actionIds, Does.Contain("DHActionRastarSporePulse"));
+            // Sprayer Resilience drops Rush / Spore pulse; other branches keep pulse.
+            if (!(form == DHRastarForm.Sprayer && upgrade == DHRastarEvolutionChoice.Resilience))
+                Assert.That(actionIds, Does.Contain("DHActionRastarSporePulse"));
             if (form == DHRastarForm.Ram && upgrade == DHRastarEvolutionChoice.Power)
                 Assert.That(actionIds, Does.Contain("DHActionRastarBreach"));
             if (form == DHRastarForm.Hunter && upgrade == DHRastarEvolutionChoice.Resilience)
                 Assert.That(actionIds, Does.Contain("DHActionRastarHunterMark"));
+            if (form is DHRastarForm.Sprayer or DHRastarForm.Sporebearer)
+                Assert.That(actionIds, Does.Contain("DHActionRastarSidestep"));
             SDeleteNow(processor);
         });
 
@@ -630,6 +620,8 @@ public sealed class DHRastarEvolutionTest : GameTest
             enemy = SSpawnAtPosition("MobHuman", position.Offset(new Vector2(1f, 0f)));
             if (subclassAbility == "DHActionRastarGardener")
                 node = SSpawnAtPosition("DHRastarNode", position.Offset(new Vector2(0f, 1f)));
+            if (subclassAbility == "DHActionRastarTracker")
+                SSpawnAtPosition("DHRastarCover", position);
         });
         await Pair.RunTicksSync(30);
 
@@ -647,7 +639,7 @@ public sealed class DHRastarEvolutionTest : GameTest
             var before = damage.GetTotalDamage(body).Float();
             var clouds = SEntMan.EntityQuery<MetaDataComponent>().Count(meta =>
                 meta.EntityPrototype?.ID == "DHRastarSporeCloud");
-            if (subclassAbility is "DHActionRastarBrute" or "DHActionRastarTrapper")
+            if (subclassAbility is "DHActionRastarBrute" or "DHActionRastarVineLash")
             {
                 Assert.That(SEntMan.HasComponent<StandingStateComponent>(enemy), Is.True, "target must be able to fall");
                 Assert.That(SEntMan.HasComponent<CrawlerComponent>(enemy) ||
@@ -668,16 +660,23 @@ public sealed class DHRastarEvolutionTest : GameTest
 
             if (subclassAbility == "DHActionRastarArtillery")
                 actions.PerformAction(body, action, new DHRastarSubclassShotActionEvent { Target = coords });
+            else if (subclassAbility == "DHActionRastarVineLash")
+                actions.PerformAction(body, action, new DHRastarImpaleActionEvent { Target = enemy });
             else
                 actions.PerformAction(body, action);
             Assert.That(personal.Amount, Is.Zero);
 
             personal.Amount = 100f;
+            float expectedSpend = subclassAbility is "DHActionRastarVineLash" or "DHActionRastarTracker" ? 30f : 35f;
+            if (subclassAbility == "DHActionRastarTracker")
+                expectedSpend = 25f;
             if (subclassAbility == "DHActionRastarArtillery")
                 actions.PerformAction(body, action, new DHRastarSubclassShotActionEvent { Target = coords });
+            else if (subclassAbility == "DHActionRastarVineLash")
+                actions.PerformAction(body, action, new DHRastarImpaleActionEvent { Target = enemy });
             else
                 actions.PerformAction(body, action);
-            Assert.That(personal.Amount, Is.EqualTo(65f));
+            Assert.That(personal.Amount, Is.EqualTo(100f - expectedSpend));
             switch (subclassAbility)
             {
                 case "DHActionRastarGuardian":
@@ -690,16 +689,16 @@ public sealed class DHRastarEvolutionTest : GameTest
                     damage.TryChangeDamage(body, strike);
                     var normalDamage = damage.GetTotalDamage(body).Float() - damageBefore - guardedDamage;
                     Assert.That(normalDamage, Is.GreaterThan(0f));
-                    Assert.That(guardedDamage / normalDamage, Is.EqualTo(0.6f).Within(0.02f));
+                    Assert.That(guardedDamage / normalDamage, Is.EqualTo(0.5f).Within(0.02f));
                     break;
                 case "DHActionRastarTracker":
-                    Assert.That(SEntMan.GetComponent<DHCombatStanceComponent>(body).SpeedMultiplier, Is.EqualTo(1.5f));
+                    Assert.That(SEntMan.HasComponent<DHRastarFadeComponent>(body), Is.True);
                     break;
                 case "DHActionRastarBrute":
                     Assert.That(SEntMan.HasComponent<KnockedDownComponent>(enemy), Is.True);
                     break;
-                case "DHActionRastarTrapper":
-                    Assert.That(SEntMan.HasComponent<StunnedComponent>(enemy), Is.True);
+                case "DHActionRastarVineLash":
+                    Assert.That(damage.GetTotalDamage(enemy).Float(), Is.GreaterThan(0f));
                     break;
                 case "DHActionRastarArtillery":
                     Assert.That(SEntMan.EntityQuery<MetaDataComponent>().Count(meta =>

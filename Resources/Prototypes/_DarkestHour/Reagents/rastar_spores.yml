@@ -1,0 +1,16 @@
+# DarkestHour: реагент газовых спор Растара (носитель для GasPrototype; заражение — DHRastarSystem).
+- type: reagent
+  id: DHRastarSpores
+  name: reagent-name-dh-rastar-spores
+  group: Toxins
+  desc: reagent-desc-dh-rastar-spores
+  physicalDesc: reagent-physical-desc-powdery
+  flavor: bitter
+  color: "#6a8f3a"
+  metabolisms:
+    Poison:
+      effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Poison: 0.1
