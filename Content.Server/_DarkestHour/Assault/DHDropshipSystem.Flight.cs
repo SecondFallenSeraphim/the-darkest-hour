@@ -112,13 +112,33 @@ public sealed partial class DHDropshipSystem
             ("seconds", EstimateSeconds(ship))));
     }
 
-    /// <summary>Вход над полем боя: верхний уровень воздуха, точка входа, курс на цель.</summary>
+    /// <summary>
+    /// Вход над полем боя: верхний уровень воздуха, курс на цель.
+    /// Орбитальный / высокий заход — в <see cref="DHDropshipComponent.Entry"/> или <see cref="EntryPoint"/> за городом.
+    /// Непрерывный заход из атмосферы (авианосец уже в небе, переход между поверхностями той же планеты) —
+    /// сохраняет мировые XY, без телепорта на далёкую точку входа.
+    /// </summary>
     private void EnterOver(Entity<DHDropshipComponent> ship, EntityUid surface)
     {
         var comp = ship.Comp;
         var target = comp.Destination is { } zone && Exists(zone) ? _transform.GetWorldPosition(zone) : Vector2.Zero;
-        var entry = comp.Entry ?? EntryPoint(surface, target);
-        comp.Entry = null;
+        Vector2 entry;
+        if (comp.Entry is { } preset)
+        {
+            // Заранее выбранная точка с орбиты (Launch → Transit).
+            entry = preset;
+            comp.Entry = null;
+        }
+        else if (OverSurfaceSky(ship, surface))
+        {
+            // Уже в атмосфере / стопке этой поверхности — бреющий / надполевой заход без скачка.
+            entry = ShipCenter(ship);
+        }
+        else
+        {
+            entry = EntryPoint(surface, target);
+            comp.Entry = null;
+        }
 
         if (_aircraft.AirLevelMap(surface, comp.CruiseHeight) is not { } air)
         {
@@ -137,6 +157,30 @@ public sealed partial class DHDropshipSystem
         PlaceShip(ship, new EntityCoordinates(air, entry));
         _landing.Shake(ship, 0.6f);
         Retarget(ship);
+    }
+
+    /// <summary>
+    /// Корабль уже над этой поверхностью: слой атмосферы той же планеты (включая палубы авианосца) или карта
+    /// той же Z-стопки. Тогда вход в надполёт сохраняет XY.
+    /// </summary>
+    private bool OverSurfaceSky(Entity<DHDropshipComponent> ship, EntityUid surface)
+    {
+        if (Transform(ship).MapUid is not { } map)
+            return false;
+
+        if (TryComp<DHPlanetSurfaceMapComponent>(surface, out var surf))
+        {
+            var sky = _carrierDecks.BaseMap(map) ?? map;
+            if (TryComp<DHPlanetAtmosphereMapComponent>(sky, out var atmosphere) &&
+                atmosphere.System == surf.System && atmosphere.Body == surf.Body)
+            {
+                return true;
+            }
+        }
+
+        return _zLevels.TryGetLevel(surface, out var ground) &&
+               _zLevels.TryGetLevel(map, out var here) &&
+               ground.Stack == here.Stack;
     }
 
     /// <summary>Курс в зависимости от цели: к ЗП над этой землёй, за город (ангар, другая земля) или висим.</summary>
