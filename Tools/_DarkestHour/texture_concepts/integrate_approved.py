@@ -168,7 +168,7 @@ def write_attributions() -> None:
     (PARA / "attributions.yml").write_text(
         """- files: ["space_base.png"]
   license: "CC-BY-SA-3.0"
-  copyright: "The Darkest Hour — default/carrier space parallax from approved concept (media/texture-concepts/approved/space-approved.png)"
+  copyright: "The Darkest Hour — default/carrier space parallax D1 Void Black (media/texture-concepts/space-dark/d01-void-black.png → approved/space-approved.png)"
   source: "https://github.com/Fallen-Seraphim/the-darkest-hour"
 
 - files: ["sky_desert_base.png", "sky_desert_clouds_far.png", "sky_desert_clouds_near.png"]
