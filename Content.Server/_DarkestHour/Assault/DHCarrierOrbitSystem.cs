@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._DarkestHour.Shuttles.Rift;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Shuttles.Rift;
 using Robust.Shared.Timing;
@@ -11,7 +12,9 @@ namespace Content.Server._DarkestHour.Assault;
 /// </summary>
 public sealed class DHCarrierOrbitSystem : EntitySystem
 {
+    [Dependency] private DHCelestialSystem _celestial = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private TimeSpan _lastTick;
 
@@ -213,9 +216,20 @@ public sealed class DHCarrierOrbitSystem : EntitySystem
         var orbit = campaign.Orbit;
         var marker = DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius, orbit.DisplayOrbitAltitude,
             orbit.OrbitAngle);
+
+        // Во время / после физического транзита маркер = реальная позиция корпуса в координатах системы.
+        if (campaign.CarrierHull is { } hullUid && Exists(hullUid) &&
+            _celestial.GetSystemMap(campaign.System) is { } map &&
+            _celestial.TryGetSystem(map, out _, out var origin) &&
+            (orbit.Mode is DHCarrierOrbitMode.Transit or DHCarrierOrbitMode.ParkedExternal ||
+             orbit.TransitPath.Count > 0))
+        {
+            marker = _transform.GetWorldPosition(hullUid) - origin;
+        }
+
         var path = orbit.TransitPath.Count > 0 ? new List<Vector2>(orbit.TransitPath) : null;
-        var name = campaign.CarrierHull is { } hull && Exists(hull)
-            ? MetaData(hull).EntityName
+        var name = campaign.CarrierHull is { } namedHull && Exists(namedHull)
+            ? MetaData(namedHull).EntityName
             : Loc.GetString("dh-assault-carrier-name");
 
         return new DHRiftNavOrbitOverlay(

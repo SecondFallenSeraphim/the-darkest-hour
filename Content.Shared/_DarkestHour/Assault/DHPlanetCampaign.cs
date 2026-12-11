@@ -157,6 +157,18 @@ public sealed partial class DHCarrierOrbitState
 
     [DataField]
     public bool CruiseBusy;
+
+    /// <summary>Цель текущего манёвра по долготе (радианы); null — нет активного хода.</summary>
+    [ViewVariables]
+    public float? ManeuverTargetAngle;
+
+    /// <summary>До какого момента действует уклонение (Evasion) от манёвровых двигателей.</summary>
+    [ViewVariables]
+    public TimeSpan? EvasionUntil;
+
+    /// <summary>До какого момента занят марш (транзит к телу).</summary>
+    [ViewVariables]
+    public TimeSpan? CruiseUntil;
 }
 
 /// <summary>Снимок «Карты операции» для консоли наблюдения (BUI).</summary>

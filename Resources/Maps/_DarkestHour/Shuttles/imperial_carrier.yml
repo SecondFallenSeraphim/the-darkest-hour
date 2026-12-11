@@ -18818,6 +18818,20 @@ entities:
     - type: Transform
       pos: 23.5,-162.5
       parent: 1
+- proto: DHComputerCarrierManeuver
+  entities:
+  - uid: 4109
+    components:
+    - type: Transform
+      pos: 9.5,-127.5
+      parent: 1
+- proto: DHComputerCarrierCruise
+  entities:
+  - uid: 4110
+    components:
+    - type: Transform
+      pos: 43.5,-127.5
+      parent: 1
 - proto: DHComputerCarrierDamage
   entities:
   - uid: 3466
@@ -22181,7 +22195,7 @@ entities:
     - type: Transform
       pos: 26.5,-162.5
       parent: 1
-- proto: Thruster
+- proto: DHCarrierManeuverThruster
   entities:
   - uid: 4086
     components:
@@ -22218,6 +22232,8 @@ entities:
     - type: Transform
       pos: 12.5,-130.5
       parent: 1
+- proto: DHCarrierCruiseThruster
+  entities:
   - uid: 4093
     components:
     - type: Transform

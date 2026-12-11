@@ -322,6 +322,45 @@ public sealed partial class DHCarrierDecksSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Поставить корпус и все палубы в одну мировую точку (один XY на всех картах стопки).
+    /// Для медленного транзита в системе: палубы не расходятся.
+    /// </summary>
+    public void SetGroupWorldPosition(EntityUid hullOrDeck, Vector2 worldPosition, Angle? rotation = null)
+    {
+        var hull = HullOf(hullOrDeck);
+        if (TerminatingOrDeleted(hull))
+            return;
+
+        var hullXform = Transform(hull);
+        var rot = rotation ?? _transform.GetWorldRotation(hullXform);
+        _transform.SetWorldPositionRotation(hull, worldPosition, rot, hullXform);
+        Stop(hull);
+
+        if (!TryComp<DHCarrierDecksComponent>(hull, out var decks))
+            return;
+
+        foreach (var (grid, _) in decks.Decks)
+        {
+            if (TerminatingOrDeleted(grid))
+                continue;
+
+            var xform = Transform(grid);
+            _transform.SetWorldPositionRotation(grid, worldPosition, rot, xform);
+            Stop(grid);
+            Pin(grid);
+        }
+    }
+
+    private void Stop(EntityUid grid)
+    {
+        if (!TryComp<PhysicsComponent>(grid, out var body))
+            return;
+
+        _physics.SetLinearVelocity(grid, Vector2.Zero, body: body);
+        _physics.SetAngularVelocity(grid, 0f, body: body);
+    }
+
     /// <summary>Грид принадлежит авианосцу <paramref name="hull"/> (корпус или его уровень).</summary>
     public bool OnCarrier(EntityUid? grid, EntityUid hull)
     {
