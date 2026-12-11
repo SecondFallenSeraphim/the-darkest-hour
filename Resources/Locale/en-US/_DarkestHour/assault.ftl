@@ -42,6 +42,7 @@ dh-assault-carrier-arrived-empire = The carrier is in the REP-27 system. Descend
 dh-assault-garrison-destroyed = The garrison of Terminus Military Base has been wiped out. Secure the experimental sample and bring it aboard, then leave the system.
 dh-assault-carrier-falling = HULL BREACH! The carrier is losing altitude and going down! Brace for impact!
 dh-assault-carrier-hit = The Imperial carrier has been hit and is going down near the base!
+dh-assault-carrier-atmosphere-timeout = ATMOSPHERE LIMIT! Six minutes of hover exceeded — structural failure, going down!
 dh-assault-crashed = The carrier has crashed on REP-27-7. Survive and hold out — the Republic will hunt you down.
 dh-assault-search-operation = The Imperial carrier has been shot down! Start a search operation: find and eliminate the survivors at the crash site.
 

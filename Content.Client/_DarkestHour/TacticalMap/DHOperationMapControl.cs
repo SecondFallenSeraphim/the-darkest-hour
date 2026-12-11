@@ -187,6 +187,16 @@ public sealed class DHOperationMapControl : Control
             : Loc.GetString("dh-operation-map-over-sector", ("sector", orbit.OverSector));
         handle.DrawString(_fontSmall, p + new Vector2(10, -8), mode, CarrierColor);
         handle.DrawString(_fontSmall, p + new Vector2(10, 4), over, NeutralColor);
+
+        if (DHCarrierOpsZone.HoverRemaining(orbit) is { } remain)
+        {
+            var secs = Math.Max(0, (int) Math.Ceiling(remain.TotalSeconds));
+            var mm = secs / 60;
+            var ss = secs % 60;
+            var hover = Loc.GetString("dh-operation-map-hover-remain",
+                ("minutes", mm), ("seconds", ss.ToString("00")));
+            handle.DrawString(_fontSmall, p + new Vector2(10, 16), hover, EmpireColor);
+        }
     }
 
     private void DrawLegend(DrawingHandleScreen handle)
@@ -215,9 +225,7 @@ public sealed class DHOperationMapControl : Control
         if (orbit.Mode is DHCarrierOrbitMode.Transit or DHCarrierOrbitMode.ParkedExternal)
             return false;
 
-        if (orbit.Mode == DHCarrierOrbitMode.HighOrbit)
-            return true;
-
+        // HighOrbit / OutsideOps: OverSector null — без подсветки ячеек (дуга покрытия всё ещё на кольце).
         if (orbit.OverSector is not { } over)
             return false;
 

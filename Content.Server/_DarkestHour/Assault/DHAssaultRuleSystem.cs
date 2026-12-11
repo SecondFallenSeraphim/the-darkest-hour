@@ -95,6 +95,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         SubscribeLocalEvent<RoundStartingEvent>(OnRoundStarting, after: new[] { typeof(DHRiftSystem) });
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawned);
         SubscribeLocalEvent<DHAssaultFighterComponent, MobStateChangedEvent>(OnFighterMobState);
+        SubscribeLocalEvent<DHAssaultCarrierComponent, DHCarrierAtmosphereTimeoutEvent>(OnAtmosphereTimeout);
         InitializeStats();
     }
 
@@ -546,6 +547,24 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         }
 
         return false;
+    }
+
+    private void OnAtmosphereTimeout(Entity<DHAssaultCarrierComponent> carrier, ref DHCarrierAtmosphereTimeoutEvent args)
+    {
+        if (carrier.Comp.Downed || carrier.Comp.CrashAt != null)
+            return;
+
+        foreach (var rule in ActiveRules())
+        {
+            if (rule.Comp.Carrier != carrier.Owner)
+                continue;
+
+            // Premature crash: тот же pipeline, что и при Hull=0 (ПКО / живучесть).
+            carrier.Comp.Hull = 0f;
+            Announce(DHAssaultFaction.Empire, "dh-assault-carrier-atmosphere-timeout", AlarmSound);
+            Down(rule.Comp, carrier);
+            return;
+        }
     }
 
     private void Down(DHAssaultRuleComponent rule, Entity<DHAssaultCarrierComponent> carrier)

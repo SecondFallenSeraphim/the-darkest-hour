@@ -216,6 +216,8 @@ public sealed class DHOperationMapSystem : EntitySystem
             Id = src.Id,
             Name = src.Name,
             Neighbors = new List<string>(src.Neighbors),
+            OpsX = src.OpsX,
+            OpsY = src.OpsY,
             LayoutX = src.LayoutX,
             LayoutY = src.LayoutY,
             Owner = src.Owner,
@@ -240,6 +242,7 @@ public sealed class DHOperationMapSystem : EntitySystem
             Attitude = src.Attitude,
             ManeuverBusy = src.ManeuverBusy,
             CruiseBusy = src.CruiseBusy,
+            AtmosphereHoverElapsed = src.AtmosphereHoverElapsed,
         };
     }
 }

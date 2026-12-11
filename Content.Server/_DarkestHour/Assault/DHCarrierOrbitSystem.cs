@@ -7,7 +7,8 @@ namespace Content.Server._DarkestHour.Assault;
 
 /// <summary>
 /// Орбита авианосца Осады на <see cref="DHPlanetCampaignStateComponent"/>:
-/// тик AngularRate, API двигателей (TDH-28), покрытие для ОБ/ПКО/РЭБ, оверлей карты разрыва.
+/// тик AngularRate → λ / OverSector (ops-zone belts), AtmosphereHover timer → crash,
+/// API двигателей (TDH-28), покрытие для ОБ/ПКО/РЭБ, оверлей карты разрыва.
 /// </summary>
 public sealed class DHCarrierOrbitSystem : EntitySystem
 {
@@ -34,15 +35,23 @@ public sealed class DHCarrierOrbitSystem : EntitySystem
         var query = EntityQueryEnumerator<DHPlanetCampaignStateComponent>();
         while (query.MoveNext(out var uid, out var campaign))
         {
+            SyncModeFromCarrier(campaign);
+            TickAtmosphereHover(uid, campaign, dt);
+
             var orbit = campaign.Orbit;
             if (MathF.Abs(orbit.AngularRate) < 1e-8f)
+            {
+                // Даже без вращения держим OverSector согласованным с Mode.
+                if (orbit.Mode is not (DHCarrierOrbitMode.Transit or DHCarrierOrbitMode.ParkedExternal))
+                    RefreshOverSector(campaign);
                 continue;
+            }
 
             SetOrbitAngle(uid, orbit.OrbitAngle + orbit.AngularRate * dt, campaign);
         }
     }
 
-    /// <summary>Кампания на сущности правила; S0 stub Terminus на весь диск.</summary>
+    /// <summary>Кампания на сущности правила; сидит 3×3 ops belts если секторы ещё пусты.</summary>
     public Entity<DHPlanetCampaignStateComponent> EnsureCampaign(EntityUid rule, string? system = null,
         string? body = null)
     {
@@ -52,12 +61,11 @@ public sealed class DHCarrierOrbitSystem : EntitySystem
         if (body != null)
             campaign.Body = body;
 
-        // Sectors оставляем пустыми: tacmap Operation map строит stub-граф; орбита здесь живая.
         if (campaign.Orbit.CoverageHalfAngle <= 0f)
             campaign.Orbit.CoverageHalfAngle = MathF.PI / 2f;
 
-        if (string.IsNullOrEmpty(campaign.Orbit.OverSector))
-            campaign.Orbit.OverSector = "terminus";
+        EnsureOpsZoneBelts(campaign);
+        RefreshOverSector(campaign);
 
         return (rule, campaign);
     }
@@ -72,7 +80,15 @@ public sealed class DHCarrierOrbitSystem : EntitySystem
         if (campaign.Orbit.Mode is DHCarrierOrbitMode.HighOrbit or DHCarrierOrbitMode.SectorStation)
             campaign.Orbit.Mode = DHCarrierOrbitMode.HighOrbit;
 
+        EnsureOpsZoneBelts(campaign);
+        SyncModeFromCarrier(campaign);
         RefreshOverSector(campaign);
+    }
+
+    /// <summary>Назначить / обновить CenterAngle±HalfWidth и OpsX/OpsY по канону <see cref="DHCarrierOpsZone"/>.</summary>
+    public void EnsureOpsZoneBelts(DHPlanetCampaignStateComponent campaign)
+    {
+        DHCarrierOpsZone.ApplyBelts(campaign.Sectors, static id => Loc.GetString(id));
     }
 
     /// <summary>API манёвра (TDH-28): долгота в градусах [0, 360) → <see cref="DHCarrierOrbitState.OrbitAngle"/>.</summary>
@@ -116,6 +132,17 @@ public sealed class DHCarrierOrbitSystem : EntitySystem
         campaign.Orbit.AngularRate = radiansPerSecond;
     }
 
+    /// <summary>API: режим орбиты (атмосфера / высокая / станция…). Сброс hover-таймера при уходе из атмосферы.</summary>
+    public void SetOrbitMode(EntityUid ruleOrCampaign, DHCarrierOrbitMode mode,
+        DHPlanetCampaignStateComponent? campaign = null)
+    {
+        if (!Resolve(ruleOrCampaign, ref campaign))
+            return;
+
+        ApplyMode(campaign, mode);
+        RefreshOverSector(campaign);
+    }
+
     /// <summary>API марша (TDH-28): пунктирный путь на карте разрыва; null/пусто — сброс.</summary>
     public void SetTransitPath(EntityUid ruleOrCampaign, List<Vector2>? pathWorld,
         DHPlanetCampaignStateComponent? campaign = null)
@@ -129,6 +156,9 @@ public sealed class DHCarrierOrbitSystem : EntitySystem
             : campaign.Orbit.Mode == DHCarrierOrbitMode.Transit
                 ? DHCarrierOrbitMode.HighOrbit
                 : campaign.Orbit.Mode;
+
+        if (campaign.Orbit.Mode != DHCarrierOrbitMode.AtmosphereHover)
+            campaign.Orbit.AtmosphereHoverElapsed = TimeSpan.Zero;
     }
 
     public void ClearTransitPath(EntityUid ruleOrCampaign, DHPlanetCampaignStateComponent? campaign = null) =>
@@ -182,18 +212,25 @@ public sealed class DHCarrierOrbitSystem : EntitySystem
             return;
         }
 
+        EnsureOpsZoneBelts(campaign);
+
         if (campaign.Sectors.Count > 0)
         {
-            orbit.OverSector = DHCarrierOrbitMath.SectorAt(campaign.Sectors, orbit.OrbitAngle)
-                               ?? campaign.Sectors[0].Id;
+            // Вне поясов ops-zone → null (OutsideOps). Не подставляем sectors[0].
+            orbit.OverSector = DHCarrierOrbitMath.SectorAt(campaign.Sectors, orbit.OrbitAngle);
         }
-        else if (string.IsNullOrEmpty(orbit.OverSector))
+        else
         {
-            orbit.OverSector = "terminus";
+            orbit.OverSector = DHCarrierOpsZone.SectorAtLongitude(orbit.OrbitAngle);
         }
 
-        if (orbit.Mode == DHCarrierOrbitMode.HighOrbit && orbit.OverSector != null)
+        if (orbit.Mode == DHCarrierOrbitMode.AtmosphereHover)
+            return;
+
+        if (orbit.OverSector != null)
             orbit.Mode = DHCarrierOrbitMode.SectorStation;
+        else if (orbit.Mode == DHCarrierOrbitMode.SectorStation)
+            orbit.Mode = DHCarrierOrbitMode.HighOrbit;
     }
 
     /// <summary>Оверлей орбиты для карты разрыва.</summary>
@@ -226,5 +263,71 @@ public sealed class DHCarrierOrbitSystem : EntitySystem
             name,
             marker,
             path);
+    }
+
+    private void SyncModeFromCarrier(DHPlanetCampaignStateComponent campaign)
+    {
+        if (campaign.CarrierHull is not { } hull || !Exists(hull) || TerminatingOrDeleted(hull))
+            return;
+
+        if (!TryComp<DHAssaultCarrierComponent>(hull, out var carrier))
+            return;
+
+        if (carrier.Downed)
+        {
+            ApplyMode(campaign, DHCarrierOrbitMode.ParkedExternal);
+            campaign.Orbit.OverSector = null;
+            return;
+        }
+
+        var orbit = campaign.Orbit;
+        if (orbit.Mode is DHCarrierOrbitMode.Transit)
+            return;
+
+        var map = Transform(hull).MapUid;
+        var inAtmosphere = map != null &&
+                           (HasComp<DHPlanetAtmosphereMapComponent>(map) ||
+                            HasComp<DHPlanetSurfaceMapComponent>(map));
+
+        if (inAtmosphere)
+            ApplyMode(campaign, DHCarrierOrbitMode.AtmosphereHover);
+        else if (orbit.Mode == DHCarrierOrbitMode.AtmosphereHover)
+            ApplyMode(campaign, orbit.OverSector != null
+                ? DHCarrierOrbitMode.SectorStation
+                : DHCarrierOrbitMode.HighOrbit);
+    }
+
+    private void ApplyMode(DHPlanetCampaignStateComponent campaign, DHCarrierOrbitMode mode)
+    {
+        var orbit = campaign.Orbit;
+        if (orbit.Mode == mode)
+            return;
+
+        if (orbit.Mode == DHCarrierOrbitMode.AtmosphereHover && mode != DHCarrierOrbitMode.AtmosphereHover)
+            orbit.AtmosphereHoverElapsed = TimeSpan.Zero;
+
+        orbit.Mode = mode;
+    }
+
+    private void TickAtmosphereHover(EntityUid campaignUid, DHPlanetCampaignStateComponent campaign, float dt)
+    {
+        var orbit = campaign.Orbit;
+        if (orbit.Mode != DHCarrierOrbitMode.AtmosphereHover)
+            return;
+
+        if (campaign.CarrierHull is not { } hull || !Exists(hull))
+            return;
+
+        if (!TryComp<DHAssaultCarrierComponent>(hull, out var carrier) || carrier.Downed || carrier.CrashAt != null)
+            return;
+
+        orbit.AtmosphereHoverElapsed += TimeSpan.FromSeconds(dt);
+        if (orbit.AtmosphereHoverElapsed < DHCarrierOpsZone.AtmosphereHoverLimit)
+            return;
+
+        orbit.AtmosphereHoverElapsed = DHCarrierOpsZone.AtmosphereHoverLimit;
+        // Premature crash через существующий pipeline Assault (Down → CrashAt → Impact).
+        var ev = new DHCarrierAtmosphereTimeoutEvent();
+        RaiseLocalEvent(hull, ref ev);
     }
 }
