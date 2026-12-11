@@ -33,6 +33,7 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
 {
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private DHLandingSystem _landing = default!;
+    [Dependency] private Content.Server._DarkestHour.Sectors.DHSectorSystem _sectors = default!;
     [Dependency] private Content.Server._DarkestHour.HeavyGuns.DHHeavyGunSystem _guns = default!;
     [Dependency] private SharedStealthSystem _stealth = default!;
     [Dependency] private SharedMapSystem _map = default!;
@@ -103,9 +104,14 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
         public DHTacticalMapTerrainEvent Event = default!;
     }
 
-    /// <summary>Поверхность планеты базы «Штурма» (первая найденная).</summary>
+    /// <summary>
+    /// Поверхность для tacmap по умолчанию: при Siege — центр ops-zone (MilitaryBase), иначе legacy body surface.
+    /// </summary>
     public EntityUid? GetSurfaceMap()
     {
+        if (_sectors.TryGetSectorMap(Content.Server._DarkestHour.Sectors.DHSectorSystem.CenterSector, out var hub))
+            return hub;
+
         var bases = EntityQueryEnumerator<DHPlanetBaseComponent>();
         while (bases.MoveNext(out var planetBase))
         {
@@ -115,6 +121,14 @@ public sealed partial class DHTacticalMapSystem : EntitySystem
 
         return null;
     }
+
+    /// <summary>Поверхность сектора ops-zone или null.</summary>
+    public EntityUid? GetSurfaceMap(string sector) =>
+        _sectors.TryGetSectorMap(sector, out var map) ? map : null;
+
+    /// <summary>Поверхность под картой craft (атмосфера/сектор ячейки 3×3).</summary>
+    public EntityUid? GetSurfaceUnder(EntityUid? map, Vector2? worldPosition = null) =>
+        _sectors.SurfaceUnder(map, worldPosition) ?? GetSurfaceMap();
 
     /// <summary>Уровни тактической карты поверхности: все Z-уровни её стопки, а без стопки — только она.</summary>
     public List<(EntityUid Map, int Level)> Levels(EntityUid surface)

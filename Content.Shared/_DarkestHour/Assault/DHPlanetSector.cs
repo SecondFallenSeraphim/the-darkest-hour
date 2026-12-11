@@ -69,7 +69,16 @@ public sealed partial class DHPlanetSectorPrototype : IPrototype
     [DataField]
     public int StubSize = 24;
 
-    /// <summary>Позиция узла на «Карте операции».</summary>
+    /// <summary>
+    /// Ячейка 3×3 ops-zone (0…2). MilitaryBase = (1,1). X растёт на восток, Y — на север.
+    /// </summary>
+    [DataField]
+    public int OpsX;
+
+    [DataField]
+    public int OpsY;
+
+    /// <summary>Позиция узла на «Карте операции» (обычно совпадает с <see cref="OpsX"/>/<see cref="OpsY"/>).</summary>
     [DataField]
     public float LayoutX;
 

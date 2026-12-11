@@ -53,7 +53,14 @@ public sealed partial class DHPlanetSectorEntry
     [DataField]
     public List<string> Neighbors = new();
 
-    /// <summary>Позиция узла на «Карте операции» (условные единицы UI).</summary>
+    /// <summary>Ячейка 3×3 ops-zone (0…2). MilitaryBase = (1,1).</summary>
+    [DataField]
+    public int OpsX;
+
+    [DataField]
+    public int OpsY;
+
+    /// <summary>Позиция узла на «Карте операции» (условные единицы UI; зеркало ops-ячейки).</summary>
     [DataField]
     public float LayoutX;
 

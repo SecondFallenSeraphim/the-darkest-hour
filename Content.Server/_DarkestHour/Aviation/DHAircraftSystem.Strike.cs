@@ -156,7 +156,7 @@ public sealed partial class DHAircraftSystem
         var comp = ent.Comp;
         ClearTarget(comp);
 
-        if (NearestMark(args.Point) is { } mark)
+        if (NearestMark(args.Point, SurfaceUnderCraft(ent)) is { } mark)
         {
             comp.TargetPoint = mark.Position;
             comp.TargetIsMark = true;
@@ -182,9 +182,9 @@ public sealed partial class DHAircraftSystem
         UpdateUi(ent);
     }
 
-    private (Vector2 Position, int Code)? NearestMark(Vector2 point)
+    private (Vector2 Position, int Code)? NearestMark(Vector2 point, EntityUid? preferredSurface = null)
     {
-        if (_tacmap.GetSurfaceMap() is not { } surface)
+        if ((preferredSurface ?? _tacmap.GetSurfaceMap()) is not { } surface)
             return null;
 
         (Vector2, int)? best = null;
@@ -336,7 +336,7 @@ public sealed partial class DHAircraftSystem
         if (comp.State is not (DHAircraftState.Airborne or DHAircraftState.Returning))
             return Loc.GetString("dh-aircraft-fire-atmosphere-only");
 
-        if (comp.TargetPoint is not { } point || _tacmap.GetSurfaceMap() == null)
+        if (comp.TargetPoint is not { } point || SurfaceUnderCraft(ent) == null && _tacmap.GetSurfaceMap() == null)
             return Loc.GetString("dh-aircraft-fire-no-target");
 
         if (Vector2.Distance(_transform.GetWorldPosition(Transform(ent)), point) > comp.LaunchRange)
@@ -345,7 +345,9 @@ public sealed partial class DHAircraftSystem
         // ПРР наводится не на машину, а на работающий ЭМ-источник у цели.
         if (kind == DHAircraftMunition.AntiRadiation)
         {
-            return ArmTarget(point) == null ? Loc.GetString("dh-aircraft-fire-arm-no-emitter") : null;
+            return ArmTarget(point, SurfaceUnderCraft(ent)) == null
+                ? Loc.GetString("dh-aircraft-fire-arm-no-emitter")
+                : null;
         }
 
         // Планирующая кассетная — только по метке ЛЦУ или свежей отметке РЭР (по пустой точке её не тратят).
@@ -365,7 +367,8 @@ public sealed partial class DHAircraftSystem
     private void Launch(Entity<DHAircraftComponent> ent, int slot, int index)
     {
         var comp = ent.Comp;
-        if (comp.TargetPoint is not { } point || _tacmap.GetSurfaceMap() is not { } surface ||
+        if (comp.TargetPoint is not { } point ||
+            (SurfaceUnderCraft(ent) ?? _tacmap.GetSurfaceMap()) is not { } surface ||
             !TryComp<MapComponent>(surface, out var surfaceMap))
         {
             return;
@@ -377,7 +380,7 @@ public sealed partial class DHAircraftSystem
         comp.SelectedHardpoints.Remove(slot);
         Dirty(ent);
 
-        var homing = kind == DHAircraftMunition.AntiRadiation ? ArmTarget(point) :
+        var homing = kind == DHAircraftMunition.AntiRadiation ? ArmTarget(point, surface) :
             RequiresMissileLock(kind) ? comp.TargetEntity : null;
         var flight = kind switch
         {
@@ -400,21 +403,22 @@ public sealed partial class DHAircraftSystem
     #endregion
 
     /// <summary>ЭМ-источник противника у точки цели (для ПРР).</summary>
-    private EntityUid? ArmTarget(Vector2 point)
+    private EntityUid? ArmTarget(Vector2 point, EntityUid? preferredSurface = null)
     {
-        return _tacmap.GetSurfaceMap() is { } surface
-            ? _scan.EmitterNear(DHAssaultFaction.Empire, surface, point, ArmSeekRadius)
+        var surface = preferredSurface ?? _tacmap.GetSurfaceMap();
+        return surface is { } map
+            ? _scan.EmitterNear(DHAssaultFaction.Empire, map, point, ArmSeekRadius)
             : null;
     }
 
     /// <summary>Самолёт над полем боя (в атмосфере или на бреющем): точка на поверхности под ним.</summary>
     private (EntityUid Surface, Vector2 Position)? OverField(Entity<DHAircraftComponent> ent)
     {
-        if (ent.Comp.State is not (DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass) ||
-            _tacmap.GetSurfaceMap() is not { } surface)
-        {
+        if (ent.Comp.State is not (DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass))
             return null;
-        }
+
+        if (SurfaceUnderCraft(ent) is not { } surface)
+            return null;
 
         return (surface, _transform.GetWorldPosition(Transform(ent)));
     }
@@ -715,7 +719,7 @@ public sealed partial class DHAircraftSystem
         if (!HasModule(comp, DHAircraftModule.Radar))
             return;
 
-        if (_tacmap.GetSurfaceMap() is not { } surface)
+        if (SurfaceUnderCraft(ent) is not { } surface)
             return;
 
         var id = 0;

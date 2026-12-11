@@ -75,7 +75,7 @@ public sealed partial class DHDropshipSystem
         if (comp.ToHangar || comp.Destination is not { } zone || !Exists(zone) ||
             Transform(zone).MapUid is not { } surface ||
             !TryComp<DHPlanetSurfaceMapComponent>(surface, out var surfaceComp) ||
-            _landing.EnsureAtmosphere(surfaceComp.System, surfaceComp.Body) is not { } sky)
+            SkyOf(surface) is not { } sky)
         {
             comp.State = comp.Zone != null ? DHDropshipState.Landed : DHDropshipState.Docked;
             comp.Destination = null;
@@ -953,6 +953,10 @@ public sealed partial class DHDropshipSystem
     {
         if (surface == null || !TryComp<DHPlanetSurfaceMapComponent>(surface, out var comp))
             return null;
+
+        // Per-cell ops-zone atmosphere when the surface is a sector map.
+        if (comp.Sector is { } sector)
+            return _landing.EnsureAtmosphereForSector(comp.System, comp.Body, sector);
 
         return _landing.EnsureAtmosphere(comp.System, comp.Body);
     }

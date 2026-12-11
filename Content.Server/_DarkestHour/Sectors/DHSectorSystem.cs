@@ -46,10 +46,19 @@ public sealed class DHSectorSystem : EntitySystem
     public const string MastRepublicProto = "DHCommsRelayPortableRepublic";
     public const string FloorTile = "FloorPlanetDirt";
     public const int TunnelWidth = 10;
+    public const int OpsSize = 3;
+    public const string CenterSector = "MilitaryBase";
+
+    /// <summary>
+    /// Размер ячейки ops-lattice в мировых единицах для резолва XY→sector на общем (legacy) слое атмосферы.
+    /// Per-sector atmo maps — основной путь; lattice — запасной.
+    /// </summary>
+    public const float OpsCellSize = 256f;
 
     private EntityUid? _campaign;
     private TimeSpan _nextSnapshot;
     private static readonly TimeSpan SnapshotInterval = TimeSpan.FromSeconds(2);
+    private readonly Dictionary<(int X, int Y), string> _opsCells = new();
 
     public override void Initialize()
     {
@@ -70,7 +79,11 @@ public sealed class DHSectorSystem : EntitySystem
             RefreshCampaignSnapshot();
     }
 
-    private void OnRoundRestart(RoundRestartCleanupEvent ev) => _campaign = null;
+    private void OnRoundRestart(RoundRestartCleanupEvent ev)
+    {
+        _campaign = null;
+        _opsCells.Clear();
+    }
 
     private void OnPlanetPostInit(Entity<DHPlanetBaseComponent> ent, ref StationPostInitEvent args)
     {
@@ -107,6 +120,12 @@ public sealed class DHSectorSystem : EntitySystem
     public bool TryGetSectorMap(string sector, out EntityUid map)
     {
         map = default;
+        if (_landing.GetSurfaceForSector(sector) is { } registered && !TerminatingOrDeleted(registered))
+        {
+            map = registered;
+            return true;
+        }
+
         var query = EntityQueryEnumerator<DHSectorMapComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
@@ -117,6 +136,85 @@ public sealed class DHSectorSystem : EntitySystem
         }
 
         return false;
+    }
+
+    /// <summary>Сектор в ячейке 3×3 (0…2), или null.</summary>
+    public string? SectorAtOps(int opsX, int opsY)
+    {
+        return _opsCells.TryGetValue((opsX, opsY), out var id) ? id : null;
+    }
+
+    public bool TryGetOpsCell(string sector, out int opsX, out int opsY)
+    {
+        opsX = 0;
+        opsY = 0;
+        foreach (var ((x, y), id) in _opsCells)
+        {
+            if (id != sector)
+                continue;
+            opsX = x;
+            opsY = y;
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Поверхность под craft/sky: секторный тег атмосферы/поверхности, иначе XY→ops-ячейка на legacy-слое,
+    /// иначе хаб MilitaryBase / <see cref="DHLandingSystem.GetSurface"/>.
+    /// </summary>
+    public EntityUid? SurfaceUnder(EntityUid? map, Vector2? worldPosition = null)
+    {
+        if (map == null || TerminatingOrDeleted(map.Value))
+            return null;
+
+        if (TryComp<DHSectorMapComponent>(map, out var sectorMap) && TryGetSectorMap(sectorMap.Sector, out var fromMarker))
+            return fromMarker;
+
+        if (TryComp<DHPlanetSurfaceMapComponent>(map, out var surface))
+        {
+            if (surface.Sector is { } sectorId && TryGetSectorMap(sectorId, out var fromSurface))
+                return fromSurface;
+            return map.Value;
+        }
+
+        if (!TryComp<DHPlanetAtmosphereMapComponent>(map, out var atmosphere))
+            return null;
+
+        if (atmosphere.Sector is { } atmoSector && TryGetSectorMap(atmoSector, out var fromAtmo))
+            return fromAtmo;
+
+        if (worldPosition is { } pos &&
+            TryResolveOpsFromWorld(pos, out _, out _, out var cellSector) &&
+            TryGetSectorMap(cellSector, out var fromCell))
+            return fromCell;
+
+        if (TryGetSectorMap(CenterSector, out var hub))
+            return hub;
+
+        return _landing.GetSurface(atmosphere.System, atmosphere.Body);
+    }
+
+    /// <summary>Мировые XY на общем слое атмосферы → ячейка 3×3 и id сектора.</summary>
+    public bool TryResolveOpsFromWorld(Vector2 worldPosition, out int opsX, out int opsY, out string sector)
+    {
+        opsX = Math.Clamp((int) MathF.Floor(worldPosition.X / OpsCellSize), 0, OpsSize - 1);
+        opsY = Math.Clamp((int) MathF.Floor(worldPosition.Y / OpsCellSize), 0, OpsSize - 1);
+        if (_opsCells.TryGetValue((opsX, opsY), out var id))
+        {
+            sector = id;
+            return true;
+        }
+
+        sector = string.Empty;
+        return false;
+    }
+
+    /// <summary>Атмосфера сектора (создаётся при загрузке кампании).</summary>
+    public EntityUid? AtmosphereOf(string sector)
+    {
+        return _landing.GetAtmosphereForSector(sector);
     }
 
     public DHAssaultFaction? HolderOf(string sector)
@@ -238,6 +336,7 @@ public sealed class DHSectorSystem : EntitySystem
         comp.System = system;
         comp.Body = body;
         comp.Sectors.Clear();
+        _opsCells.Clear();
 
         if (!_proto.TryIndex(comp.Graph, out var graph))
         {
@@ -253,8 +352,11 @@ public sealed class DHSectorSystem : EntitySystem
                 continue;
             }
 
+            RegisterOpsCell(sectorId, sector);
+
             if (TryGetSectorMap(sectorId, out _))
             {
+                EnsureSectorAtmosphere(sectorId, sector, system, body);
                 AppendCampaignEntry(comp, sectorId, sector);
                 continue;
             }
@@ -266,7 +368,25 @@ public sealed class DHSectorSystem : EntitySystem
         LinkTunnelPairs();
         RefreshCampaignSnapshot();
         comp.Loaded = true;
-        Log.Info($"Assault sectors: loaded {comp.Sectors.Count} sectors for {system}/{body}");
+        Log.Info($"Assault sectors: loaded {comp.Sectors.Count} sectors (ops 3×3) for {system}/{body}");
+    }
+
+    private void RegisterOpsCell(ProtoId<DHPlanetSectorPrototype> sectorId, DHPlanetSectorPrototype sector)
+    {
+        var x = Math.Clamp(sector.OpsX, 0, OpsSize - 1);
+        var y = Math.Clamp(sector.OpsY, 0, OpsSize - 1);
+        if (_opsCells.TryGetValue((x, y), out var existing) && existing != sectorId)
+            Log.Warning($"Assault sectors: ops cell ({x},{y}) already has {existing}, overwriting with {sectorId}");
+        _opsCells[(x, y)] = sectorId;
+    }
+
+    private void EnsureSectorAtmosphere(
+        ProtoId<DHPlanetSectorPrototype> sectorId,
+        DHPlanetSectorPrototype sector,
+        string system,
+        string body)
+    {
+        _landing.EnsureAtmosphereForSector(system, body, sectorId);
     }
 
     private void AppendCampaignEntry(
@@ -274,11 +394,15 @@ public sealed class DHSectorSystem : EntitySystem
         ProtoId<DHPlanetSectorPrototype> sectorId,
         DHPlanetSectorPrototype sector)
     {
+        var opsX = Math.Clamp(sector.OpsX, 0, OpsSize - 1);
+        var opsY = Math.Clamp(sector.OpsY, 0, OpsSize - 1);
         campaign.Sectors.Add(new DHPlanetSectorEntry
         {
             Id = sectorId,
             Name = Loc.GetString(sector.Name),
             Neighbors = new List<string>(sector.Neighbors),
+            OpsX = opsX,
+            OpsY = opsY,
             LayoutX = sector.LayoutX,
             LayoutY = sector.LayoutY,
             Owner = sector.DefaultHolder,
@@ -309,6 +433,9 @@ public sealed class DHSectorSystem : EntitySystem
         marker.Sector = sectorId;
         Dirty(map, marker);
         _meta.SetEntityName(map, Loc.GetString(sector.Name));
+
+        _landing.RegisterSurface(system, body, map, sectorId);
+        EnsureSectorAtmosphere(sectorId, sector, system, body);
 
         if (mapped)
             WireMappedSector(sectorId, map, sector);
@@ -490,19 +617,14 @@ public sealed class DHSectorSystem : EntitySystem
         EntityUid mapUid,
         int size)
     {
-        var dirs = new (Vector2 Pos, string Dir)[]
-        {
-            (new Vector2(size / 2f + 0.5f, size - 0.5f), "N"),
-            (new Vector2(size - 0.5f, size / 2f + 0.5f), "E"),
-            (new Vector2(size / 2f + 0.5f, 0.5f), "S"),
-            (new Vector2(0.5f, size / 2f + 0.5f), "W"),
-        };
+        // Счётчики по сторонам: несколько соседей в одном направлении смещаем вдоль края.
+        var edgeSlot = new Dictionary<string, int> { ["N"] = 0, ["E"] = 0, ["S"] = 0, ["W"] = 0 };
 
-        var i = 0;
         foreach (var neighbor in sector.Neighbors)
         {
-            var (pos, dir) = dirs[i % dirs.Length];
-            i++;
+            var dir = TunnelDirectionToward(sector, neighbor);
+            var slot = edgeSlot[dir]++;
+            var pos = TunnelMouthPosition(size, dir, slot);
 
             var portal = Spawn(TunnelStubProto, new EntityCoordinates(mapUid, pos));
             if (!TryComp<DHSectorTunnelStubComponent>(portal, out var tunnel))
@@ -513,6 +635,36 @@ public sealed class DHSectorSystem : EntitySystem
             tunnel.Direction = dir;
             tunnel.Width = TunnelWidth;
         }
+    }
+
+    /// <summary>Кардиналь устья к соседу по Δops (граф neighbors сохраняем как есть).</summary>
+    private string TunnelDirectionToward(DHPlanetSectorPrototype from, string neighborId)
+    {
+        if (!_proto.TryIndex<DHPlanetSectorPrototype>(neighborId, out var neighbor))
+            return "N";
+
+        var dx = neighbor.OpsX - from.OpsX;
+        var dy = neighbor.OpsY - from.OpsY;
+        if (Math.Abs(dx) >= Math.Abs(dy))
+            return dx >= 0 ? "E" : "W";
+        return dy >= 0 ? "N" : "S";
+    }
+
+    private static Vector2 TunnelMouthPosition(int size, string dir, int slot)
+    {
+        var mid = size / 2f + 0.5f;
+        // 0 → центр края; 1,2,… → ±spread от центра.
+        var spread = Math.Min(TunnelWidth, size / 3f);
+        var offset = slot == 0 ? 0f : (slot % 2 == 1 ? 1 : -1) * ((slot + 1) / 2) * spread;
+
+        return dir switch
+        {
+            "N" => new Vector2(mid + offset, size - 0.5f),
+            "E" => new Vector2(size - 0.5f, mid + offset),
+            "S" => new Vector2(mid + offset, 0.5f),
+            "W" => new Vector2(0.5f, mid + offset),
+            _ => new Vector2(mid, mid),
+        };
     }
 
     private void LinkTunnelPairs()

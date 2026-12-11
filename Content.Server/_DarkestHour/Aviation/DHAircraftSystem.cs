@@ -64,6 +64,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
+    [Dependency] private Content.Server._DarkestHour.Sectors.DHSectorSystem _sectors = default!;
     [Dependency] private DHTacticalMapSystem _tacmap = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedToolSystem _tool = default!;
@@ -1282,7 +1283,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
             LaunchBlocker = blocker,
             Position = airborne ? _transform.GetWorldPosition(xform) : null,
             HeadingDegrees = (float) ent.Comp.Heading.Degrees,
-            Map = MapState(),
+            Map = MapState(ent),
             PassStart = ent.Comp.PassStart,
             PassEnd = ent.Comp.PassEnd,
             CanPass = passBlocker == null,
@@ -1312,17 +1313,21 @@ public sealed partial class DHAircraftSystem : EntitySystem
 
     private void OnTerrainRequest(Entity<DHAircraftComponent> ent, ref DHTacticalMapRequestMessage args)
     {
-        if (_tacmap.GetSurfaceMap() is { } surface && TryComp<ActorComponent>(args.Actor, out var actor))
-            _tacmap.SendTerrain(surface, actor.PlayerSession);
+        var surface = SurfaceUnderCraft(ent) ?? _tacmap.GetSurfaceMap();
+        if (surface is { } map && TryComp<ActorComponent>(args.Actor, out var actor))
+            _tacmap.SendTerrain(map, actor.PlayerSession);
     }
 
-    private DHOverwatchState? MapState()
+    private DHOverwatchState? MapState(Entity<DHAircraftComponent>? craft = null)
     {
-        if (_tacmap.GetSurfaceMap() is not { } surface)
+        var surface = craft is { } ent
+            ? SurfaceUnderCraft(ent) ?? _tacmap.GetSurfaceMap()
+            : _tacmap.GetSurfaceMap();
+        if (surface is not { } map)
             return null;
 
         return new DHOverwatchState(DHAssaultFaction.Empire, new List<DHOverwatchEntry>(), new Dictionary<NetEntity, NetEntity>(),
-            GetNetEntity(surface), _tacmap.TerrainVersion(surface), _tacmap.Markers(DHAssaultFaction.Empire, surface));
+            GetNetEntity(map), _tacmap.TerrainVersion(map), _tacmap.Markers(DHAssaultFaction.Empire, map));
     }
 
     #endregion
@@ -1619,7 +1624,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
         var pilot = Pilot(ent.Comp);
         // На бреющем самолёт над поверхностью на уровне воздуха — падает на поверхность под заходом.
         var surface = ent.Comp.PassSurface is { } passSurface && !TerminatingOrDeleted(passSurface) ? passSurface
-            : HasComp<DHPlanetSurfaceMapComponent>(xform.MapUid) ? xform.MapUid : SurfaceBelow(xform.MapUid);
+            : HasComp<DHPlanetSurfaceMapComponent>(xform.MapUid) ? xform.MapUid : SurfaceUnderCraft(ent);
         RemoveShadow(ent);
 
         if (pilot is { } p)
@@ -1663,25 +1668,29 @@ public sealed partial class DHAircraftSystem : EntitySystem
         _flareEffects.AirBurst(_transform.GetMapCoordinates(ent.Owner, xform));
 
         var surface = ent.Comp.PassSurface is { } passSurface && !TerminatingOrDeleted(passSurface) ? passSurface
-            : SurfaceBelow(xform.MapUid);
+            : SurfaceUnderCraft(ent);
         if (surface is { } map && map != xform.MapUid)
             _flareEffects.FallBelow(new MapCoordinates(_transform.GetWorldPosition(xform), Transform(map).MapID));
     }
 
-    /// <summary>Карта поверхности под слоем атмосферы (уровень земли).</summary>
-    private EntityUid? SurfaceBelow(EntityUid? sky)
+    /// <summary>
+    /// Карта поверхности под craft: сектор ops-zone ячейки атмосферы (Siege 3×3), иначе legacy system/body.
+    /// </summary>
+    private EntityUid? SurfaceBelow(EntityUid? sky, Vector2? worldPosition = null)
     {
-        if (!TryComp<DHPlanetAtmosphereMapComponent>(sky, out var atmosphere))
+        if (sky == null || TerminatingOrDeleted(sky.Value))
             return null;
 
-        var query = EntityQueryEnumerator<DHPlanetSurfaceMapComponent>();
-        while (query.MoveNext(out var uid, out var surface))
-        {
-            if (surface.System == atmosphere.System && surface.Body == atmosphere.Body)
-                return uid;
-        }
+        return _sectors.SurfaceUnder(sky, worldPosition) ?? _tacmap.GetSurfaceMap();
+    }
 
-        return null;
+    /// <summary>Поверхность под конкретным самолётом (атмосфера сектора или XY→ops-ячейка).</summary>
+    private EntityUid? SurfaceUnderCraft(EntityUid craft)
+    {
+        var xform = Transform(craft);
+        var map = _carrierDecks.BaseMap(xform.MapUid);
+        var world = _transform.GetWorldPosition(xform);
+        return SurfaceBelow(map, world);
     }
 
     #endregion

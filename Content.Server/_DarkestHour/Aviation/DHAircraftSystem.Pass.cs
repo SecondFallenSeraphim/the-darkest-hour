@@ -87,7 +87,7 @@ public sealed partial class DHAircraftSystem
             return "dh-aircraft-pass-blocker-route";
         if (GetFuel(ent, out _) < ent.Comp.PassFuel + 10f)
             return "dh-aircraft-pass-blocker-fuel";
-        if (_tacmap.GetSurfaceMap() == null)
+        if (SurfaceUnderCraft(ent) == null && _tacmap.GetSurfaceMap() == null)
             return "dh-aircraft-pass-blocker-surface";
         return null;
     }
@@ -103,7 +103,8 @@ public sealed partial class DHAircraftSystem
             return;
         }
 
-        if (_tacmap.GetSurfaceMap() is not { } surface || ent.Comp.PassStart is not { } start || ent.Comp.PassEnd is not { } end)
+        var surface = SurfaceUnderCraft(ent) ?? _tacmap.GetSurfaceMap();
+        if (surface is not { } passSurface || ent.Comp.PassStart is not { } start || ent.Comp.PassEnd is not { } end)
             return;
 
         BurnFuel(ent, ent.Comp.PassFuel);
@@ -111,11 +112,11 @@ public sealed partial class DHAircraftSystem
 
         var heading = HeadingOf(Vector2.Normalize(end - start));
         ent.Comp.Heading = heading;
-        ent.Comp.PassSurface = surface;
+        ent.Comp.PassSurface = passSurface;
         // Высота настоящая: самолёт — на уровне воздуха над поверхностью, на земле — его тень.
-        _transform.SetCoordinates(ent, new EntityCoordinates(AirMap(surface, ent.Comp.Altitude) ?? surface, start));
+        _transform.SetCoordinates(ent, new EntityCoordinates(AirMap(passSurface, ent.Comp.Altitude) ?? passSurface, start));
         _transform.SetWorldRotation(ent, heading);
-        SpawnShadow(ent, surface, start);
+        SpawnShadow(ent, passSurface, start);
         ent.Comp.State = DHAircraftState.Pass;
         ent.Comp.NextBurst = _timing.CurTime;
         Dirty(ent);

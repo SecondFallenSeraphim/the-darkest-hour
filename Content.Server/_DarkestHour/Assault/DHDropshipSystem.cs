@@ -632,8 +632,11 @@ public sealed partial class DHDropshipSystem : EntitySystem
         {
             surface = below;
         }
-        else if (TryComp<DHPlanetAtmosphereMapComponent>(_carrierDecks.BaseMap(xform.MapUid), out var atmosphere) &&
-                 _landing.GetSurface(atmosphere.System, atmosphere.Body) is { } fromSky)
+        else if (_carrierDecks.BaseMap(xform.MapUid) is { } skyMap &&
+                 (_landing.GetSurfaceUnder(skyMap) ??
+                  (TryComp<DHPlanetAtmosphereMapComponent>(skyMap, out var atmosphere)
+                      ? _landing.GetSurface(atmosphere.System, atmosphere.Body)
+                      : null)) is { } fromSky)
         {
             surface = fromSky;
         }

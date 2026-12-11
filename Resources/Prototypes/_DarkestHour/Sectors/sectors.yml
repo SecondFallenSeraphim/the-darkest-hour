@@ -1,6 +1,8 @@
-# Граф секторов Осады (решения автора 2026-12-10).
+# Граф секторов Осады (решения автора 2026-12-10 / ops 3×3 2026-12-11).
 # Id совпадают с #21 MilitaryBase / #20 Spaceport: MilitaryBase, Spaceport, DesertRls, FoothillsPko…
 # MapPath — когда карты из тех PR на месте; иначе runtime stub.
+# OpsX/OpsY — ячейки 3×3 (0…2), MilitaryBase в центре (1,1). X → восток, Y → север.
+# neighbors — граф тоннелей (сохраняем); направление устьев на stub выводится из Δops.
 
 - type: dhPlanetSectorGraph
   id: DHSiegeSectorGraph
@@ -14,6 +16,11 @@
   - DesertRls
   - FoothillsPko
   - Mountains
+
+# 3×3 layout (final):
+#   (0,2) Mountains  | (1,2) FoothillsPko | (2,2) DesertRls
+#   (0,1) Forest     | (1,1) MilitaryBase | (2,1) Spaceport
+#   (0,0) CoastDam   | (1,0) FieldVillage | (2,0) OilRig
 
 - type: dhPlanetSector
   id: MilitaryBase
@@ -29,8 +36,10 @@
   captureBonus: 50
   defaultHolder: Republic
   landingZoneName: dh-sector-lz-base
-  layoutX: 0
-  layoutY: 0
+  opsX: 1
+  opsY: 1
+  layoutX: 1
+  layoutY: 1
   stubSize: 28
 
 - type: dhPlanetSector
@@ -44,8 +53,10 @@
   pointsPerMinute: 5
   captureBonus: 50
   landingZoneName: dh-sector-lz-spaceport # ЗП-3
-  layoutX: 2.2
-  layoutY: 0
+  opsX: 2
+  opsY: 1
+  layoutX: 2
+  layoutY: 1
   stubSize: 28
 
 - type: dhPlanetSector
@@ -57,8 +68,10 @@
   pointsPerMinute: 3
   captureBonus: 40
   landingZoneName: dh-sector-lz-coast
-  layoutX: 3.2
-  layoutY: -1.5
+  opsX: 0
+  opsY: 0
+  layoutX: 0
+  layoutY: 0
   stubSize: 24
 
 - type: dhPlanetSector
@@ -70,8 +83,10 @@
   pointsPerMinute: 4
   captureBonus: 45
   landingZoneName: dh-sector-lz-oil # ЗП-2
-  layoutX: 2.2
-  layoutY: -2.8
+  opsX: 2
+  opsY: 0
+  layoutX: 2
+  layoutY: 0
   stubSize: 24
 
 - type: dhPlanetSector
@@ -83,8 +98,10 @@
   pointsPerMinute: 2
   captureBonus: 35
   landingZoneName: dh-sector-lz-forest
+  opsX: 0
+  opsY: 1
   layoutX: 0
-  layoutY: -2.8
+  layoutY: 1
   stubSize: 24
 
 - type: dhPlanetSector
@@ -96,8 +113,10 @@
   pointsPerMinute: 2
   captureBonus: 35
   landingZoneName: dh-sector-lz-village
-  layoutX: -2.2
-  layoutY: -1.5
+  opsX: 1
+  opsY: 0
+  layoutX: 1
+  layoutY: 0
   stubSize: 24
 
 - type: dhPlanetSector
@@ -111,8 +130,10 @@
   defaultHolder: Republic
   landingZoneName: dh-sector-lz-rls
   preDeployRepublicMast: true
-  layoutX: -3.2
-  layoutY: 0
+  opsX: 2
+  opsY: 2
+  layoutX: 2
+  layoutY: 2
   stubSize: 24
 
 - type: dhPlanetSector
@@ -126,8 +147,10 @@
   defaultHolder: Republic
   landingZoneName: dh-sector-lz-pko
   preDeployRepublicMast: true
-  layoutX: -2.2
-  layoutY: 1.8
+  opsX: 1
+  opsY: 2
+  layoutX: 1
+  layoutY: 2
   stubSize: 24
 
 - type: dhPlanetSector
@@ -139,6 +162,8 @@
   pointsPerMinute: 3
   captureBonus: 40
   landingZoneName: dh-sector-lz-mountains # ЗП-1
+  opsX: 0
+  opsY: 2
   layoutX: 0
-  layoutY: 2.8
+  layoutY: 2
   stubSize: 24
