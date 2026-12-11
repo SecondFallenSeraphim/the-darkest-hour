@@ -18753,6 +18753,13 @@ entities:
     - type: Transform
       pos: 43.5,-63.5
       parent: 1
+- proto: DHComputerCommandTreeExpedition
+  entities:
+  - uid: 4006
+    components:
+    - type: Transform
+      pos: 44.5,-64.5
+      parent: 1
 - proto: DHComputerOverwatchExpedition
   entities:
   - uid: 3454
@@ -18802,11 +18809,6 @@ entities:
     - type: Transform
       pos: 11.5,-35.5
       parent: 1
-    - type: DeviceLinkSource
-      linkedPorts:
-        3459:
-        - - OrderSender
-          - OrderReceiver
 - proto: DHEKCrateCBRN
   entities:
   - uid: 3461

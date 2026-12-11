@@ -56,7 +56,8 @@
   delayMultipliers: [ 2, 1, 0.85, 0.7 ]
 
 # --- Брошюры (решение автора 2026-11-26), как в RMC-14: прочитать в руке — навык +1, не выше «специалиста» (2);
-# одна брошюра на бойца за раунд. Навыков-запретов (пилотирование, бронетехника, хирургия, артиллерия) в брошюрах нет.
+# одна брошюра на бойца за раунд. Навыков-запретов (пилотирование, хирургия, артиллерия) в общих брошюрах нет.
+# Исключение ОНК (2026-12-11): DHSkillPamphletVehicles — брошюры ОБТ Колоний в ветке техники ЭК.
 
 - type: entity
   abstract: true
@@ -120,6 +121,19 @@
     state: pamphlet_jtac
   - type: DHSkillPamphlet
     skill: DHSkillCommand
+    maxLevel: 1
+
+# ОНК: брошюра бронетехники для экипажа ОБТ Колоний (древо ЭК, 2026-12-11).
+- type: entity
+  parent: DHSkillPamphletBase
+  id: DHSkillPamphletVehicles
+  name: AFV training pamphlet
+  description: A Colonial Expeditionary Corps brochure on driving and fighting the Colonial MBT. One reading certifies a crewman.
+  components:
+  - type: Sprite
+    state: pamphlet_honorguard
+  - type: DHSkillPamphlet
+    skill: DHSkillVehicles
     maxLevel: 1
 
 # Ящик брошюр (карго обеих сторон, раздел «Прочее»): по две каждой.

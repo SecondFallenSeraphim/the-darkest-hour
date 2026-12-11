@@ -90,4 +90,5 @@ ent-DHVehicleAmmoFlamerTank = бак напалма DRG
 
 ent-DHVehicleAmmoVLS = кассета ракет VLS
     .desc = Восемь ракет для пусковой VLS. Заложите в механизм заряжания в отсеке.
-
+ent-DHHardpointTankExpeditionFlamer = огнемёт ОБТ Колоний
+    .desc = Колониальный мод огнемёта DRG для башни ОБТ Колоний — та же установка Империи с маркировкой корпуса, против биомассы Растар.

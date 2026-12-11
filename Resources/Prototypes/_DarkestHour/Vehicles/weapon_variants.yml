@@ -407,6 +407,13 @@
     gun: DHVehicleGunFlamer
     spareAmmo: [ DHVehicleAmmoFlamerTank ]
 
+# ОНК: колониальный мод того же огнемёта для ОБТ Колоний (2026-12-11).
+- type: entity
+  parent: DHHardpointTankEmpireFlamer
+  id: DHHardpointTankExpeditionFlamer
+  name: Colonial tank flamethrower
+  description: A Colonial-mod DRG flamethrower for the Colonial MBT turret — the Imperial DRG mount with corps markings, for burning Rastar biomass.
+
 - type: entity
   parent: DHHardpointBase
   id: DHHardpointTankEmpireTOW

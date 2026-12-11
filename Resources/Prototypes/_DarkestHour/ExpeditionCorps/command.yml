@@ -94,8 +94,8 @@
 - type: entity
   parent: BaseComputer
   id: DHComputerExpeditionObjectives
-  name: expedition command computer
-  description: Tracks verified expedition objectives and command points.
+  name: expedition mission computer
+  description: Mission board of the Colonial Expeditionary Corps — verified objectives, progress and command-point rewards.
   components:
   - type: ComputerVisuals
     stateScreen: request

@@ -79,6 +79,13 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
         _points[faction] = PointsExact(faction) + amount;
     }
 
+    /// <summary>Выставить баланс стороны (тесты / зеркало очков Экспедиции).</summary>
+    public void Set(DHAssaultFaction faction, int points)
+    {
+        _points[faction] = Math.Max(0, points);
+        UpdateAll();
+    }
+
     /// <summary>Списать очки, если хватает.</summary>
     public bool TrySpend(DHAssaultFaction faction, int cost)
     {
@@ -174,6 +181,17 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
 
     private void UpdateAll()
     {
+        // Зеркало очков Экспедиции на станции авианосца (Distress / ОНК).
+        var expeditionPoints = Points(DHAssaultFaction.Expedition);
+        var accounts = EntityQueryEnumerator<Content.Shared._DarkestHour.Distress.DHExpeditionPointsComponent>();
+        while (accounts.MoveNext(out var uid, out var account))
+        {
+            if (account.Points == expeditionPoints)
+                continue;
+            account.Points = expeditionPoints;
+            Dirty(uid, account);
+        }
+
         var trees = EntityQueryEnumerator<DHCommandTreeConsoleComponent>();
         while (trees.MoveNext(out var uid, out var tree))
         {

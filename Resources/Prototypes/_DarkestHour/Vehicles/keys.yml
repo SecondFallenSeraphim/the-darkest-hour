@@ -42,6 +42,15 @@
 
 - type: entity
   parent: DHVehicleKeyBase
+  id: DHVehicleKeyTankExpedition
+  name: Colonial MBT key
+  description: Starts the Colonial Expeditionary Corps main battle tank.
+  components:
+  - type: DHVehicleKey
+    key: TankExpedition
+
+- type: entity
+  parent: DHVehicleKeyBase
   id: DHVehicleKeyAPCEmpire
   name: IM-30 key
   description: Starts the Imperial IM-30 armoured personnel carrier.

@@ -407,7 +407,7 @@ public sealed class DHExpeditionObjectivesTest : GameTest
     }
 
     [Test]
-    public async Task OrdersSpendPointsAndRejectInsufficientBalance()
+    public async Task SupplyOrdersAndRestocksUseCommandPoints()
     {
         Server.CfgMan.SetCVar(CCVars.GameMap, "DHDistressSaltern");
         await Pair.SetJobPriority("DHEKQuartermaster", JobPriority.High);
@@ -419,62 +419,50 @@ public sealed class DHExpeditionObjectivesTest : GameTest
         EntityUid console = default;
         EntityUid lift = default;
         EntityUid station = default;
-        Content.Shared.Cargo.CargoOrderData delivered = null;
         await Server.WaitAssertion(() =>
         {
             var quartermaster = ServerSession!.AttachedEntity!.Value;
             var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
             station = rule.CarrierStationUid!.Value;
             var points = SEntMan.GetComponent<DHExpeditionPointsComponent>(station);
-            var orders = SEntMan.GetComponent<StationCargoOrderDatabaseComponent>(station);
             console = SEntMan.EntityQuery<MetaDataComponent>().Single(meta =>
                 meta.EntityPrototype?.ID == "DHEKComputerCargoOrders").Owner;
             lift = SEntMan.EntityQuery<MetaDataComponent>().Single(meta =>
                 meta.EntityPrototype?.ID == "DHEKCargoLift").Owner;
-            var telepad = SEntMan.GetComponent<CargoTelepadComponent>(lift);
+            Assert.That(SEntMan.HasComponent<Content.Shared._DarkestHour.Supply.DHSupplyConsoleComponent>(console), Is.True);
+            Assert.That(SEntMan.HasComponent<Content.Shared._DarkestHour.Supply.DHSupplyElevatorComponent>(lift), Is.True);
             Assert.That(Server.System<AccessReaderSystem>().IsAllowed(quartermaster, console), Is.True);
             Assert.That(points.Points, Is.EqualTo(8000));
+            Assert.That(SEntMan.EntityQuery<MetaDataComponent>().Any(meta =>
+                meta.EntityPrototype?.ID == "DHComputerCommandTreeExpedition"), Is.True);
 
-            var request = new CargoConsoleAddOrderMessage("EC", "test", "DHEKRAS", 2) { Actor = quartermaster };
-            SEntMan.EventBus.RaiseLocalEvent(console, request);
-            var order = orders.Orders["Cargo"].Single();
+            // Заказ со склада не тратит очки — только запас.
             SEntMan.EventBus.RaiseLocalEvent(console,
-                new CargoConsoleApproveOrderMessage(order.OrderId) { Actor = quartermaster });
-            Assert.That(points.Points, Is.EqualTo(6800));
-            Assert.That(telepad.CurrentOrders, Has.Count.EqualTo(1));
-            delivered = telepad.CurrentOrders.Single();
+                new Content.Shared._DarkestHour.Supply.DHSupplyOrderMessage("ras") { Actor = quartermaster });
+            var elevator = SEntMan.GetComponent<Content.Shared._DarkestHour.Supply.DHSupplyElevatorComponent>(lift);
+            Assert.That(elevator.Orders, Has.Count.EqualTo(1));
+            Assert.That(points.Points, Is.EqualTo(8000));
 
-            points.Points = 0;
+            // Пополнение раздела — за очки командования.
             SEntMan.EventBus.RaiseLocalEvent(console,
-                new CargoConsoleAddOrderMessage("EC", "test", "DHEKRAS", 1) { Actor = quartermaster });
-            var rejected = orders.Orders["Cargo"].Single();
+                new Content.Shared._DarkestHour.Supply.DHSupplyRestockMessage("dh-supply-category-ammo")
+                {
+                    Actor = quartermaster,
+                });
+            Assert.That(points.Points, Is.EqualTo(7960));
+
+            Server.System<DHExpeditionPointsSystem>().Set((station, points), 0);
             SEntMan.EventBus.RaiseLocalEvent(console,
-                new CargoConsoleApproveOrderMessage(rejected.OrderId) { Actor = quartermaster });
+                new Content.Shared._DarkestHour.Supply.DHSupplyRestockMessage("dh-supply-category-ammo")
+                {
+                    Actor = quartermaster,
+                });
             Assert.That(points.Points, Is.Zero);
-            Assert.That(rejected.Approved, Is.False);
-            Assert.That(telepad.CurrentOrders, Has.Count.EqualTo(1));
         });
 
-        await Pair.RunTicksSync(360);
         await Server.WaitAssertion(() =>
         {
             var quartermaster = ServerSession!.AttachedEntity!.Value;
-            var points = SEntMan.GetComponent<DHExpeditionPointsComponent>(station);
-            var orders = SEntMan.GetComponent<StationCargoOrderDatabaseComponent>(station);
-            var telepad = SEntMan.GetComponent<CargoTelepadComponent>(lift);
-            Assert.That(points.Points, Is.Zero);
-            Assert.That(delivered!.NumDispatched, Is.EqualTo(2));
-            Assert.That(telepad.CurrentOrders, Is.Empty);
-
-            points.Points = 1000;
-            Server.System<DeviceLinkSystem>().RemoveSinkFromSource(console, lift);
-            var rejected = orders.Orders["Cargo"].Single();
-            SEntMan.EventBus.RaiseLocalEvent(console,
-                new CargoConsoleApproveOrderMessage(rejected.OrderId) { Actor = quartermaster });
-            Assert.That(points.Points, Is.EqualTo(1000));
-            Assert.That(rejected.Approved, Is.False);
-            Assert.That(telepad.CurrentOrders, Is.Empty);
-
             var ui = Server.System<UserInterfaceSystem>();
             var coords = SEntMan.GetComponent<TransformComponent>(quartermaster).Coordinates;
             var tablet = SSpawnAtPosition("DHCommandTabletExpedition", coords);
@@ -491,20 +479,23 @@ public sealed class DHExpeditionObjectivesTest : GameTest
                 meta.EntityPrototype?.ID == "DHComputerSquadsExpedition").Owner;
             var overwatch = SEntMan.EntityQuery<MetaDataComponent>().Single(meta =>
                 meta.EntityPrototype?.ID == "DHComputerOverwatchExpedition").Owner;
-            ui.OpenUi(console, Content.Shared.Cargo.CargoConsoleUiKey.Orders, quartermaster);
+            var tree = SEntMan.EntityQuery<MetaDataComponent>().Single(meta =>
+                meta.EntityPrototype?.ID == "DHComputerCommandTreeExpedition").Owner;
+            ui.OpenUi(console, Content.Shared._DarkestHour.Supply.DHSupplyUiKey.Key, quartermaster);
             ui.OpenUi(objectives, DHExpeditionObjectivesUiKey.Key, quartermaster);
             ui.OpenUi(squads, DHSquadConsoleUiKey.Key, quartermaster);
             ui.OpenUi(overwatch, DHOverwatchUiKey.Key, quartermaster);
             ui.OpenUi(tablet, DHFactionAnnouncerUiKey.Key, quartermaster);
-            Assert.That(ui.IsUiOpen(console, Content.Shared.Cargo.CargoConsoleUiKey.Orders, quartermaster), Is.True);
+            ui.OpenUi(tree, Content.Shared._DarkestHour.Supply.DHCommandTreeUiKey.Key, quartermaster);
+            Assert.That(ui.IsUiOpen(console, Content.Shared._DarkestHour.Supply.DHSupplyUiKey.Key, quartermaster), Is.True);
             Server.System<DHRastarSystem>().MakeStricken(quartermaster);
-            Assert.That(ui.IsUiOpen(console, Content.Shared.Cargo.CargoConsoleUiKey.Orders, quartermaster), Is.False);
+            Assert.That(ui.IsUiOpen(console, Content.Shared._DarkestHour.Supply.DHSupplyUiKey.Key, quartermaster), Is.False);
             Assert.That(ui.IsUiOpen(objectives, DHExpeditionObjectivesUiKey.Key, quartermaster), Is.False);
             Assert.That(ui.IsUiOpen(squads, DHSquadConsoleUiKey.Key, quartermaster), Is.False);
             Assert.That(ui.IsUiOpen(overwatch, DHOverwatchUiKey.Key, quartermaster), Is.False);
             Assert.That(ui.IsUiOpen(tablet, DHFactionAnnouncerUiKey.Key, quartermaster), Is.False);
             Assert.That(SEntMan.HasComponent<DHAssaultFighterComponent>(quartermaster), Is.False);
-            foreach (var target in new[] { console, objectives, squads, overwatch, tablet })
+            foreach (var target in new[] { console, objectives, squads, overwatch, tablet, tree })
             {
                 var openAttempt = new ActivatableUIOpenAttemptEvent(quartermaster, true);
                 SEntMan.EventBus.RaiseLocalEvent(target, openAttempt);

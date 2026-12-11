@@ -705,6 +705,354 @@
   unlocks: [ em-jammers ]
   exclusive: republic-recon
 
+
+# --- Экспедиционный Корпус ОНК (анти-Растар, 2026-12-11) ---
+# Тыл
+- type: dhSupplyNode
+  id: DHNodeExpeditionDepots
+  faction: Expedition
+  branch: dh-command-branch-logistics
+  name: dh-command-node-expedition-depots
+  description: dh-command-node-expedition-depots-desc
+  tier: 1
+  cost: 80
+  maxBonus: 0.5
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionFastLift
+  faction: Expedition
+  branch: dh-command-branch-logistics
+  name: dh-command-node-expedition-fast-lift
+  description: dh-command-node-expedition-fast-lift-desc
+  tier: 1
+  slot: 1
+  cost: 60
+  elevatorTime: 0.5
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionFieldGear
+  faction: Expedition
+  branch: dh-command-branch-logistics
+  name: dh-command-node-expedition-field-gear
+  description: dh-command-node-expedition-field-gear-desc
+  tier: 2
+  cost: 90
+  requires: [ DHNodeExpeditionDepots ]
+  unlocks: [ attachments, rifles ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionEconomy
+  faction: Expedition
+  branch: dh-command-branch-logistics
+  name: dh-command-node-expedition-economy
+  description: dh-command-node-expedition-economy-desc
+  tier: 2
+  slot: 1
+  cost: 110
+  requires: [ DHNodeExpeditionFastLift ]
+  incomeBonus: 0.15
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionQuartermaster
+  faction: Expedition
+  branch: dh-command-branch-logistics
+  name: dh-command-node-expedition-quartermaster
+  description: dh-command-node-expedition-quartermaster-desc
+  tier: 3
+  cost: 150
+  requires: [ DHNodeExpeditionEconomy ]
+  exclusive: expedition-logistics
+  discount: 0.3
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionSalvage
+  faction: Expedition
+  branch: dh-command-branch-logistics
+  name: dh-command-node-expedition-salvage
+  description: dh-command-node-expedition-salvage-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeExpeditionEconomy ]
+  exclusive: expedition-logistics
+  incomeBonus: 0.25
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionReserve
+  faction: Expedition
+  branch: dh-command-branch-logistics
+  name: dh-command-node-expedition-reserve
+  description: dh-command-node-expedition-reserve-desc
+  tier: 4
+  cost: 220
+  requires: [ DHNodeExpeditionFortify ]
+  requiresAny: [ DHNodeExpeditionQuartermaster, DHNodeExpeditionSalvage ]
+  maxBonus: 0.5
+  elevatorTime: 0.7
+
+# Противо-растарский огонь
+- type: dhSupplyNode
+  id: DHNodeExpeditionRAS
+  faction: Expedition
+  branch: dh-command-branch-anti-rastar
+  name: dh-command-node-expedition-ras
+  description: dh-command-node-expedition-ras-desc
+  tier: 1
+  cost: 70
+  unlocks: [ ras-drums, mg-ammo ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionNapalm
+  faction: Expedition
+  branch: dh-command-branch-anti-rastar
+  name: dh-command-node-expedition-napalm
+  description: dh-command-node-expedition-napalm-desc
+  tier: 1
+  slot: 1
+  cost: 80
+  unlocks: [ napalm, fuel ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionHeavyAmmo
+  faction: Expedition
+  branch: dh-command-branch-anti-rastar
+  name: dh-command-node-expedition-heavy-ammo
+  description: dh-command-node-expedition-heavy-ammo-desc
+  tier: 2
+  cost: 110
+  requires: [ DHNodeExpeditionRAS ]
+  unlocks: [ heavy-ammo, grenades ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionDemolition
+  faction: Expedition
+  branch: dh-command-branch-anti-rastar
+  name: dh-command-node-expedition-demolition
+  description: dh-command-node-expedition-demolition-desc
+  tier: 2
+  slot: 1
+  cost: 120
+  requires: [ DHNodeExpeditionNapalm ]
+  unlocks: [ demolition ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionBurn
+  faction: Expedition
+  branch: dh-command-branch-anti-rastar
+  name: dh-command-node-expedition-burn
+  description: dh-command-node-expedition-burn-desc
+  tier: 3
+  cost: 150
+  requires: [ DHNodeExpeditionHeavyAmmo ]
+  exclusive: expedition-anti-rastar
+  discountCategory: dh-supply-category-ammo
+  discount: 0.4
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionBreach
+  faction: Expedition
+  branch: dh-command-branch-anti-rastar
+  name: dh-command-node-expedition-breach
+  description: dh-command-node-expedition-breach-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeExpeditionDemolition ]
+  exclusive: expedition-anti-rastar
+  unlocks: [ demolition ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionPurge
+  faction: Expedition
+  branch: dh-command-branch-anti-rastar
+  name: dh-command-node-expedition-purge
+  description: dh-command-node-expedition-purge-desc
+  tier: 4
+  cost: 240
+  requires: [ DHNodeExpeditionFieldGear ]
+  requiresAny: [ DHNodeExpeditionBurn, DHNodeExpeditionBreach ]
+  unlocks: [ napalm, fuel, grenades ]
+
+# Медицина и CBRN
+- type: dhSupplyNode
+  id: DHNodeExpeditionMedical
+  faction: Expedition
+  branch: dh-command-branch-cbrn
+  name: dh-command-node-expedition-medical
+  description: dh-command-node-expedition-medical-desc
+  tier: 1
+  cost: 60
+  unlocks: [ surgery ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionCBRN
+  faction: Expedition
+  branch: dh-command-branch-cbrn
+  name: dh-command-node-expedition-cbrn
+  description: dh-command-node-expedition-cbrn-desc
+  tier: 1
+  slot: 1
+  cost: 80
+  unlocks: [ cbrn ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionStims
+  faction: Expedition
+  branch: dh-command-branch-cbrn
+  name: dh-command-node-expedition-stims
+  description: dh-command-node-expedition-stims-desc
+  tier: 2
+  cost: 100
+  requires: [ DHNodeExpeditionMedical ]
+  unlocks: [ combat-stims ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionFieldHospital
+  faction: Expedition
+  branch: dh-command-branch-cbrn
+  name: dh-command-node-expedition-field-hospital
+  description: dh-command-node-expedition-field-hospital-desc
+  tier: 3
+  cost: 150
+  requires: [ DHNodeExpeditionStims ]
+  exclusive: expedition-cbrn
+  discountCategory: dh-supply-category-medical
+  discount: 0.5
+  incomeBonus: 0.1
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionRapidTriage
+  faction: Expedition
+  branch: dh-command-branch-cbrn
+  name: dh-command-node-expedition-rapid-triage
+  description: dh-command-node-expedition-rapid-triage-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeExpeditionStims ]
+  exclusive: expedition-cbrn
+  unlocks: [ surgery, combat-stims ]
+
+# Десант и техника (ОБТ Колоний)
+- type: dhSupplyNode
+  id: DHNodeExpeditionArmor
+  faction: Expedition
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-expedition-armor
+  description: dh-command-node-expedition-armor-desc
+  tier: 1
+  cost: 100
+  unlocks: [ armor-mb4, armor-mb4l ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionFortify
+  faction: Expedition
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-expedition-fortify
+  description: dh-command-node-expedition-fortify-desc
+  tier: 1
+  slot: 1
+  cost: 70
+  unlocks: [ fortification ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionAfvPamphlets
+  faction: Expedition
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-expedition-afv-pamphlets
+  description: dh-command-node-expedition-afv-pamphlets-desc
+  tier: 2
+  cost: 90
+  requires: [ DHNodeExpeditionArmor ]
+  unlocks: [ afv-pamphlets ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionTank
+  faction: Expedition
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-expedition-tank
+  description: dh-command-node-expedition-tank-desc
+  tier: 2
+  slot: 1
+  cost: 160
+  requires: [ DHNodeExpeditionAfvPamphlets ]
+  unlocks: [ colonial-tank ]
+  equipment: [ DHVehicleDropPalletTankExpedition ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionHeavyInfantry
+  faction: Expedition
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-expedition-heavy-infantry
+  description: dh-command-node-expedition-heavy-infantry-desc
+  tier: 3
+  cost: 150
+  requires: [ DHNodeExpeditionTank ]
+  exclusive: expedition-landing
+  unlocks: [ armor-mb4t ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionAirmobile
+  faction: Expedition
+  branch: dh-command-branch-vehicles
+  name: dh-command-node-expedition-airmobile
+  description: dh-command-node-expedition-airmobile-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeExpeditionTank ]
+  exclusive: expedition-landing
+  discountCategory: dh-supply-category-vehicles
+  discount: 0.5
+  elevatorTime: 0.7
+
+# Разведка
+- type: dhSupplyNode
+  id: DHNodeExpeditionScanners
+  faction: Expedition
+  branch: dh-command-branch-recon
+  name: dh-command-node-expedition-scanners
+  description: dh-command-node-expedition-scanners-desc
+  tier: 1
+  cost: 60
+  unlocks: [ pamphlets ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionBioScan
+  faction: Expedition
+  branch: dh-command-branch-recon
+  name: dh-command-node-expedition-bio-scan
+  description: dh-command-node-expedition-bio-scan-desc
+  tier: 2
+  cost: 110
+  requires: [ DHNodeExpeditionScanners ]
+  unlocks: [ attachments ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionHunt
+  faction: Expedition
+  branch: dh-command-branch-recon
+  name: dh-command-node-expedition-hunt
+  description: dh-command-node-expedition-hunt-desc
+  tier: 3
+  cost: 150
+  requires: [ DHNodeExpeditionBioScan ]
+  exclusive: expedition-recon
+  unlocks: [ rifles ]
+
+- type: dhSupplyNode
+  id: DHNodeExpeditionDisrupt
+  faction: Expedition
+  branch: dh-command-branch-recon
+  name: dh-command-node-expedition-disrupt
+  description: dh-command-node-expedition-disrupt-desc
+  tier: 3
+  slot: 1
+  cost: 150
+  requires: [ DHNodeExpeditionBioScan ]
+  exclusive: expedition-recon
+  unlocks: [ cbrn ]
+
 # --- Компьютеры штаба ---
 
 - type: entity
@@ -761,3 +1109,19 @@
     radius: 1.5
     energy: 1.6
     color: "#e8604a"
+
+- type: entity
+  parent: DHComputerCommandTreeBase
+  id: DHComputerCommandTreeExpedition
+  name: expedition staff computer
+  description: The Colonial Expeditionary Corps command spends command points here to develop anti-Rastar supply. Only the command can use it.
+  components:
+  - type: DHCommandTreeConsole
+    faction: Expedition
+  - type: AccessReader
+    access: [ [ DHExpeditionCorpsCommand ] ]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#5fb0ff"
+

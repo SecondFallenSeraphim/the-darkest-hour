@@ -223,7 +223,13 @@ public sealed partial class DHRastarSystem
                 _ui.CloseUi(console, Content.Shared._DarkestHour.Distress.DHExpeditionObjectivesUiKey.Key, target);
             var supplyConsoles = EntityQueryEnumerator<Content.Shared._DarkestHour.Distress.DHExpeditionSupplyConsoleComponent>();
             while (supplyConsoles.MoveNext(out var console, out _))
-                _ui.CloseUi(console, Content.Shared.Cargo.CargoConsoleUiKey.Orders, target);
+                _ui.CloseUi(console, Content.Shared._DarkestHour.Supply.DHSupplyUiKey.Key, target);
+            var treeConsoles = EntityQueryEnumerator<Content.Shared._DarkestHour.Supply.DHCommandTreeConsoleComponent>();
+            while (treeConsoles.MoveNext(out var console, out var tree))
+            {
+                if (tree.Faction == Content.Shared._DarkestHour.Assault.DHAssaultFaction.Expedition)
+                    _ui.CloseUi(console, Content.Shared._DarkestHour.Supply.DHCommandTreeUiKey.Key, target);
+            }
         }
 
         // Споры живут и в вакууме: тело больше не дышит, не голодает и не боится давления.
