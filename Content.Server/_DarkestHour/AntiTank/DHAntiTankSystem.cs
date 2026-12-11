@@ -3,6 +3,7 @@ using Content.Server._DarkestHour.Assault;
 using Content.Server._DarkestHour.Recon;
 using Content.Shared._DarkestHour.AntiTank;
 using Content.Shared._DarkestHour.Assault;
+using Content.Shared._DarkestHour.Recon;
 using Content.Shared.Actions;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Damage.Systems;
@@ -18,12 +19,14 @@ using Content.Shared.Stunnable;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
+using Content.Shared._DarkestHour.Weapons.Optics;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 
 namespace Content.Server._DarkestHour.AntiTank;
 
@@ -49,6 +52,10 @@ public sealed partial class DHGuidedMissileComponent : Component
     /// <summary>Провод оборван (далеко, наводчик встал, ПТУР разбит) — дальше ракета летит прямо.</summary>
     [DataField]
     public bool WireCut;
+
+    /// <summary>Множитель TurnRate под HardJam (1 — без помех).</summary>
+    [DataField]
+    public float JamTurnScale = 1f;
 }
 
 /// <summary>
@@ -68,8 +75,17 @@ public sealed partial class DHAntiTankSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private DHSightZoomSystem _sightZoom = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private DHElectronicWarfareSystem _ew = default!;
+    [Dependency] private IRobustRandom _random = default!;
+
+    /// <summary>Шанс обрыва провода в HardJam за секунду.</summary>
+    private const float HardJamWireBreakPerSecond = 0.18f;
+
+    /// <summary>Насколько хуже доворачивает ракета в HardJam.</summary>
+    private const float HardJamTurnScale = 0.45f;
 
     private readonly HashSet<Entity<MobStateComponent>> _blasted = new();
 
@@ -122,7 +138,7 @@ public sealed partial class DHAntiTankSystem : EntitySystem
         }
 
         if (blast.Smoke is { } smoke)
-            Spawn(smoke, new MapCoordinates(origin.Position + back * 0.7f, origin.MapId));
+            Spawn(smoke, new MapCoordinates(origin.Position + back * blast.SmokeDistance, origin.MapId));
     }
 
     #endregion
@@ -288,6 +304,8 @@ public sealed partial class DHAntiTankSystem : EntitySystem
         ent.Comp.Aim = null;
         Dirty(ent);
         _actions.AddAction(user, ref ent.Comp.FireActionEntity, ent.Comp.FireAction, ent);
+        if (TryComp<DHSightModeComponent>(ent, out var sight))
+            _sightZoom.EnterSight(user, sight, sight.Zoom);
         _popup.PopupEntity(Loc.GetString("dh-atgm-seated"), user, user);
     }
 
@@ -296,6 +314,8 @@ public sealed partial class DHAntiTankSystem : EntitySystem
         var user = args.Buckle.Owner;
         if (ent.Comp.FireActionEntity is { } action)
             _actions.RemoveAction(user, action);
+
+        _sightZoom.ExitSight(user);
 
         ent.Comp.FireActionEntity = null;
         ent.Comp.Operator = null;
@@ -355,12 +375,27 @@ public sealed partial class DHAntiTankSystem : EntitySystem
         guided.TurnRate = ent.Comp.TurnRate;
         guided.WireRange = ent.Comp.WireRange;
 
+        // HardJam на пуске: хуже доворот; сразу есть шанс оборвать провод.
+        DHAssaultFaction? faction = TryComp<DHAssaultFighterComponent>(user, out var fighter) ? fighter.Faction : null;
+        if (_ew.HardJammed(ent, faction))
+        {
+            guided.JamTurnScale = HardJamTurnScale;
+            if (_random.Prob(0.25f))
+            {
+                guided.WireCut = true;
+                _popup.PopupEntity(Loc.GetString("dh-atgm-wire-jammed"), user, user, PopupType.MediumCaution);
+            }
+            else
+            {
+                _popup.PopupEntity(Loc.GetString("dh-atgm-guidance-jammed"), user, user, PopupType.SmallCaution);
+            }
+        }
+
         _audio.PlayPvs(ent.Comp.LaunchSound, ent, AudioParams.Default.WithMaxDistance(40f));
         if (TryComp<DHBackblastComponent>(ent, out var blast))
             Backblast(blast, user, origin, direction);
 
         // Пуск засекается контрбатарейной разведкой противника, как выстрел миномёта (под сетью — со второго).
-        DHAssaultFaction? faction = TryComp<DHAssaultFighterComponent>(user, out var fighter) ? fighter.Faction : null;
         RaiseLocalEvent(new DHArtilleryFiredEvent(ent, faction));
     }
 
@@ -384,6 +419,28 @@ public sealed partial class DHAntiTankSystem : EntitySystem
                 continue;
             }
 
+            // HardJam в полёте: шанс оборвать провод; доворот хуже, пока зона держится.
+            DHAssaultFaction? gunnerFaction = atgm.Operator is { } op &&
+                TryComp<DHAssaultFighterComponent>(op, out var gunner)
+                ? gunner.Faction
+                : null;
+            if (_ew.HardJammed(missile.Launcher, gunnerFaction) || _ew.HardJammed(uid, gunnerFaction))
+            {
+                missile.JamTurnScale = HardJamTurnScale;
+                if (_random.Prob(Math.Clamp(HardJamWireBreakPerSecond * frameTime, 0f, 1f)))
+                {
+                    missile.WireCut = true;
+                    if (atgm.Operator is { } operatorUid)
+                        _popup.PopupEntity(Loc.GetString("dh-atgm-wire-jammed"), operatorUid, operatorUid,
+                            PopupType.MediumCaution);
+                    continue;
+                }
+            }
+            else
+            {
+                missile.JamTurnScale = 1f;
+            }
+
             if (atgm.Aim is not { } aim || (aim - position).LengthSquared() < 0.25f ||
                 physics.LinearVelocity.LengthSquared() < 0.01f)
             {
@@ -393,7 +450,7 @@ public sealed partial class DHAntiTankSystem : EntitySystem
             var current = physics.LinearVelocity.ToWorldAngle();
             var wanted = (aim - position).ToWorldAngle();
             var delta = Angle.ShortestDistance(current, wanted);
-            var step = MathHelper.DegreesToRadians(missile.TurnRate) * frameTime;
+            var step = MathHelper.DegreesToRadians(missile.TurnRate * missile.JamTurnScale) * frameTime;
             var turn = Math.Clamp(delta.Theta, -step, step);
             var heading = new Angle(current.Theta + turn);
             var velocity = heading.ToWorldVec() * missile.Speed;

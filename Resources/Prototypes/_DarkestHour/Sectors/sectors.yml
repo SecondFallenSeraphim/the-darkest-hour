@@ -1,0 +1,169 @@
+# Граф секторов Осады (решения автора 2026-12-10 / ops 3×3 2026-12-11).
+# Id совпадают с #21 MilitaryBase / #20 Spaceport: MilitaryBase, Spaceport, DesertRls, FoothillsPko…
+# MapPath — когда карты из тех PR на месте; иначе runtime stub.
+# OpsX/OpsY — ячейки 3×3 (0…2), MilitaryBase в центре (1,1). X → восток, Y → север.
+# neighbors — sparse тоннели (не каждый бордюр); устья на stub — по Δops.
+
+- type: dhPlanetSectorGraph
+  id: DHSiegeSectorGraph
+  sectors:
+  - MilitaryBase
+  - Spaceport
+  - CoastDam
+  - OilRig
+  - Forest
+  - FieldVillage
+  - DesertRls
+  - FoothillsPko
+  - Mountains
+
+# 3×3 layout (user lock):
+#   (0,2) Mountains  | (1,2) FoothillsPko | (2,2) DesertRls
+#   (0,1) Forest     | (1,1) MilitaryBase | (2,1) Spaceport
+#   (0,0) OilRig     | (1,0) CoastDam     | (2,0) FieldVillage
+
+- type: dhPlanetSector
+  id: MilitaryBase
+  name: dh-sector-military-base
+  shortName: dh-sector-military-base-short
+  description: dh-sector-military-base-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base.yml
+  neighbors: [ Spaceport, DesertRls, FoothillsPko ]
+  republicHome: true
+  stationProto: DHStationMilitaryBase
+  orbitLongitude: 0
+  pointsPerMinute: 5
+  captureBonus: 50
+  defaultHolder: Republic
+  landingZoneName: dh-sector-lz-base
+  opsX: 1
+  opsY: 1
+  layoutX: 1
+  layoutY: 1
+  stubSize: 28
+
+- type: dhPlanetSector
+  id: Spaceport
+  name: dh-sector-spaceport
+  shortName: dh-sector-spaceport-short
+  description: dh-sector-spaceport-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/spaceport.yml
+  neighbors: [ MilitaryBase ]
+  orbitLongitude: 40
+  pointsPerMinute: 5
+  captureBonus: 50
+  landingZoneName: dh-sector-lz-spaceport # ЗП-3
+  opsX: 2
+  opsY: 1
+  layoutX: 2
+  layoutY: 1
+  stubSize: 28
+
+- type: dhPlanetSector
+  id: CoastDam
+  name: dh-sector-coast-dam
+  shortName: dh-sector-coast-dam-short
+  neighbors: [ ]
+  orbitLongitude: 80
+  pointsPerMinute: 3
+  captureBonus: 40
+  landingZoneName: dh-sector-lz-coast
+  opsX: 1
+  opsY: 0
+  layoutX: 1
+  layoutY: 0
+  stubSize: 24
+
+- type: dhPlanetSector
+  id: OilRig
+  name: dh-sector-oil-rig
+  shortName: dh-sector-oil-rig-short
+  neighbors: [ ]
+  orbitLongitude: 120
+  pointsPerMinute: 4
+  captureBonus: 45
+  landingZoneName: dh-sector-lz-oil # ЗП-2
+  opsX: 0
+  opsY: 0
+  layoutX: 0
+  layoutY: 0
+  stubSize: 24
+
+- type: dhPlanetSector
+  id: Forest
+  name: dh-sector-forest
+  shortName: dh-sector-forest-short
+  neighbors: [ ]
+  orbitLongitude: 160
+  pointsPerMinute: 2
+  captureBonus: 35
+  landingZoneName: dh-sector-lz-forest
+  opsX: 0
+  opsY: 1
+  layoutX: 0
+  layoutY: 1
+  stubSize: 24
+
+- type: dhPlanetSector
+  id: FieldVillage
+  name: dh-sector-field-village
+  shortName: dh-sector-field-village-short
+  neighbors: [ ]
+  orbitLongitude: 200
+  pointsPerMinute: 2
+  captureBonus: 35
+  landingZoneName: dh-sector-lz-village
+  opsX: 2
+  opsY: 0
+  layoutX: 2
+  layoutY: 0
+  stubSize: 24
+
+- type: dhPlanetSector
+  id: DesertRls
+  name: dh-sector-desert-rls
+  shortName: dh-sector-desert-rls-short
+  neighbors: [ MilitaryBase ]
+  orbitLongitude: 240
+  pointsPerMinute: 4
+  captureBonus: 45
+  defaultHolder: Republic
+  landingZoneName: dh-sector-lz-rls
+  preDeployRepublicMast: true
+  opsX: 2
+  opsY: 2
+  layoutX: 2
+  layoutY: 2
+  stubSize: 24
+
+- type: dhPlanetSector
+  id: FoothillsPko
+  name: dh-sector-foothills-pko
+  shortName: dh-sector-foothills-pko-short
+  neighbors: [ MilitaryBase ]
+  orbitLongitude: 280
+  pointsPerMinute: 4
+  captureBonus: 45
+  defaultHolder: Republic
+  landingZoneName: dh-sector-lz-pko
+  preDeployRepublicMast: true
+  opsX: 1
+  opsY: 2
+  layoutX: 1
+  layoutY: 2
+  stubSize: 24
+
+- type: dhPlanetSector
+  id: Mountains
+  name: dh-sector-mountains
+  shortName: dh-sector-mountains-short
+  neighbors: [ ]
+  orbitLongitude: 320
+  pointsPerMinute: 3
+  captureBonus: 40
+  landingZoneName: dh-sector-lz-mountains # ЗП-1
+  opsX: 0
+  opsY: 2
+  layoutX: 0
+  layoutY: 2
+  stubSize: 24

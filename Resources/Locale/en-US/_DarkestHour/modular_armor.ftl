@@ -42,8 +42,23 @@ dh-armor-weapon-examine-out = Built-in { $weapon }: [color=yellow]extended[/colo
 ## Armour / penetration class (examine icon)
 dh-armor-verb-text = Armour class
 dh-armor-verb-class = Armour class: [color=cyan]{ $level }[/color].
+dh-armor-verb-class-parts = Class [color=cyan]{ $level }[/color]: { $parts }.
 dh-armor-verb-parts = Covers: { $parts }.
 dh-armor-verb-suit = Suit modules:
+
+## CMU-style armour comments (flavor / technical notes)
+dh-armor-comment-generic = Field note: ceramic facing over aramid. Stops fragments and soft points; AP rifle cores still bite.
+dh-armor-comment-light = Tech note: light ceramic — mobility first. Good vs pistol and frags; rifle AP punches through at range.
+dh-armor-comment-heavy = Tech note: heavy plate stack. Stops rifle AP at combat ranges; mass loads the carrier and slows the sprint.
+dh-armor-comment-composite = Tech note: composite sandwich — class-1 baseline. Cheap to swap in the field, thin against dedicated AP.
+dh-armor-comment-experimental = Tech note: experimental laminate. Class-2 protection with odd heat bloom; keep the weld kit handy.
+dh-armor-comment-recon = Tech note: recon facing — thin, quiet, sensor-friendly. Not a bunker suit.
+dh-armor-comment-pilot = Tech note: pilot insert — flak and cockpit fire first; not rated for prolonged trench fire.
+dh-armor-comment-part = Issue stamp: covers rated class [color=cyan]{ $level }[/color]. Check seams after HE near-misses.
+dh-armor-comment-suit = Carrier note: plates carry the ballistic load; the chassis is seal, power, and mounts — inspect modules before the drop.
+dh-armor-comment-exo-light = Exo note: light frame — no special mount, slight speed boost, composite plates only.
+dh-armor-comment-exo-medium = Exo note: medium sealed frame. Carries MB-4 / MB-4L plates at zero net plate weight; special system on the power pack.
+dh-armor-comment-exo-heavy = Exo note: heavy frame. Takes heavy plates, hits harder in melee, sprints slower under full load.
 dh-armor-verb-module = { $slot }: class [color=cyan]{ $level }[/color] ({ $class }), integrity { $percent }%.
 dh-armor-verb-module-broken = { $slot }: [color=red]broken[/color] — no protection.
 dh-armor-verb-slot-empty = { $slot }: [color=gray]empty[/color] — unprotected.

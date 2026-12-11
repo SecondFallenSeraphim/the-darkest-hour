@@ -1,4 +1,5 @@
 using Content.Shared._DarkestHour.Vehicles;
+using Content.Shared.Popups;
 using Robust.Server.Audio;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
@@ -31,6 +32,12 @@ public sealed partial class DHVehicleServerSystem
             return;
 
         args.Handled = true;
+        if (!ent.Comp.EngineRunning && !HasFuel(ent))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-vehicle-engine-no-fuel"), args.Performer, args.Performer);
+            return;
+        }
+
         SetEngine(ent, !ent.Comp.EngineRunning);
         _popup.PopupEntity(Loc.GetString(ent.Comp.EngineRunning ? "dh-vehicle-engine-on" : "dh-vehicle-engine-off"),
             args.Performer, args.Performer);
@@ -39,6 +46,9 @@ public sealed partial class DHVehicleServerSystem
     public void SetEngine(Entity<DHVehicleComponent> ent, bool running)
     {
         if (ent.Comp.EngineRunning == running)
+            return;
+
+        if (running && !HasFuel(ent))
             return;
 
         ent.Comp.EngineRunning = running;
@@ -71,11 +81,33 @@ public sealed partial class DHVehicleServerSystem
             // По клеткам машину двигает DHGridDriveSystem — скорости у тела нет, смотрим на шаг.
             var moving = physics.LinearVelocity.LengthSquared() >= 0.04f ||
                          TryComp<DHGridDriveComponent>(uid, out var drive) && drive.IsMoving;
+            var ent = (uid, dh);
+
+            // Топливо (P2b): расход при работающем двигателе; пустой бак — глохнет, как самолёт без топлива.
+            if (dh.UsesFuel && dh.EngineRunning)
+            {
+                var rate = dh.FuelPerSecond * (moving ? dh.FuelMoveMultiplier : 1f);
+                if (!BurnFuel(ent, rate * frameTime))
+                {
+                    SetEngine(ent, false);
+                    _popup.PopupEntity(Loc.GetString("dh-vehicle-no-fuel"), uid, PopupType.MediumCaution);
+                }
+                else
+                {
+                    var fuel = GetFuel(ent, out var max);
+                    if (max > 0f && fuel / max < 0.2f && now >= dh.NextFuelWarning)
+                    {
+                        dh.NextFuelWarning = now + TimeSpan.FromSeconds(20);
+                        _popup.PopupEntity(Loc.GetString("dh-vehicle-low-fuel"), uid, PopupType.SmallCaution);
+                    }
+                }
+            }
+
             if (!dh.EngineRunning || !moving || now < dh.NextEngineSound)
                 continue;
 
             dh.NextEngineSound = now + EngineRunningCooldown;
-            PlayEngine((uid, dh), EngineRunningSound);
+            PlayEngine(ent, EngineRunningSound);
         }
     }
 

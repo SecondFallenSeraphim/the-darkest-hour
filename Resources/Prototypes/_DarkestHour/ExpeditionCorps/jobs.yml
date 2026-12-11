@@ -36,6 +36,16 @@
   name: dh-job-ek-platoon-commander-name
   description: dh-job-ek-platoon-commander-desc
   playTimeTracker: JobDHEKPlatoonCommander
+  special: # навыки должности (как у Imp/Rep)
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillDemolitions: 1
+        DHSkillHeavyWeapons: 1
+        DHSkillCommand: 3
   startingGear: DHEKPlatoonCommanderGear
   icon: JobIconDHEKPlatoonCommander
   supervisors: dh-job-ek-supervisors
@@ -80,6 +90,16 @@
   name: dh-job-ek-sergeant-name
   description: dh-job-ek-sergeant-desc
   playTimeTracker: JobDHEKSergeant
+  special: # навыки должности (как у Imp/Rep)
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillDemolitions: 1
+        DHSkillHeavyWeapons: 1
+        DHSkillCommand: 2
   startingGear: DHEKSergeantGear
   icon: JobIconDHEKSergeant
   supervisors: dh-job-ek-supervisors
@@ -124,6 +144,13 @@
   name: dh-job-ek-rifleman-name
   description: dh-job-ek-rifleman-desc
   playTimeTracker: JobDHEKRifleman
+  special: # навыки должности (как у Imp/Rep)
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
   startingGear: DHEKRiflemanGear
   icon: JobIconDHEKRifleman
   supervisors: dh-job-ek-supervisors
@@ -167,6 +194,17 @@
   name: dh-job-ek-machinegunner-name
   description: dh-job-ek-machinegunner-desc
   playTimeTracker: JobDHEKMachinegunner
+  special: # навыки должности (как у Imp/Rep)
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillHeavyWeapons: 2
+    - type: DHFieldRole # способности роли (решение автора 2026-12-04)
+      actions: [ DHActionSuppressiveFire ]
+      mountDelayMultiplier: 0.5
   startingGear: DHEKMachinegunnerGear
   icon: JobIconDHEKMachinegunner
   supervisors: dh-job-ek-supervisors
@@ -210,6 +248,14 @@
   name: dh-job-ek-medic-name
   description: dh-job-ek-medic-desc
   playTimeTracker: JobDHEKMedic
+  special: # навыки должности (как у Imp/Rep)
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 3
+        DHSkillSurgery: 2
+        DHSkillEngineering: 1
   startingGear: DHEKMedicGear
   icon: JobIconDHEKMedic
   supervisors: dh-job-ek-supervisors
@@ -253,6 +299,17 @@
   name: dh-job-ek-flamer-name
   description: dh-job-ek-flamer-desc
   playTimeTracker: JobDHEKFlamer
+  special: # навыки должности (как у Imp/Rep)
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillHeavyWeapons: 2
+    - type: DHFieldRole # способности роли (решение автора 2026-12-04)
+      actions: [ DHActionFireWall ]
+      heatDamageMultiplier: 0.5
   startingGear: DHEKFlamerGear
   icon: JobIconDHEKFlamer
   supervisors: dh-job-ek-supervisors
@@ -296,6 +353,15 @@
   name: dh-job-ek-engineer-name
   description: dh-job-ek-engineer-desc
   playTimeTracker: JobDHEKEngineer
+  special: # навыки должности (как у Imp/Rep)
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 2
+        DHSkillDemolitions: 3
+        DHSkillHeavyWeapons: 1
   startingGear: DHEKEngineerGear
   icon: JobIconDHEKEngineer
   supervisors: dh-job-ek-supervisors
@@ -339,6 +405,14 @@
   name: dh-job-ek-quartermaster-name
   description: dh-job-ek-quartermaster-desc
   playTimeTracker: JobDHEKQuartermaster
+  special: # навыки должности (как у Imp/Rep)
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillCommand: 2
   startingGear: DHEKQuartermasterGear
   icon: JobIconDHEKQuartermaster
   supervisors: dh-job-ek-supervisors
@@ -383,6 +457,14 @@
   name: dh-job-ek-pilot-name
   description: dh-job-ek-pilot-desc
   playTimeTracker: JobDHEKPilot
+  special: # навыки должности (как у Imp/Rep)
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillPiloting: 3
   startingGear: DHEKPilotGear
   icon: JobIconDHEKPilot
   supervisors: dh-job-ek-supervisors

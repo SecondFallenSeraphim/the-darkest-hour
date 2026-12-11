@@ -107,6 +107,21 @@ public sealed partial class DHHardpointComponent : Component
     [DataField]
     public bool Smoke;
 
+    /// <summary>
+    /// EW suite (MVP РЭБ 2026-12-10): LWR — предупреждение о пуске ПТУР в секторе + ограниченный авто-дым.
+    /// Не полный бортовой jammer.
+    /// </summary>
+    [DataField]
+    public bool EwSuite;
+
+    /// <summary>Сколько авто-дымовых зарядов у модуля при установке.</summary>
+    [DataField]
+    public int AutoSmokeCharges = 1;
+
+    /// <summary>Сколько авто-дымовых зарядов осталось.</summary>
+    [DataField, AutoNetworkedField]
+    public int AutoSmokeRemaining;
+
     // --- модули поддержки (решение автора 2026-12-03, спрайты RMC-14) ---
 
     /// <summary>Множитель темпа огня всех орудий машины (сенсорный блок).</summary>

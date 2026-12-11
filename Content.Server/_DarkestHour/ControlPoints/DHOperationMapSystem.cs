@@ -1,0 +1,226 @@
+using Content.Server._DarkestHour.Assault;
+using Content.Shared._DarkestHour.Assault;
+using Content.Shared._DarkestHour.ControlPoints;
+using Content.Shared._DarkestHour.Shuttles.Rift;
+using Robust.Shared.Timing;
+
+namespace Content.Server._DarkestHour.ControlPoints;
+
+/// <summary>
+/// Снимок «Карты операции» для tacmap / авиаконсолей: читает <see cref="DHPlanetCampaignStateComponent"/>,
+/// иначе stub 3×3 (<see cref="DHSiegeOpsLattice"/>) + мачты из зон захвата на центральной ячейке.
+/// </summary>
+public sealed partial class DHOperationMapSystem : EntitySystem
+{
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _xform = default!;
+
+    public DHOperationMapState Build(string? activeSectorId = null)
+    {
+        if (TryGetCampaign(out var campaign) && campaign.Sectors.Count > 0)
+            return FromCampaign(campaign, activeSectorId);
+
+        return BuildStub(activeSectorId);
+    }
+
+    private bool TryGetCampaign([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DHPlanetCampaignStateComponent? campaign)
+    {
+        var query = EntityQueryEnumerator<DHPlanetCampaignStateComponent>();
+        if (query.MoveNext(out _, out campaign))
+            return true;
+
+        campaign = null;
+        return false;
+    }
+
+    private DHOperationMapState FromCampaign(DHPlanetCampaignStateComponent campaign, string? activeSectorId)
+    {
+        var sectors = new List<DHPlanetSectorEntry>(campaign.Sectors.Count);
+        foreach (var sector in campaign.Sectors)
+        {
+            var clone = CloneSector(sector);
+            DHSiegeOpsLattice.EnsureOpsIndices(clone);
+            sectors.Add(clone);
+        }
+
+        return new DHOperationMapState
+        {
+            Sectors = sectors,
+            Orbit = CloneOrbit(campaign.Orbit),
+            IsStub = false,
+            StatusText = Loc.GetString("dh-operation-map-status-live"),
+            ActiveSectorId = activeSectorId,
+        };
+    }
+
+    private DHOperationMapState BuildStub(string? activeSectorId)
+    {
+        var masts = CollectControlPointMasts(out var centerOwner);
+        var sectors = new List<DHPlanetSectorEntry>(DHSiegeOpsLattice.Cells.Count);
+
+        foreach (var (id, cell) in DHSiegeOpsLattice.Cells)
+        {
+            var isCenter = id == DHSiegeOpsLattice.CenterSectorId;
+            DHSiegeOpsLattice.CardinalNeighbors.TryGetValue(id, out var neighbors);
+            sectors.Add(new DHPlanetSectorEntry
+            {
+                Id = id,
+                Name = Loc.GetString($"dh-operation-map-sector-{id.ToLowerInvariant()}"),
+                Neighbors = neighbors != null ? new List<string>(neighbors) : [],
+                LayoutX = cell.X,
+                LayoutY = cell.Y,
+                OpsX = cell.X,
+                OpsY = cell.Y,
+                Owner = isCenter ? centerOwner : null,
+                Masts = isCenter ? masts : [],
+                OrbitSlots = [id],
+            });
+        }
+
+        var orbit = InferOrbitStub();
+
+        return new DHOperationMapState
+        {
+            Sectors = sectors,
+            Orbit = orbit,
+            IsStub = true,
+            StatusText = Loc.GetString("dh-operation-map-status-stub-3x3"),
+            ActiveSectorId = activeSectorId ?? DHSiegeOpsLattice.CenterSectorId,
+        };
+    }
+
+    private List<DHPlanetSectorMast> CollectControlPointMasts(out DHAssaultFaction? sectorOwner)
+    {
+        var masts = new List<DHPlanetSectorMast>();
+        var owners = new Dictionary<DHAssaultFaction, int>();
+        sectorOwner = null;
+
+        var points = EntityQueryEnumerator<DHControlPointComponent>();
+        while (points.MoveNext(out _, out var point))
+        {
+            var online = point.Holder != null && !point.Paused;
+            masts.Add(new DHPlanetSectorMast
+            {
+                Id = point.PointId,
+                Name = Loc.GetString(point.PointName),
+                Online = online,
+                Owner = point.Holder,
+            });
+
+            if (point.Holder is { } holder)
+                owners[holder] = owners.GetValueOrDefault(holder) + 1;
+        }
+
+        if (owners.Count == 0)
+            return masts;
+
+        var best = -1;
+        foreach (var (faction, count) in owners)
+        {
+            if (count <= best)
+                continue;
+            best = count;
+            sectorOwner = faction;
+        }
+
+        return masts;
+    }
+
+    private DHCarrierOrbitState InferOrbitStub()
+    {
+        var orbit = new DHCarrierOrbitState
+        {
+            Mode = DHCarrierOrbitMode.HighOrbit,
+            OverSector = DHSiegeOpsLattice.CenterSectorId,
+            CoverageHalfAngle = 0.7f,
+            OrbitAngle = OrbitAngleFromTime(),
+        };
+
+        var carriers = EntityQueryEnumerator<DHAssaultCarrierComponent, TransformComponent>();
+        while (carriers.MoveNext(out var uid, out var carrier, out var xform))
+        {
+            if (carrier.Downed)
+            {
+                orbit.Mode = DHCarrierOrbitMode.ParkedExternal;
+                orbit.OverSector = null;
+                break;
+            }
+
+            if (xform.MapUid is { } map)
+            {
+                if (HasComp<DHPlanetAtmosphereMapComponent>(map) || HasComp<DHPlanetSurfaceMapComponent>(map))
+                {
+                    orbit.Mode = DHCarrierOrbitMode.AtmosphereHover;
+                    orbit.OverSector = DHSiegeOpsLattice.CenterSectorId;
+                    orbit.CoverageHalfAngle = 0.9f;
+                }
+                else
+                {
+                    orbit.Mode = DHCarrierOrbitMode.HighOrbit;
+                    orbit.CoverageHalfAngle = MathF.PI;
+                    orbit.OverSector = DHSiegeOpsLattice.CenterSectorId;
+                }
+            }
+
+            orbit.Attitude = (float) _xform.GetWorldRotation(uid).Theta;
+            break;
+        }
+
+        return orbit;
+    }
+
+    private float OrbitAngleFromTime()
+    {
+        var t = (float) _timing.CurTime.TotalSeconds;
+        return t * 0.08f % MathF.Tau;
+    }
+
+    private static DHPlanetSectorEntry CloneSector(DHPlanetSectorEntry src)
+    {
+        var masts = new List<DHPlanetSectorMast>(src.Masts.Count);
+        foreach (var mast in src.Masts)
+        {
+            masts.Add(new DHPlanetSectorMast
+            {
+                Id = mast.Id,
+                Name = mast.Name,
+                Online = mast.Online,
+                Owner = mast.Owner,
+            });
+        }
+
+        return new DHPlanetSectorEntry
+        {
+            Id = src.Id,
+            Name = src.Name,
+            Neighbors = new List<string>(src.Neighbors),
+            OpsX = src.OpsX,
+            OpsY = src.OpsY,
+            LayoutX = src.LayoutX,
+            LayoutY = src.LayoutY,
+            Owner = src.Owner,
+            Masts = masts,
+            OrbitSlots = new List<string>(src.OrbitSlots),
+            CenterAngle = src.CenterAngle,
+            HalfWidth = src.HalfWidth,
+        };
+    }
+
+    private static DHCarrierOrbitState CloneOrbit(DHCarrierOrbitState src)
+    {
+        return new DHCarrierOrbitState
+        {
+            Mode = src.Mode,
+            OverSector = src.OverSector,
+            OrbitAngle = src.OrbitAngle,
+            AngularRate = src.AngularRate,
+            CoverageHalfAngle = src.CoverageHalfAngle,
+            DisplayOrbitAltitude = src.DisplayOrbitAltitude,
+            TransitPath = new List<System.Numerics.Vector2>(src.TransitPath),
+            Attitude = src.Attitude,
+            ManeuverBusy = src.ManeuverBusy,
+            CruiseBusy = src.CruiseBusy,
+            AtmosphereHoverElapsed = src.AtmosphereHoverElapsed,
+        };
+    }
+}

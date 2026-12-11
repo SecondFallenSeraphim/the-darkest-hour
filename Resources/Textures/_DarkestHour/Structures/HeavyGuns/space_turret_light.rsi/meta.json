@@ -1,0 +1,15 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "IG-300 triple (160px): Imperial wytank turret hull + Republic spptank railgun barrels, kitbashed for The Darkest Hour (Siege S3)",
+    "size": {
+        "x": 160,
+        "y": 160
+    },
+    "states": [
+        {
+            "name": "turret",
+            "directions": 4
+        }
+    ]
+}

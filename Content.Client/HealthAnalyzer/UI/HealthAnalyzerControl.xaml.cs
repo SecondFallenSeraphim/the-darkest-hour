@@ -1,3 +1,4 @@
+using Content.Shared._DarkestHour.Medical.Blood; // DarkestHour
 using Content.Shared._DarkestHour.Medical.Trauma; // DarkestHour
 using System.Linq;
 using System.Numerics;
@@ -113,10 +114,20 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
                 ? Loc.GetString(_prototypes.Index(humanoidComponent.Species).Name)
                 : Loc.GetString("health-analyzer-window-entity-unknown-species-text");
 
-        // Basic Diagnostic
-        BloodLabel.Text = !float.IsNaN(bloodlevel)
+        // Basic Diagnostic (DarkestHour: CMU blood group next to level)
+        var bloodLevelText = !float.IsNaN(bloodlevel)
             ? $"{bloodlevel * 100:F1} %"
             : Loc.GetString("health-analyzer-window-entity-unknown-value-text");
+        if (_entityManager.TryGetComponent<DHBloodTypeComponent>(target.Value, out var bloodType) &&
+            !string.IsNullOrEmpty(bloodType.BloodType))
+        {
+            BloodLabel.Text =
+                $"{bloodLevelText} ({Loc.GetString("dh-blood-type-analyzer", ("bloodtype", bloodType.BloodType))})";
+        }
+        else
+        {
+            BloodLabel.Text = bloodLevelText;
+        }
 
         StatusLabel.Text =
             _entityManager.TryGetComponent<MobStateComponent>(target.Value, out var mobStateComponent)

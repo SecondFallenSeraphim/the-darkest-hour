@@ -76,6 +76,18 @@
         volume: -2
   - type: DHVehicleTow
     distance: 2
+  # Топливо (осада п. 10 / P2b): большой бак; грузовик — носитель (заправка соседней техники из него).
+  - type: Solution
+    id: fuel
+    solution:
+      maxVol: 500
+      reagents:
+      - ReagentId: WeldingFuel
+        Quantity: 500
+  - type: RefillableSolution
+    solution: fuel
+  - type: ExaminableSolution
+    solution: fuel
   - type: PointLight
     radius: 5
     energy: 1.2
@@ -97,6 +109,9 @@
       map: [ "base" ]
   - type: DHVehicle
     mapIcon: Truck
+    usesFuel: true
+    fuelCarrier: true
+    fuelPerSecond: 0.08
     maxIntegrity: 600
     faction: Republic
     hullHalfSize: 0.8,1
@@ -121,6 +136,9 @@
       map: [ "base" ]
   - type: DHVehicle
     mapIcon: Truck
+    usesFuel: true
+    fuelCarrier: true
+    fuelPerSecond: 0.08
     maxIntegrity: 600
     faction: Empire
     hullHalfSize: 0.8,1
@@ -186,6 +204,9 @@
         acts: [ "Destruction" ]
   - type: DHVehicle
     mapIcon: Truck
+    usesFuel: true
+    fuelCarrier: true
+    fuelPerSecond: 0.08
     maxIntegrity: 800
     faction: Republic
     hullHalfSize: 0.7,1.3

@@ -541,7 +541,7 @@ public sealed class DHZLevelVisibilityTest : GameTest
     }
 
     [Test]
-    public async Task ViewerCanLookUpAndDownThroughOpenings()
+    public async Task ViewerCanLookUpOpenSkyAndLookDownOnlyAtLadder()
     {
         var server = Pair.Server;
         var entityManager = server.ResolveDependency<IEntityManager>();
@@ -549,6 +549,7 @@ public sealed class DHZLevelVisibilityTest : GameTest
         EntityUid lower;
         EntityUid upper;
         EntityUid viewer = default;
+        EntityUid upperLadder = default;
         MapId lowerMapId = default;
         MapId upperMapId = default;
 
@@ -559,9 +560,13 @@ public sealed class DHZLevelVisibilityTest : GameTest
             var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lower);
             lowerLevel.Stack = 8;
             lowerLevel.Level = 0;
+            lowerLevel.MapKey = "ground";
+            lowerLevel.MapAboveKey = "floor";
             var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upper);
             upperLevel.Stack = 8;
             upperLevel.Level = 1;
+            upperLevel.MapKey = "floor";
+            upperLevel.MapBelowKey = "ground";
             server.System<DHZLevelSystem>().RebuildMapLinks(8);
 
             viewer = entityManager.SpawnEntity(null, new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId));
@@ -583,10 +588,90 @@ public sealed class DHZLevelVisibilityTest : GameTest
             transit.StopViewing((viewer, viewerComponent), false);
             entityManager.System<SharedTransformSystem>().SetMapCoordinates(viewer,
                 new MapCoordinates(new Vector2(0.5f, 0.5f), upperMapId));
+
+            // Край / дыра больше не дают look вниз.
+            transit.Look((viewer, viewerComponent), -1);
+            Assert.That(viewerComponent.Camera, Is.Null);
+
+            upperLadder = entityManager.SpawnEntity(Ladder,
+                new MapCoordinates(new Vector2(0.5f, 0.5f), upperMapId));
+            entityManager.SpawnEntity(Ladder,
+                new MapCoordinates(new Vector2(0.5f, 0.5f), lowerMapId));
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var transit = server.System<DHZTransitSystem>();
+            var viewerComponent = entityManager.GetComponent<DHZViewerComponent>(viewer);
+            Assert.That(entityManager.EntityExists(upperLadder), Is.True);
             transit.Look((viewer, viewerComponent), -1);
             Assert.That(viewerComponent.Camera, Is.Not.Null);
             Assert.That(entityManager.GetComponent<TransformComponent>(viewerComponent.Camera!.Value).MapID,
                 Is.EqualTo(lowerMapId));
+        });
+    }
+
+    [Test]
+    public async Task AimDownResolvesFireThroughOpeningNotSolidFloor()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        EntityUid lower = default;
+        EntityUid upper = default;
+        EntityUid viewer = default;
+        MapId lowerMapId = default;
+        MapId upperMapId = default;
+
+        await server.WaitAssertion(() =>
+        {
+            lower = mapSystem.CreateMap(out lowerMapId);
+            upper = mapSystem.CreateMap(out upperMapId);
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lower);
+            lowerLevel.Stack = 11;
+            lowerLevel.Level = 0;
+            lowerLevel.MapKey = "ground";
+            lowerLevel.MapAboveKey = "roof";
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upper);
+            upperLevel.Stack = 11;
+            upperLevel.Level = 1;
+            upperLevel.MapKey = "roof";
+            upperLevel.MapBelowKey = "ground";
+            server.System<DHZLevelSystem>().RebuildMapLinks(11);
+
+            // Пол на земле в точке проёма; на крыше — дыра (пустая карта = нет пола).
+            var groundGrid = mapSystem.CreateGridEntity(lowerMapId);
+            mapSystem.SetTile(groundGrid, new Vector2i(0, 0), new Tile(1));
+
+            viewer = entityManager.SpawnEntity(null, new MapCoordinates(new Vector2(0.5f, 0.5f), upperMapId));
+            entityManager.AddComponent<EyeComponent>(viewer);
+            var viewerComp = entityManager.AddComponent<DHZViewerComponent>(viewer);
+            viewerComp.AimLevel = 0;
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var z = server.System<DHZLevelSystem>();
+            var shooter = entityManager.GetComponent<DHZLevelComponent>(upper);
+            Assert.That(z.TryResolveFireDownMap(upperMapId, shooter, new Vector2(0.5f, 0.5f), 0, out var dest),
+                Is.True);
+            Assert.That(dest, Is.EqualTo(lower));
+
+            // Сплошной пол на уровне стрелка — вниз не стреляем.
+            var roofGrid = mapSystem.CreateGridEntity(upperMapId);
+            mapSystem.SetTile(roofGrid, new Vector2i(2, 2), new Tile(1));
+            Assert.That(z.TryResolveFireDownMap(upperMapId, shooter, new Vector2(2.5f, 2.5f), 0, out _),
+                Is.False);
+
+            var transit = server.System<DHZTransitSystem>();
+            var viewerComponent = entityManager.GetComponent<DHZViewerComponent>(viewer);
+            transit.AimDown((viewer, viewerComponent));
+            // Уже наведено на 0 — глубже некуда → выключает.
+            Assert.That(viewerComponent.AimLevel, Is.Null);
         });
     }
 
@@ -639,6 +724,146 @@ public sealed class DHZLevelVisibilityTest : GameTest
         });
     }
 
+    /// <summary>
+    /// Осада P4c: прямой удар пехотной пушки через проём падает на нижний пол; сквозь бетон — нет.
+    /// </summary>
+    [Test]
+    public async Task FieldGunOpeningImpactDropsThroughHoleNotSolidFloor()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        EntityUid lower = default;
+        EntityUid upper = default;
+        MapId lowerMapId = default;
+        MapId upperMapId = default;
+
+        await server.WaitAssertion(() =>
+        {
+            lower = mapSystem.CreateMap(out lowerMapId);
+            upper = mapSystem.CreateMap(out upperMapId);
+            var lowerGrid = mapSystem.CreateGridEntity(lowerMapId);
+            var upperGrid = mapSystem.CreateGridEntity(upperMapId);
+
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lower);
+            lowerLevel.Stack = 21;
+            lowerLevel.Level = 0;
+            lowerLevel.MapKey = "ground";
+            lowerLevel.MapAboveKey = "roof";
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upper);
+            upperLevel.Stack = 21;
+            upperLevel.Level = 1;
+            upperLevel.MapKey = "roof";
+            upperLevel.MapBelowKey = "ground";
+            server.System<DHZLevelSystem>().RebuildMapLinks(21);
+
+            // Пол на земле везде; на крыше — пол кроме проёма (0,0).
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                {
+                    mapSystem.SetTile(lowerGrid, new Vector2i(x, y), new Tile(1));
+                    if (x != 0 || y != 0)
+                        mapSystem.SetTile(upperGrid, new Vector2i(x, y), new Tile(1));
+                }
+            }
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var z = server.System<DHZLevelSystem>();
+            var hole = new MapCoordinates(new Vector2(0.5f, 0.5f), upperMapId);
+            var solid = new MapCoordinates(new Vector2(2.5f, 2.5f), upperMapId);
+
+            Assert.That(z.HasFloor(hole), Is.False);
+            var dropped = z.ResolveOpeningImpact(hole);
+            Assert.That(dropped.MapId, Is.EqualTo(lowerMapId));
+            Assert.That(z.HasFloor(dropped), Is.True);
+
+            Assert.That(z.HasFloor(solid), Is.True);
+            Assert.That(z.ResolveOpeningImpact(solid).MapId, Is.EqualTo(upperMapId));
+
+            Assert.That(z.TryResolveFireDownMap(upperMapId,
+                entityManager.GetComponent<DHZLevelComponent>(upper), new Vector2(0.5f, 0.5f), 0, out var dest),
+                Is.True);
+            Assert.That(dest, Is.EqualTo(lower));
+            Assert.That(z.CanFireDownThrough(upperMapId, lowerMapId, new Vector2(0.5f, 0.5f)), Is.True);
+            Assert.That(z.CanFireDownThrough(upperMapId, lowerMapId, new Vector2(2.5f, 2.5f)), Is.False);
+        });
+    }
+
+    /// <summary>
+    /// Осада P4c: навес пехотной пушки бьёт по −1 только через открытую шахту; бетон на 0 — стоп.
+    /// </summary>
+    [Test]
+    public async Task FieldGunIndirectOpenShaftHitsMinusOneNotThroughConcrete()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        MapId surfaceMapId = default;
+        MapId bunkerMapId = default;
+        MapId roofMapId = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var bunker = mapSystem.CreateMap(out bunkerMapId);
+            var surface = mapSystem.CreateMap(out surfaceMapId);
+            var roof = mapSystem.CreateMap(out roofMapId);
+            var bunkerGrid = mapSystem.CreateGridEntity(bunkerMapId);
+            var surfaceGrid = mapSystem.CreateGridEntity(surfaceMapId);
+            var roofGrid = mapSystem.CreateGridEntity(roofMapId);
+
+            var bunkerLevel = entityManager.AddComponent<DHZLevelComponent>(bunker);
+            bunkerLevel.Stack = 22;
+            bunkerLevel.Level = -1;
+            bunkerLevel.MapKey = "bunker";
+            bunkerLevel.MapAboveKey = "surface";
+            var surfaceLevel = entityManager.AddComponent<DHZLevelComponent>(surface);
+            surfaceLevel.Stack = 22;
+            surfaceLevel.Level = 0;
+            surfaceLevel.MapKey = "surface";
+            surfaceLevel.MapBelowKey = "bunker";
+            surfaceLevel.MapAboveKey = "roof";
+            var roofLevel = entityManager.AddComponent<DHZLevelComponent>(roof);
+            roofLevel.Stack = 22;
+            roofLevel.Level = 1;
+            roofLevel.MapKey = "roof";
+            roofLevel.MapBelowKey = "surface";
+            server.System<DHZLevelSystem>().RebuildMapLinks(22);
+
+            // Пол бункера; на поверхности — шахта в (0,0), бетон в (2,2); крыша с дырой над шахтой.
+            mapSystem.SetTile(bunkerGrid, new Vector2i(0, 0), new Tile(1));
+            mapSystem.SetTile(bunkerGrid, new Vector2i(2, 2), new Tile(1));
+            mapSystem.SetTile(surfaceGrid, new Vector2i(2, 2), new Tile(1));
+            mapSystem.SetTile(roofGrid, new Vector2i(2, 2), new Tile(1));
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var z = server.System<DHZLevelSystem>();
+            var shaft = new MapCoordinates(new Vector2(0.5f, 0.5f), roofMapId);
+            var concrete = new MapCoordinates(new Vector2(2.5f, 2.5f), roofMapId);
+
+            var throughShaft = z.ImpactPointThroughOpenShaft(shaft, out var shaftLevel);
+            Assert.That(shaftLevel, Is.EqualTo(-1));
+            Assert.That(throughShaft.MapId, Is.EqualTo(bunkerMapId));
+
+            // Обычный ImpactPoint не пускает под землю.
+            var blocked = z.ImpactPoint(shaft, out var surfaceOnly);
+            Assert.That(surfaceOnly, Is.EqualTo(0));
+            Assert.That(blocked.MapId, Is.EqualTo(surfaceMapId));
+
+            var onConcrete = z.ImpactPointThroughOpenShaft(concrete, out var concreteLevel);
+            Assert.That(concreteLevel, Is.EqualTo(1));
+            Assert.That(onConcrete.MapId, Is.EqualTo(roofMapId));
+        });
+    }
+
     private static void AssertReciprocalLinks(DHPlanetBaseComponent component)
     {
         var linksByKey = new Dictionary<string, DHPlanetBaseLevelLinks>();
@@ -659,6 +884,224 @@ public sealed class DHZLevelVisibilityTest : GameTest
                 Assert.That(below!.MapAboveKey, Is.EqualTo(links.MapKey));
             }
         }
+    }
+
+    /// <summary>
+    /// Осада P4c: прямой удар пехотной пушки через проём падает на нижний пол; сквозь бетон — нет.
+    /// </summary>
+    [Test]
+    public async Task FieldGunOpeningImpactDropsThroughHoleNotSolidFloor()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        EntityUid lower = default;
+        EntityUid upper = default;
+        MapId lowerMapId = default;
+        MapId upperMapId = default;
+
+        await server.WaitAssertion(() =>
+        {
+            lower = mapSystem.CreateMap(out lowerMapId);
+            upper = mapSystem.CreateMap(out upperMapId);
+            var lowerGrid = mapSystem.CreateGridEntity(lowerMapId);
+            var upperGrid = mapSystem.CreateGridEntity(upperMapId);
+
+            var lowerLevel = entityManager.AddComponent<DHZLevelComponent>(lower);
+            lowerLevel.Stack = 21;
+            lowerLevel.Level = 0;
+            lowerLevel.MapKey = "ground";
+            lowerLevel.MapAboveKey = "roof";
+            var upperLevel = entityManager.AddComponent<DHZLevelComponent>(upper);
+            upperLevel.Stack = 21;
+            upperLevel.Level = 1;
+            upperLevel.MapKey = "roof";
+            upperLevel.MapBelowKey = "ground";
+            server.System<DHZLevelSystem>().RebuildMapLinks(21);
+
+            // Пол на земле везде; на крыше — пол кроме проёма (0,0).
+            for (var x = -2; x <= 2; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                {
+                    mapSystem.SetTile(lowerGrid, new Vector2i(x, y), new Tile(1));
+                    if (x != 0 || y != 0)
+                        mapSystem.SetTile(upperGrid, new Vector2i(x, y), new Tile(1));
+                }
+            }
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var z = server.System<DHZLevelSystem>();
+            var hole = new MapCoordinates(new Vector2(0.5f, 0.5f), upperMapId);
+            var solid = new MapCoordinates(new Vector2(2.5f, 2.5f), upperMapId);
+
+            Assert.That(z.HasFloor(hole), Is.False);
+            var dropped = z.ResolveOpeningImpact(hole);
+            Assert.That(dropped.MapId, Is.EqualTo(lowerMapId));
+            Assert.That(z.HasFloor(dropped), Is.True);
+
+            Assert.That(z.HasFloor(solid), Is.True);
+            Assert.That(z.ResolveOpeningImpact(solid).MapId, Is.EqualTo(upperMapId));
+
+            Assert.That(z.TryResolveFireDownMap(upperMapId,
+                entityManager.GetComponent<DHZLevelComponent>(upper), new Vector2(0.5f, 0.5f), 0, out var dest),
+                Is.True);
+            Assert.That(dest, Is.EqualTo(lower));
+            Assert.That(z.CanFireDownThrough(upperMapId, lowerMapId, new Vector2(0.5f, 0.5f)), Is.True);
+            Assert.That(z.CanFireDownThrough(upperMapId, lowerMapId, new Vector2(2.5f, 2.5f)), Is.False);
+        });
+    }
+
+    /// <summary>
+    /// Осада P4c: навес пехотной пушки бьёт по −1 только через открытую шахту; бетон на 0 — стоп.
+    /// </summary>
+    [Test]
+    public async Task FieldGunIndirectOpenShaftHitsMinusOneNotThroughConcrete()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        MapId surfaceMapId = default;
+        MapId bunkerMapId = default;
+        MapId roofMapId = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var bunker = mapSystem.CreateMap(out bunkerMapId);
+            var surface = mapSystem.CreateMap(out surfaceMapId);
+            var roof = mapSystem.CreateMap(out roofMapId);
+            var bunkerGrid = mapSystem.CreateGridEntity(bunkerMapId);
+            var surfaceGrid = mapSystem.CreateGridEntity(surfaceMapId);
+            var roofGrid = mapSystem.CreateGridEntity(roofMapId);
+
+            var bunkerLevel = entityManager.AddComponent<DHZLevelComponent>(bunker);
+            bunkerLevel.Stack = 22;
+            bunkerLevel.Level = -1;
+            bunkerLevel.MapKey = "bunker";
+            bunkerLevel.MapAboveKey = "surface";
+            var surfaceLevel = entityManager.AddComponent<DHZLevelComponent>(surface);
+            surfaceLevel.Stack = 22;
+            surfaceLevel.Level = 0;
+            surfaceLevel.MapKey = "surface";
+            surfaceLevel.MapBelowKey = "bunker";
+            surfaceLevel.MapAboveKey = "roof";
+            var roofLevel = entityManager.AddComponent<DHZLevelComponent>(roof);
+            roofLevel.Stack = 22;
+            roofLevel.Level = 1;
+            roofLevel.MapKey = "roof";
+            roofLevel.MapBelowKey = "surface";
+            server.System<DHZLevelSystem>().RebuildMapLinks(22);
+
+            // Пол бункера; на поверхности — шахта в (0,0), бетон в (2,2); крыша с дырой над шахтой.
+            mapSystem.SetTile(bunkerGrid, new Vector2i(0, 0), new Tile(1));
+            mapSystem.SetTile(bunkerGrid, new Vector2i(2, 2), new Tile(1));
+            mapSystem.SetTile(surfaceGrid, new Vector2i(2, 2), new Tile(1));
+            mapSystem.SetTile(roofGrid, new Vector2i(2, 2), new Tile(1));
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var z = server.System<DHZLevelSystem>();
+            var shaft = new MapCoordinates(new Vector2(0.5f, 0.5f), roofMapId);
+            var concrete = new MapCoordinates(new Vector2(2.5f, 2.5f), roofMapId);
+
+            var throughShaft = z.ImpactPointThroughOpenShaft(shaft, out var shaftLevel);
+            Assert.That(shaftLevel, Is.EqualTo(-1));
+            Assert.That(throughShaft.MapId, Is.EqualTo(bunkerMapId));
+
+            // Обычный ImpactPoint не пускает под землю.
+            var blocked = z.ImpactPoint(shaft, out var surfaceOnly);
+            Assert.That(surfaceOnly, Is.EqualTo(0));
+            Assert.That(blocked.MapId, Is.EqualTo(surfaceMapId));
+
+            var onConcrete = z.ImpactPointThroughOpenShaft(concrete, out var concreteLevel);
+            Assert.That(concreteLevel, Is.EqualTo(1));
+            Assert.That(onConcrete.MapId, Is.EqualTo(roofMapId));
+        });
+    }
+
+    /// <summary>
+    /// CMU-polish: глубина проёма зависит от угла возвышения (градус), не от плоского single-step.
+    /// </summary>
+    [Test]
+    public async Task FieldGunOpeningTransitDepthFollowsElevation()
+    {
+        Assert.That(DHZLevelSystem.FieldGunOpeningTransitDepth(5f), Is.EqualTo(1));
+        Assert.That(DHZLevelSystem.FieldGunOpeningTransitDepth(20f), Is.EqualTo(1));
+        Assert.That(DHZLevelSystem.FieldGunOpeningTransitDepth(30f), Is.EqualTo(2));
+        Assert.That(DHZLevelSystem.FieldGunOpeningTransitDepth(45f), Is.EqualTo(3));
+        Assert.That(DHZLevelSystem.FieldGunAllowsOpenShaft(20f), Is.False);
+        Assert.That(DHZLevelSystem.FieldGunAllowsOpenShaft(30f), Is.True);
+
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        MapId midMapId = default;
+        MapId topMapId = default;
+        MapId groundMapId = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var ground = mapSystem.CreateMap(out groundMapId);
+            var mid = mapSystem.CreateMap(out midMapId);
+            var top = mapSystem.CreateMap(out topMapId);
+            var groundGrid = mapSystem.CreateGridEntity(groundMapId);
+            var midGrid = mapSystem.CreateGridEntity(midMapId);
+            var topGrid = mapSystem.CreateGridEntity(topMapId);
+
+            var groundLevel = entityManager.AddComponent<DHZLevelComponent>(ground);
+            groundLevel.Stack = 23;
+            groundLevel.Level = 0;
+            groundLevel.MapKey = "g";
+            groundLevel.MapAboveKey = "m";
+            var midLevel = entityManager.AddComponent<DHZLevelComponent>(mid);
+            midLevel.Stack = 23;
+            midLevel.Level = 1;
+            midLevel.MapKey = "m";
+            midLevel.MapBelowKey = "g";
+            midLevel.MapAboveKey = "t";
+            var topLevel = entityManager.AddComponent<DHZLevelComponent>(top);
+            topLevel.Stack = 23;
+            topLevel.Level = 2;
+            topLevel.MapKey = "t";
+            topLevel.MapBelowKey = "m";
+            server.System<DHZLevelSystem>().RebuildMapLinks(23);
+
+            // Сквозной колодец (0,0) с полом только на земле; mid без пола в колодце.
+            mapSystem.SetTile(groundGrid, new Vector2i(0, 0), new Tile(1));
+            for (var x = -1; x <= 1; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                {
+                    if (x == 0 && y == 0)
+                        continue;
+                    mapSystem.SetTile(midGrid, new Vector2i(x, y), new Tile(1));
+                    mapSystem.SetTile(topGrid, new Vector2i(x, y), new Tile(1));
+                }
+            }
+        });
+
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var z = server.System<DHZLevelSystem>();
+            var hole = new MapCoordinates(new Vector2(0.5f, 0.5f), topMapId);
+
+            // Глубина 1 с крыши (level 2) — только до mid (level 1), даже без пола там.
+            var shallow = z.ResolveOpeningImpact(hole, maxDepth: 1);
+            Assert.That(shallow.MapId, Is.EqualTo(midMapId));
+
+            // Глубина 2+ — до пола на земле.
+            var deep = z.ResolveOpeningImpact(hole, maxDepth: 2);
+            Assert.That(deep.MapId, Is.EqualTo(groundMapId));
+        });
     }
 
 }

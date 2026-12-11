@@ -125,6 +125,7 @@
         type: DHMortarBoundUserInterface
   - type: DHMortar
     folded: DHMortarFolded
+    sameSectorOnly: true # Siege S4: миномёт не бьёт в соседний сектор (полевые пушки — да)
 
 # --- Мины 81 мм ---
 

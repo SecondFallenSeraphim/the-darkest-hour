@@ -295,7 +295,7 @@ public sealed partial class DHRastarSystem
             var melee = Comp<MeleeWeaponComponent>(target);
             melee.Damage = new DamageSpecifier { DamageDict = { ["Slash"] = 6, ["Piercing"] = 2 } };
             Dirty(target, melee);
-            EnsureComp<DHRastarInfectiveMeleeComponent>(target).Chance = 0.1f;
+            EnsureComp<DHRastarInfectiveMeleeComponent>(target).Chance = 0.05f;
             RemComp<PryingComponent>(target);
             foreach (var action in _actions.GetActions(target).ToArray())
             {
@@ -400,7 +400,7 @@ public sealed partial class DHRastarSystem
         var melee = EnsureComp<MeleeWeaponComponent>(ent);
         melee.Damage = new DamageSpecifier { DamageDict = { ["Slash"] = 12, ["Piercing"] = 4 } };
         Dirty(ent.Owner, melee);
-        EnsureComp<DHRastarInfectiveMeleeComponent>(ent).Chance = 0.25f;
+        EnsureComp<DHRastarInfectiveMeleeComponent>(ent).Chance = 0.15f;
         var pry = EnsureComp<PryingComponent>(ent);
         pry.SpeedModifier = 0.75f;
         pry.PryPowered = true;
@@ -496,7 +496,7 @@ public sealed partial class DHRastarSystem
             else if (ent.Comp.Form == DHRastarForm.Hunter &&
                      TryComp<DHRastarInfectiveMeleeComponent>(ent, out var infection))
             {
-                infection.Chance = 0.5f;
+                infection.Chance = 0.30f; // DarkestHour: was 0.5 — infection balance P4
             }
         }
 

@@ -7,7 +7,7 @@
 
 Запуск:
   python3 Tools/_DarkestHour/rastar/build.py <путь к .../Textures/CMU14>
-  python3 Tools/_DarkestHour/rastar/build.py <CMU14> --only doors,wall_weeds
+  python3 Tools/_DarkestHour/rastar/build.py <CMU14> --only doors,wall_weeds,nest
 """
 import colorsys, json, os, random, shutil, sys, zlib
 from PIL import Image
@@ -110,6 +110,12 @@ def build_wall_weeds(cmu):
           [("weedwall", "weedwall")] + [("weedwall%d" % i, "weedwall%d" % i) for i in range(8)])
 
 
+def build_nest(cmu):
+    """Гнездо на стенном наросте: nest_overlay из pathogen_effects.rsi (RuCM CMU14XenoMyceliumNest)."""
+    effects = os.path.join(cmu, "Effects/pathogen_effects.rsi")
+    build(effects, "nest", [("nest_overlay", "nest_overlay")])
+
+
 def build_all(cmu):
     mobs = os.path.join(cmu, "Mobs/Xenonids/Pathogen")
     structs = os.path.join(cmu, "Structures/Xeno/Pathogen")
@@ -125,6 +131,7 @@ def build_all(cmu):
     build(os.path.join(structs, "pathogen_weeds.rsi"), "cover",
           [("weed%d" % i, "cover%d" % i) for i in range(16)] + [("weednode", "node")], sprinkle_count=2)
     build_wall_weeds(cmu)
+    build_nest(cmu)
     build(os.path.join(structs, "mycelium_wall.rsi"), "membrane",
           [(s, s) for s in ["mycelium"] + ["mycelium%d" % i for i in range(8)] + ["membrane"] +
            ["membrane%d" % i for i in range(8)]])
@@ -164,12 +171,14 @@ def main():
             build_doors(cmu)
         if "wall_weeds" in only or "wall-weeds" in only:
             build_wall_weeds(cmu)
+        if "nest" in only or "nests" in only:
+            build_nest(cmu)
         if "cover" in only:
             random.seed(1)
             build(os.path.join(cmu, "Structures/Xeno/Pathogen/pathogen_weeds.rsi"), "cover",
                   [("weed%d" % i, "cover%d" % i) for i in range(16)] + [("weednode", "node")],
                   sprinkle_count=2)
-        if not only & {"doors", "door", "wall_weeds", "wall-weeds", "cover"}:
+        if not only & {"doors", "door", "wall_weeds", "wall-weeds", "cover", "nest", "nests"}:
             print("unknown --only targets:", ", ".join(sorted(only)), file=sys.stderr)
             sys.exit(2)
 

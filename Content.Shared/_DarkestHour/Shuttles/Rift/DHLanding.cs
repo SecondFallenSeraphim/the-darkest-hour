@@ -35,6 +35,12 @@ public sealed partial class DHPlanetSurfaceMapComponent : Component
 
     [DataField, AutoNetworkedField]
     public string Body = string.Empty;
+
+    /// <summary>
+    /// Id сектора ops-zone (Siege 3×3). Пусто — единственная поверхность тела (legacy / non-siege).
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string? Sector;
 }
 
 /// <summary>Карта слоя атмосферы тела: небо вместо звёзд, корабли висят над поверхностью (координаты как на ней).</summary>
@@ -46,6 +52,13 @@ public sealed partial class DHPlanetAtmosphereMapComponent : Component
 
     [DataField, AutoNetworkedField]
     public string Body = string.Empty;
+
+    /// <summary>
+    /// Id сектора ops-zone: атмосфера синхронизирована с поверхностью этой ячейки 3×3.
+    /// Пусто — общий слой тела (legacy).
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string? Sector;
 }
 
 /// <summary>Маяк высадки: включённый на поверхности — парашютисты приземляются у него.</summary>

@@ -81,3 +81,12 @@ dh-expedition-objective-search = требуется обнаружение ос�
 dh-expedition-objective-node-known = узел обнаружен
 dh-expedition-objective-core-known = ядро обнаружено
 dh-expedition-objective-holding = удержание: осталось {$seconds} с
+
+dh-expedition-objectives-subtitle = Подтверждённые задачи корпуса. Награды идут в очки командования для снабжения и древа штаба.
+dh-expedition-objectives-list = Активные задачи
+dh-expedition-objectives-progress = Прогресс: {$done} / {$total}
+dh-expedition-objective-reward = Награда: {$reward} ОК
+dh-expedition-objective-recon-desc = Высадитесь на колонию вне челнока и подтвердите очаг заражения.
+dh-expedition-objective-node-desc = Осмотрите узел Растар, затем уничтожьте его. Огонь и подрыв засчитываются, если удар нанёс корпус.
+dh-expedition-objective-landing-desc = Удержите постоянную посадочную площадку без Растар нужное время.
+dh-expedition-objective-core-desc = Осмотрите ядро Растар, затем уничтожьте его, чтобы сорвать вспышку.

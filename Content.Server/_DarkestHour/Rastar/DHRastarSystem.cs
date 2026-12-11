@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using Content.Server.Actions;
 using Content.Server.Chat.Managers;
@@ -5,6 +6,7 @@ using Content.Server.Mind;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._DarkestHour.Rastar;
 using Content.Shared.Body;
+using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
@@ -16,6 +18,8 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Standing;
+using Content.Shared.Stealth;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Robust.Server.Audio;
@@ -24,9 +28,11 @@ using Robust.Shared.Audio;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Server._DarkestHour.Rastar;
 
@@ -76,6 +82,9 @@ public sealed partial class DHRastarSystem : EntitySystem
         AudioParams.Default.WithVolume(-7f).WithMaxDistance(8f));
     private static readonly SoundSpecifier ProcessSound = new SoundPathSpecifier("/Audio/Effects/Fluids/splat.ogg",
         AudioParams.Default.WithVolume(-7f).WithMaxDistance(8f));
+    /// <summary>Hive announcement sting (Assault / station announce style, Rastar-only filter).</summary>
+    private static readonly SoundSpecifier HiveAnnounceSound = new SoundPathSpecifier("/Audio/Announcements/announce.ogg");
+    private static readonly Color HiveAnnounceColor = Color.FromHex("#8fb35a");
 
     private TimeSpan _nextGrowth;
     private TimeSpan _nextSecond;
@@ -89,6 +98,7 @@ public sealed partial class DHRastarSystem : EntitySystem
         InitializeEvolution();
         InitializeSubclasses();
         InitializeHunter();
+        InitializeNest();
         InitializeVisibility();
         InitializeMindSupport();
         InitializeGasWallsMindChat();
@@ -141,6 +151,33 @@ public sealed partial class DHRastarSystem : EntitySystem
 
             _popup.PopupEntity(message, uid, uid, type);
         }
+    }
+
+    /// <summary>
+    /// Hive announcement to possessed Rastar only: popup + radio-style wrap + sound.
+    /// Matches Assault <c>AnnounceTo</c> / station announcement chrome without leaking to non-hive players.
+    /// </summary>
+    public void AnnounceHive(string message, PopupType popup = PopupType.LargeCaution, SoundSpecifier? sound = null,
+        Color? color = null)
+    {
+        Broadcast(message, popup);
+
+        var sessions = new HashSet<ICommonSession>();
+        var query = EntityQueryEnumerator<DHRastarComponent, ActorComponent>();
+        while (query.MoveNext(out _, out _, out var actor))
+            sessions.Add(actor.PlayerSession);
+
+        if (sessions.Count == 0)
+            return;
+
+        var filter = Filter.Empty().AddPlayers(sessions);
+        var sender = Loc.GetString("dh-rastar-announce-sender");
+        var wrapped = Loc.GetString("chat-manager-sender-announcement-wrap-message",
+            ("sender", FormattedMessage.EscapeText(sender)),
+            ("message", FormattedMessage.EscapeText(message)));
+        _chat.ChatMessageToManyFiltered(filter, ChatChannel.Radio, message, wrapped, EntityUid.Invalid, false, true,
+            color ?? HiveAnnounceColor);
+        _audio.PlayGlobal(sound ?? HiveAnnounceSound, filter, true, AudioParams.Default.WithVolume(-2f));
     }
 
     /// <summary>Единственное Сознание раунда (если есть).</summary>

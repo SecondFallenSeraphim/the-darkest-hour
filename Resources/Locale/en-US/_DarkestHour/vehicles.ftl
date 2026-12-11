@@ -3,12 +3,22 @@ dh-vehicle-runover = {CAPITALIZE(THE($vehicle))} runs you over!
 dh-vehicle-station-sit = Sit down in the seat at this station first.
 dh-vehicle-station-occupied = Someone is already at this station.
 dh-vehicle-station-taken = You take over the { $station }. Use it again or get up from the seat to let go.
+dh-vehicle-missile-sight = Missile sight active: camera zoomed out with a targeting reticle. The rocket is fire-and-forget.
 dh-vehicle-ammo-no-gun = This vehicle has no gun that takes this ammunition.
 dh-vehicle-ammo-full = { CAPITALIZE($gun) } is fully loaded.
 dh-vehicle-ammo-loaded = Loaded { $count } into the { $gun }.
 dh-vehicle-ammo-examine = { CAPITALIZE($gun) }: [color=yellow]{ $count }[/color] / { $capacity }.
 
 dh-vehicle-examine-integrity = Hull integrity: [color={ $color }]{ $percent }%[/color].
+dh-vehicle-examine-fuel = Fuel: [color=yellow]{ $fuel }/{ $max }[/color].
+dh-vehicle-verb-refuel = Refuel from nearby tank
+dh-vehicle-refuel-full = Fuel tanks are full.
+dh-vehicle-refueled = Poured in { $amount } units of fuel.
+dh-vehicle-refuel-no-tank = No fuel tank nearby — park a welding fuel tank, fuel can, or supply truck next to the vehicle.
+dh-vehicle-engine-no-fuel = No fuel — the engine won't start.
+dh-vehicle-no-fuel = Out of fuel! The engine stalls.
+dh-vehicle-low-fuel = Fuel is low — refuel soon.
+dh-vehicle-fuel-leak = Fuel tank ruptured! Fuel is spilling and catching fire!
 
 dh-tow-hitch-verb = Hitch to the truck
 dh-tow-unhitch-verb = Unhitch from the truck
@@ -35,6 +45,10 @@ dh-hardpoint-slot-armor = armour
 dh-hardpoint-slot-wheels = wheels / tracks
 dh-hardpoint-slot-port-left = left port
 dh-hardpoint-slot-port-right = right port
+
+## EW suite (LWR + auto-smoke)
+dh-vehicle-ew-lwr-atgm = ATGM launch in sector!
+dh-vehicle-ew-auto-smoke = Auto-smoke discharged.
 
 # Crew (DHVehicleServerSystem.Crew)
 dh-vehicle-locked = The hatches are locked from inside.

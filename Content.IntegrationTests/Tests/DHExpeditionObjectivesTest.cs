@@ -407,7 +407,7 @@ public sealed class DHExpeditionObjectivesTest : GameTest
     }
 
     [Test]
-    public async Task OrdersSpendPointsAndRejectInsufficientBalance()
+    public async Task SupplyOrdersAndRestocksUseCommandPoints()
     {
         Server.CfgMan.SetCVar(CCVars.GameMap, "DHDistressSaltern");
         await Pair.SetJobPriority("DHEKQuartermaster", JobPriority.High);
@@ -419,62 +419,50 @@ public sealed class DHExpeditionObjectivesTest : GameTest
         EntityUid console = default;
         EntityUid lift = default;
         EntityUid station = default;
-        Content.Shared.Cargo.CargoOrderData delivered = null;
         await Server.WaitAssertion(() =>
         {
             var quartermaster = ServerSession!.AttachedEntity!.Value;
             var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
             station = rule.CarrierStationUid!.Value;
             var points = SEntMan.GetComponent<DHExpeditionPointsComponent>(station);
-            var orders = SEntMan.GetComponent<StationCargoOrderDatabaseComponent>(station);
             console = SEntMan.EntityQuery<MetaDataComponent>().Single(meta =>
                 meta.EntityPrototype?.ID == "DHEKComputerCargoOrders").Owner;
             lift = SEntMan.EntityQuery<MetaDataComponent>().Single(meta =>
                 meta.EntityPrototype?.ID == "DHEKCargoLift").Owner;
-            var telepad = SEntMan.GetComponent<CargoTelepadComponent>(lift);
+            Assert.That(SEntMan.HasComponent<Content.Shared._DarkestHour.Supply.DHSupplyConsoleComponent>(console), Is.True);
+            Assert.That(SEntMan.HasComponent<Content.Shared._DarkestHour.Supply.DHSupplyElevatorComponent>(lift), Is.True);
             Assert.That(Server.System<AccessReaderSystem>().IsAllowed(quartermaster, console), Is.True);
             Assert.That(points.Points, Is.EqualTo(8000));
+            Assert.That(SEntMan.EntityQuery<MetaDataComponent>().Any(meta =>
+                meta.EntityPrototype?.ID == "DHComputerCommandTreeExpedition"), Is.True);
 
-            var request = new CargoConsoleAddOrderMessage("EC", "test", "DHEKRAS", 2) { Actor = quartermaster };
-            SEntMan.EventBus.RaiseLocalEvent(console, request);
-            var order = orders.Orders["Cargo"].Single();
+            // Заказ со склада не тратит очки — только запас.
             SEntMan.EventBus.RaiseLocalEvent(console,
-                new CargoConsoleApproveOrderMessage(order.OrderId) { Actor = quartermaster });
-            Assert.That(points.Points, Is.EqualTo(6800));
-            Assert.That(telepad.CurrentOrders, Has.Count.EqualTo(1));
-            delivered = telepad.CurrentOrders.Single();
+                new Content.Shared._DarkestHour.Supply.DHSupplyOrderMessage("ras") { Actor = quartermaster });
+            var elevator = SEntMan.GetComponent<Content.Shared._DarkestHour.Supply.DHSupplyElevatorComponent>(lift);
+            Assert.That(elevator.Orders, Has.Count.EqualTo(1));
+            Assert.That(points.Points, Is.EqualTo(8000));
 
-            points.Points = 0;
+            // Пополнение раздела — за очки командования.
             SEntMan.EventBus.RaiseLocalEvent(console,
-                new CargoConsoleAddOrderMessage("EC", "test", "DHEKRAS", 1) { Actor = quartermaster });
-            var rejected = orders.Orders["Cargo"].Single();
+                new Content.Shared._DarkestHour.Supply.DHSupplyRestockMessage("dh-supply-category-ammo")
+                {
+                    Actor = quartermaster,
+                });
+            Assert.That(points.Points, Is.EqualTo(7960));
+
+            Server.System<DHExpeditionPointsSystem>().Set((station, points), 0);
             SEntMan.EventBus.RaiseLocalEvent(console,
-                new CargoConsoleApproveOrderMessage(rejected.OrderId) { Actor = quartermaster });
+                new Content.Shared._DarkestHour.Supply.DHSupplyRestockMessage("dh-supply-category-ammo")
+                {
+                    Actor = quartermaster,
+                });
             Assert.That(points.Points, Is.Zero);
-            Assert.That(rejected.Approved, Is.False);
-            Assert.That(telepad.CurrentOrders, Has.Count.EqualTo(1));
         });
 
-        await Pair.RunTicksSync(360);
         await Server.WaitAssertion(() =>
         {
             var quartermaster = ServerSession!.AttachedEntity!.Value;
-            var points = SEntMan.GetComponent<DHExpeditionPointsComponent>(station);
-            var orders = SEntMan.GetComponent<StationCargoOrderDatabaseComponent>(station);
-            var telepad = SEntMan.GetComponent<CargoTelepadComponent>(lift);
-            Assert.That(points.Points, Is.Zero);
-            Assert.That(delivered!.NumDispatched, Is.EqualTo(2));
-            Assert.That(telepad.CurrentOrders, Is.Empty);
-
-            points.Points = 1000;
-            Server.System<DeviceLinkSystem>().RemoveSinkFromSource(console, lift);
-            var rejected = orders.Orders["Cargo"].Single();
-            SEntMan.EventBus.RaiseLocalEvent(console,
-                new CargoConsoleApproveOrderMessage(rejected.OrderId) { Actor = quartermaster });
-            Assert.That(points.Points, Is.EqualTo(1000));
-            Assert.That(rejected.Approved, Is.False);
-            Assert.That(telepad.CurrentOrders, Is.Empty);
-
             var ui = Server.System<UserInterfaceSystem>();
             var coords = SEntMan.GetComponent<TransformComponent>(quartermaster).Coordinates;
             var tablet = SSpawnAtPosition("DHCommandTabletExpedition", coords);
@@ -491,20 +479,23 @@ public sealed class DHExpeditionObjectivesTest : GameTest
                 meta.EntityPrototype?.ID == "DHComputerSquadsExpedition").Owner;
             var overwatch = SEntMan.EntityQuery<MetaDataComponent>().Single(meta =>
                 meta.EntityPrototype?.ID == "DHComputerOverwatchExpedition").Owner;
-            ui.OpenUi(console, Content.Shared.Cargo.CargoConsoleUiKey.Orders, quartermaster);
+            var tree = SEntMan.EntityQuery<MetaDataComponent>().Single(meta =>
+                meta.EntityPrototype?.ID == "DHComputerCommandTreeExpedition").Owner;
+            ui.OpenUi(console, Content.Shared._DarkestHour.Supply.DHSupplyUiKey.Key, quartermaster);
             ui.OpenUi(objectives, DHExpeditionObjectivesUiKey.Key, quartermaster);
             ui.OpenUi(squads, DHSquadConsoleUiKey.Key, quartermaster);
             ui.OpenUi(overwatch, DHOverwatchUiKey.Key, quartermaster);
             ui.OpenUi(tablet, DHFactionAnnouncerUiKey.Key, quartermaster);
-            Assert.That(ui.IsUiOpen(console, Content.Shared.Cargo.CargoConsoleUiKey.Orders, quartermaster), Is.True);
+            ui.OpenUi(tree, Content.Shared._DarkestHour.Supply.DHCommandTreeUiKey.Key, quartermaster);
+            Assert.That(ui.IsUiOpen(console, Content.Shared._DarkestHour.Supply.DHSupplyUiKey.Key, quartermaster), Is.True);
             Server.System<DHRastarSystem>().MakeStricken(quartermaster);
-            Assert.That(ui.IsUiOpen(console, Content.Shared.Cargo.CargoConsoleUiKey.Orders, quartermaster), Is.False);
+            Assert.That(ui.IsUiOpen(console, Content.Shared._DarkestHour.Supply.DHSupplyUiKey.Key, quartermaster), Is.False);
             Assert.That(ui.IsUiOpen(objectives, DHExpeditionObjectivesUiKey.Key, quartermaster), Is.False);
             Assert.That(ui.IsUiOpen(squads, DHSquadConsoleUiKey.Key, quartermaster), Is.False);
             Assert.That(ui.IsUiOpen(overwatch, DHOverwatchUiKey.Key, quartermaster), Is.False);
             Assert.That(ui.IsUiOpen(tablet, DHFactionAnnouncerUiKey.Key, quartermaster), Is.False);
             Assert.That(SEntMan.HasComponent<DHAssaultFighterComponent>(quartermaster), Is.False);
-            foreach (var target in new[] { console, objectives, squads, overwatch, tablet })
+            foreach (var target in new[] { console, objectives, squads, overwatch, tablet, tree })
             {
                 var openAttempt = new ActivatableUIOpenAttemptEvent(quartermaster, true);
                 SEntMan.EventBus.RaiseLocalEvent(target, openAttempt);
@@ -629,33 +620,54 @@ public sealed class DHExpeditionObjectivesTest : GameTest
         await Pair.WaitCommand("startround");
         await Pair.RunTicksSync(30);
 
+        // DarkestHour: thresholds raised 2026-12-10 (3/140 spreading, 5/280 critical, 4min rise).
+        // Tick waits scaled from prior 90s-rise calibration (~36.7 ticks/s effective).
+        const int risePendingTicks = 7200;
+        const int riseCommitTicks = 2400;
+        const int fallPendingTicks = 5100;
+        const int fallCommitTicks = 900;
+
         var newNodes = new List<EntityUid>();
         var initialNodes = new List<EntityUid>();
         var carrierEntities = new List<EntityUid>();
         EntityUid upperMap = default;
         EntityUid colonyMap = default;
+        var spreadNodes = 3;
+        var spreadCover = 140;
+        var criticalNodes = 5;
+        var criticalCover = 280;
         await Server.WaitAssertion(() =>
         {
             Server.System<GodmodeSystem>().EnableGodmode(ServerSession!.AttachedEntity!.Value);
+            var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
+            spreadNodes = rule.SpreadNodes;
+            spreadCover = rule.SpreadCover;
+            criticalNodes = rule.CriticalNodes;
+            criticalCover = rule.CriticalCover;
+            Assert.That(rule.SpreadStage, Is.EqualTo(DHDistressSpreadStage.Local));
+
             foreach (var source in SEntMan.EntityQuery<DHRastarSourceComponent>())
             {
                 source.GrowthPerTick = 0;
                 if (!source.Core)
                     initialNodes.Add(source.Owner);
             }
-            Assert.That(initialNodes, Has.Count.EqualTo(2));
+            // Starter maps are map-dependent (Saltern ships 1 non-core node in yml).
+            Assert.That(initialNodes, Has.Count.GreaterThanOrEqualTo(1));
+            Assert.That(initialNodes.Count, Is.LessThan(spreadNodes),
+                "Starter node count should stay below Spreading threshold so round opens Local.");
             Assert.That(initialNodes.All(node => SEntMan.GetComponent<TransformComponent>(node).Anchored), Is.True);
             foreach (var cover in SEntMan.EntityQuery<DHRastarCoverComponent>().ToArray())
                 SEntMan.DeleteEntity(cover.Owner);
 
             var carrierCoords = SEntMan.GetComponent<TransformComponent>(ServerSession.AttachedEntity.Value).Coordinates;
-            for (var i = 0; i < 160; i++)
+            for (var i = 0; i < criticalCover; i++)
             {
                 var cover = SSpawnAtPosition(null, carrierCoords);
                 SEntMan.AddComponent<DHRastarCoverComponent>(cover);
                 carrierEntities.Add(cover);
             }
-            for (var i = 0; i < 4; i++)
+            for (var i = 0; i < criticalNodes; i++)
             {
                 var node = SSpawnAtPosition("DHRastarNode", carrierCoords.Offset(new Vector2(i + 1, 0)));
                 SEntMan.GetComponent<DHRastarSourceComponent>(node).GrowthPerTick = 0;
@@ -680,7 +692,8 @@ public sealed class DHExpeditionObjectivesTest : GameTest
             var upperCover = SSpawnAtPosition(null, new EntityCoordinates(upperMap, Vector2.Zero));
             SEntMan.AddComponent<DHRastarCoverComponent>(upperCover);
             var coords = SEntMan.GetComponent<TransformComponent>(initialNodes[0]).Coordinates;
-            for (var i = 0; i < 69; i++)
+            // Cover alone must not raise stage without enough nodes.
+            for (var i = 0; i < spreadCover; i++)
             {
                 var cover = SSpawnAtPosition(null, coords);
                 SEntMan.AddComponent<DHRastarCoverComponent>(cover);
@@ -699,24 +712,11 @@ public sealed class DHExpeditionObjectivesTest : GameTest
             upper.Stack = stack;
             upper.Level = 1;
             Server.System<DHZLevelSystem>().RebuildMapLinks(stack);
-        });
 
-        await Pair.RunTicksSync(2400);
-        await Server.WaitAssertion(() =>
-            Assert.That(SEntMan.EntityQuery<DHDistressRuleComponent>().Single().SpreadStage,
-                Is.EqualTo(DHDistressSpreadStage.Local)));
-        await Pair.RunTicksSync(900);
-        await Server.WaitAssertion(() =>
-        {
-            var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
-            Assert.That(rule.SpreadStage, Is.EqualTo(DHDistressSpreadStage.Spreading));
+            // Now meet Spreading node threshold on colony stack.
             var coords = SEntMan.GetComponent<TransformComponent>(initialNodes[0]).Coordinates;
-            for (var i = 0; i < 90; i++)
-            {
-                var cover = SSpawnAtPosition(null, coords);
-                SEntMan.AddComponent<DHRastarCoverComponent>(cover);
-            }
-            for (var i = 0; i < 2; i++)
+            var need = spreadNodes - initialNodes.Count;
+            for (var i = 0; i < need; i++)
             {
                 var node = SSpawnAtPosition("DHRastarNode", coords.Offset(new Vector2(i + 1, 0)));
                 SEntMan.GetComponent<DHRastarSourceComponent>(node).GrowthPerTick = 0;
@@ -725,29 +725,60 @@ public sealed class DHExpeditionObjectivesTest : GameTest
             }
         });
 
-        await Pair.RunTicksSync(3300);
+        await Pair.RunTicksSync(risePendingTicks);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.EntityQuery<DHDistressRuleComponent>().Single().SpreadStage,
+                Is.EqualTo(DHDistressSpreadStage.Local)));
+        await Pair.RunTicksSync(riseCommitTicks);
+        await Server.WaitAssertion(() =>
+        {
+            var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
+            Assert.That(rule.SpreadStage, Is.EqualTo(DHDistressSpreadStage.Spreading));
+            var coords = SEntMan.GetComponent<TransformComponent>(initialNodes[0]).Coordinates;
+            for (var i = 0; i < criticalCover - spreadCover; i++)
+            {
+                var cover = SSpawnAtPosition(null, coords);
+                SEntMan.AddComponent<DHRastarCoverComponent>(cover);
+            }
+            var haveNodes = initialNodes.Count + newNodes.Count;
+            for (var i = 0; i < criticalNodes - haveNodes; i++)
+            {
+                var node = SSpawnAtPosition("DHRastarNode", coords.Offset(new Vector2(i + 10, 0)));
+                SEntMan.GetComponent<DHRastarSourceComponent>(node).GrowthPerTick = 0;
+                Assert.That(SEntMan.GetComponent<TransformComponent>(node).Anchored, Is.True);
+                newNodes.Add(node);
+            }
+        });
+
+        await Pair.RunTicksSync(risePendingTicks);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.EntityQuery<DHDistressRuleComponent>().Single().SpreadStage,
+                Is.EqualTo(DHDistressSpreadStage.Spreading)));
+        await Pair.RunTicksSync(riseCommitTicks);
         await Server.WaitAssertion(() =>
         {
             var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
             Assert.That(rule.SpreadStage, Is.EqualTo(DHDistressSpreadStage.Critical));
             foreach (var node in newNodes)
                 SEntMan.DeleteEntity(node);
+            newNodes.Clear();
         });
 
-        await Pair.RunTicksSync(5100);
+        await Pair.RunTicksSync(fallPendingTicks);
         await Server.WaitAssertion(() =>
             Assert.That(SEntMan.EntityQuery<DHDistressRuleComponent>().Single().SpreadStage,
                 Is.EqualTo(DHDistressSpreadStage.Critical)));
-        await Pair.RunTicksSync(900);
+        await Pair.RunTicksSync(fallCommitTicks);
         await Server.WaitAssertion(() =>
         {
             var rule = SEntMan.EntityQuery<DHDistressRuleComponent>().Single();
-            Assert.That(rule.SpreadStage, Is.EqualTo(DHDistressSpreadStage.Spreading));
+            // Starter non-core nodes alone are below Spreading (SpreadNodes=3) → fall to Local.
+            Assert.That(rule.SpreadStage, Is.EqualTo(DHDistressSpreadStage.Local));
             foreach (var node in initialNodes)
                 SEntMan.DeleteEntity(node);
         });
 
-        await Pair.RunTicksSync(6000);
+        await Pair.RunTicksSync(360);
         await Server.WaitAssertion(() =>
             Assert.That(SEntMan.EntityQuery<DHDistressRuleComponent>().Single().SpreadStage,
                 Is.EqualTo(DHDistressSpreadStage.Local)));

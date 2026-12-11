@@ -64,4 +64,11 @@ public sealed partial class IdCardComponent : Component
 
     [DataField]
     public bool CanMicrowave = true;
+
+    /// <summary>
+    /// DarkestHour / CMU: группа крови на жетонах и ID (CM-SS13 blood_type).
+    /// </summary>
+    [DataField]
+    [AutoNetworkedField]
+    public string? BloodType;
 }

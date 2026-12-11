@@ -65,6 +65,8 @@ public sealed partial class DHDropshipSystem
         stem = stem[..^4];
         ship.Comp.Underside = LoadDeck(new ResPath(stem + "_underside.yml"), ship, Name(ship));
         ship.Comp.Roof = LoadDeck(new ResPath(stem + "_roof.yml"), ship, Name(ship));
+        // Sync cabin raised edging + underside plates to the current stage (0 at spawn).
+        ApplyRampStage(ship, ship.Comp.RampStage);
     }
 
     private EntityUid? LoadDeck(ResPath path, EntityUid ship, string shipName)
@@ -341,7 +343,10 @@ public sealed partial class DHDropshipSystem
         }
     }
 
-    /// <summary>Показать ряды рампы до <paramref name="stage"/>; переборки — с первого ряда.</summary>
+    /// <summary>
+    /// Показать ряды рампы до <paramref name="stage"/>; переборки — с первого ряда.
+    /// Cabin raised edging hides as the matching row lowers; lowered plates show on cabin and underside.
+    /// </summary>
     private void ApplyRampStage(Entity<DHDropshipComponent> ship, int stage)
     {
         var comp = ship.Comp;
@@ -358,13 +363,15 @@ public sealed partial class DHDropshipSystem
                 if (!TryComp<DHDropshipRampSegmentComponent>(child, out var segment))
                     continue;
 
-                var shown = segment.Stage < stage;
+                // Raised cabin edging: visible while that row is still stowed. Lowered plates/bulkheads: visible once their row is down.
+                var shown = segment.Raised ? segment.Stage >= stage : segment.Stage < stage;
                 _appearance.SetData(child, DHDropshipRampVisuals.Lowered, shown);
                 if (segment.Solid && TryComp<PhysicsComponent>(child, out var physics))
                     _physics.SetCanCollide(child, shown, body: physics);
 
                 // Опускающийся ряд бьёт стоящих под ним: удар, сбивает с ног, отбрасывает.
-                if (shown && segment.Stage >= previous && !segment.Solid && g == comp.Underside)
+                // Crush only underside non-solid plates (not cabin mirrors, not bulkheads).
+                if (!segment.Raised && shown && segment.Stage >= previous && !segment.Solid && g == comp.Underside)
                     CrushUnderRamp(ship, child);
             }
         }

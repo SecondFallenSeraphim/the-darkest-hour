@@ -248,6 +248,12 @@ public sealed partial class DHCommandTreeWindow : DefaultWindow
                 ("items", string.Join(", ", node.Equipment.Select(EntityName)))));
         }
 
+        if (node.Hardpoints.Count > 0)
+        {
+            effects.Add(Loc.GetString("dh-command-tree-ui-hardpoints",
+                ("items", string.Join(", ", node.Hardpoints.Select(EntityName)))));
+        }
+
         if (node.IncomeBonus > 0f)
             effects.Add(Loc.GetString("dh-command-tree-ui-income", ("percent", (int) MathF.Round(node.IncomeBonus * 100))));
 

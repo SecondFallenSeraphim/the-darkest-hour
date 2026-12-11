@@ -289,6 +289,64 @@
     - DHSquadOmega
   - type: DHPortableRelay
     folded: DHCommsRelayPortableEmpireFolded
+  - type: DHSectorCommsMast # мачта сектора (граф Осады, 2026-12-10)
+
+# Переносная мачта Республики (сектора РЛС/ПКО + карго; решение автора 2026-12-10).
+- type: entity
+  parent: BaseItem
+  id: DHCommsRelayPortableRepublicFolded
+  name: portable garrison mast (packed)
+  description: A packed Republican field communications mast. Use it in hand to deploy it where you stand — sector radio needs a live mast on that map.
+  components:
+  - type: Sprite
+    sprite: _CMU14/Objects/Radio/anprc117g.rsi
+    state: base_w
+  - type: Item
+    size: Huge
+    sprite: Objects/Devices/communication.rsi
+    heldPrefix: old-radio
+  - type: MultiHandedItem
+  - type: HeldSpeedModifier
+    walkModifier: 0.85
+    sprintModifier: 0.85
+  - type: DHPortableRelayFolded
+    deployed: DHCommsRelayPortableRepublic
+  - type: DHParadroppable
+    requiredParachutes: 1
+
+- type: entity
+  parent: DHCommsRelayBase
+  id: DHCommsRelayPortableRepublic
+  name: portable garrison mast
+  description: A Republican field communications mast. While it stands, garrison radio works on this sector map. Fold it with the alternative action.
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _RMC14/Structures/communications_tower_dish.rsi
+    offset: 0,1
+    drawdepth: Overdoors
+    color: "#b9e07a"
+    layers:
+    - state: comm_tower
+      map: [ "tower" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.DHCommsRelayVisuals.Active:
+        tower:
+          True: { state: comm_tower }
+          False: { state: comm_tower_broken }
+  - type: DHCommsRelay
+    channels:
+    - DHRepublic
+    - DHRepublicCommand
+    - DHSquadAlpha
+    - DHSquadBravo
+    - DHSquadCharlie
+    - DHSquadDelta
+  - type: DHPortableRelay
+    folded: DHCommsRelayPortableRepublicFolded
+  - type: DHSectorCommsMast
 
 # --- Полевые телефоны ---
 

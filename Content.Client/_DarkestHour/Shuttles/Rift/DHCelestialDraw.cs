@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using Robust.Client.Graphics;
 
@@ -67,5 +68,36 @@ public static class DHCelestialDraw
         }
 
         handle.DrawPrimitives(DrawPrimitiveTopology.LineStrip, buffer, outline);
+    }
+
+    /// <summary>Пунктирная ломаная в пикселях контрола (траектории снарядов на карте системы).</summary>
+    public static void DashedPolyline(DrawingHandleScreen handle, IReadOnlyList<Vector2> points, Color color,
+        float dashPixels = 8f, float gapPixels = 6f)
+    {
+        if (points.Count < 2)
+            return;
+
+        for (var i = 0; i < points.Count - 1; i++)
+        {
+            var a = points[i];
+            var b = points[i + 1];
+            var delta = b - a;
+            var length = delta.Length();
+            if (length < 0.5f)
+                continue;
+
+            var dir = delta / length;
+            var pos = 0f;
+            var draw = true;
+            while (pos < length)
+            {
+                var span = draw ? dashPixels : gapPixels;
+                var next = MathF.Min(pos + span, length);
+                if (draw)
+                    handle.DrawLine(a + dir * pos, a + dir * next, color);
+                pos = next;
+                draw = !draw;
+            }
+        }
     }
 }

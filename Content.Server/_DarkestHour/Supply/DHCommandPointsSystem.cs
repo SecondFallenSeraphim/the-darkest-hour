@@ -79,6 +79,13 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
         _points[faction] = PointsExact(faction) + amount;
     }
 
+    /// <summary>Выставить баланс стороны (тесты / зеркало очков Экспедиции).</summary>
+    public void Set(DHAssaultFaction faction, int points)
+    {
+        _points[faction] = Math.Max(0, points);
+        UpdateAll();
+    }
+
     /// <summary>Списать очки, если хватает.</summary>
     public bool TrySpend(DHAssaultFaction faction, int cost)
     {
@@ -91,18 +98,35 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Очков в минуту за удерживаемые точки.</summary>
+    /// <summary>Очков в минуту за удерживаемые точки (при кампании секторов — только секторные флагштоки).</summary>
     public int Income(DHAssaultFaction faction)
     {
         var income = 0;
+        var sectorScoring = SectorScoringActive();
         var query = EntityQueryEnumerator<DHControlPointComponent>();
-        while (query.MoveNext(out _, out var point))
+        while (query.MoveNext(out var uid, out var point))
         {
+            if (sectorScoring && !HasComp<DHSectorFlagpoleComponent>(uid))
+                continue;
+
             if (point.Holder == faction && !point.Paused)
                 income += point.PointsPerMinute;
         }
 
         return (int) MathF.Round(income * IncomeFactor(faction));
+    }
+
+    /// <summary>Кампания секторов активна: очки только с секторных флагштоков.</summary>
+    private bool SectorScoringActive()
+    {
+        var query = EntityQueryEnumerator<DHPlanetCampaignStateComponent>();
+        while (query.MoveNext(out _, out var campaign))
+        {
+            if (campaign.SectorScoring && campaign.Loaded && campaign.Sectors.Count > 0)
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>Множитель дохода от узлов древа (штабная экономия, трофейные команды…).</summary>
@@ -157,9 +181,14 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
         _nextAccrue = now + AccrueInterval;
         var minutes = (float) AccrueInterval.TotalMinutes;
         var any = false;
+        var sectorScoring = SectorScoringActive();
         var query = EntityQueryEnumerator<DHControlPointComponent>();
-        while (query.MoveNext(out _, out var point))
+        while (query.MoveNext(out var uid, out var point))
         {
+            // При активной кампании секторов старые КП Terminus очков не дают — только секторные флагштоки.
+            if (sectorScoring && !HasComp<DHSectorFlagpoleComponent>(uid))
+                continue;
+
             // Оспоренная (флаги обеих сторон) или заглушенная флагом LA-V точка очков не даёт.
             if (point.Holder is not { } holder || point.PointsPerMinute <= 0 || point.Paused)
                 continue;
@@ -174,6 +203,17 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
 
     private void UpdateAll()
     {
+        // Зеркало очков Экспедиции на станции авианосца (Distress / ОНК).
+        var expeditionPoints = Points(DHAssaultFaction.Expedition);
+        var accounts = EntityQueryEnumerator<Content.Shared._DarkestHour.Distress.DHExpeditionPointsComponent>();
+        while (accounts.MoveNext(out var uid, out var account))
+        {
+            if (account.Points == expeditionPoints)
+                continue;
+            account.Points = expeditionPoints;
+            Dirty(uid, account);
+        }
+
         var trees = EntityQueryEnumerator<DHCommandTreeConsoleComponent>();
         while (trees.MoveNext(out var uid, out var tree))
         {
@@ -256,6 +296,30 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
         foreach (var node in _proto.EnumeratePrototypes<DHSupplyNodePrototype>())
         {
             if (node.Equipment.Any(e => e.Id == proto) && !_opened.Contains(node.ID))
+                return node;
+        }
+
+        return null;
+    }
+
+    /// <summary>Модуль техники закрыт узлом стороны, который ещё не открыт.</summary>
+    public bool HardpointLocked(DHAssaultFaction faction, string proto)
+    {
+        foreach (var node in _proto.EnumeratePrototypes<DHSupplyNodePrototype>())
+        {
+            if (node.Faction == faction && node.Hardpoints.Any(h => h.Id == proto) && !_opened.Contains(node.ID))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Узел стороны, который закрывает модуль техники, или null.</summary>
+    public DHSupplyNodePrototype? HardpointNode(DHAssaultFaction faction, string proto)
+    {
+        foreach (var node in _proto.EnumeratePrototypes<DHSupplyNodePrototype>())
+        {
+            if (node.Faction == faction && node.Hardpoints.Any(h => h.Id == proto) && !_opened.Contains(node.ID))
                 return node;
         }
 
@@ -381,6 +445,7 @@ public sealed partial class DHCommandPointsSystem : EntitySystem
                 Discount = node.Discount,
                 DiscountCategory = node.DiscountCategory?.Id,
                 Equipment = node.Equipment.Select(e => e.Id).ToList(),
+                Hardpoints = node.Hardpoints.Select(h => h.Id).ToList(),
             });
         }
 

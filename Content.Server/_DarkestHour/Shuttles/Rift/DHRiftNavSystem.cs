@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Server._DarkestHour.Assault;
+using Content.Server._DarkestHour.HeavyGuns;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._DarkestHour.Shuttles.Rift;
 using Content.Shared.Popups;
@@ -19,6 +21,8 @@ public sealed partial class DHRiftNavSystem : EntitySystem
 {
     [Dependency] private DHCelestialSystem _celestial = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
+    [Dependency] private DHCarrierOrbitSystem _carrierOrbit = default!;
+    [Dependency] private DHHeavyGunSystem _heavyGuns = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private DHRiftSystem _rift = default!;
@@ -28,6 +32,7 @@ public sealed partial class DHRiftNavSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
 
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan ShellUpdateInterval = TimeSpan.FromSeconds(0.5);
 
     /// <summary>Запас над твёрдой поверхностью тела, ближе которого выйти из прыжка нельзя.</summary>
     private const float SurfaceMargin = 300f;
@@ -59,7 +64,9 @@ public sealed partial class DHRiftNavSystem : EntitySystem
         if (now < _nextUpdate)
             return;
 
-        _nextUpdate = now + UpdateInterval;
+        // Пока есть живые снаряды — чаще пушим BUI, чтобы след появлялся без 2 с задержки.
+        var interval = _heavyGuns.HasLiveSystemMapShells() ? ShellUpdateInterval : UpdateInterval;
+        _nextUpdate = now + interval;
 
         var query = EntityQueryEnumerator<DHRiftNavConsoleComponent>();
         while (query.MoveNext(out var uid, out var comp))
@@ -145,14 +152,20 @@ public sealed partial class DHRiftNavSystem : EntitySystem
             : string.Compare(a.Name, b.Name, StringComparison.CurrentCulture));
 
         var grids = new List<DHRiftNavGrid>();
-        if (MapOf(viewed) is { } viewedMap && _celestial.TryGetSystem(viewedMap, out _, out var origin))
+        var shells = new List<DHSystemMapShell>();
+        DHRiftNavOrbitOverlay? orbit = null;
+        if (MapOf(viewed) is { } viewedMap && _celestial.TryGetSystem(viewedMap, out var viewedSystem, out var origin))
+        {
             CollectGrids(viewedMap, origin, shuttle, grids);
+            orbit = _carrierOrbit.BuildNavOverlay(viewedSystem, viewed);
+            _heavyGuns.CollectSystemMapShells(viewed, shells);
+        }
 
         var rift = viewed != current;
         var canJump = CanJump(ent, shuttle, viewed, rift, out var status);
 
         _ui.SetUiState(ent.Owner, DHRiftNavUiKey.Key,
-            new DHRiftNavState(systems, viewed, grids, status, canJump, rift));
+            new DHRiftNavState(systems, viewed, grids, status, canJump, rift, shells, orbit));
     }
 
     private void CollectGrids(EntityUid map, Vector2 origin, EntityUid? self, List<DHRiftNavGrid> grids)

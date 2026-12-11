@@ -1,0 +1,123 @@
+# Копание вниз / туннели (P4b, решение автора 2026-12-10): лопатой по DHDiggableRock — шахта/ход;
+# подпорки DHMiningSupport удерживают выработку; без них через время — обвал. Не полный CMU cave sim.
+
+- type: entity
+  parent: BaseWall
+  id: DHDiggableRock
+  name: diggable rock
+  description: Packed virgin rock. A shovel can carve a tunnel through it, or dig a shaft down to the level below.
+  suffix: siege dig
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/stone-sand.rsi
+    state: full
+    noRot: true
+  - type: Icon
+    sprite: Structures/Walls/stone-sand.rsi
+    state: full
+  - type: IconSmooth
+    key: stone
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ stone, doors ]
+      base: stone
+      index: 0
+  - type: Damageable
+    damageModifierSet: RockMod
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: DHDiggableRock
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        path: /Audio/Effects/break_stone.ogg
+
+# Маркер выработки: клетка уже прокопана, без подпорки осыпается.
+- type: entity
+  id: DHExcavation
+  name: excavation
+  description: Freshly dug rock. Prop it with a mining support before it caves in.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Objects/Decoration/mines.rsi
+    state: support_beams
+    color: "#ffffff40"
+    drawdepth: FloorObjects
+  - type: DHExcavation
+
+- type: entity
+  parent: BaseItem
+  id: DHMiningSupportKit
+  name: mining support kit
+  description: Wooden props for dug tunnels. Plant them in an excavation before the ceiling comes down.
+  components:
+  - type: Item
+    size: Normal
+    sprite: Objects/Decoration/mines.rsi
+  - type: Sprite
+    sprite: Objects/Decoration/mines.rsi
+    state: support_beams
+  - type: DHMiningSupportKit
+  - type: Stack
+    stackType: DHMiningSupport
+    count: 5
+
+- type: stack
+  parent: BaseMediumStack
+  id: DHMiningSupport
+  name: dh-stack-mining-support
+  icon: { sprite: "/Textures/Objects/Decoration/mines.rsi", state: support_beams }
+  spawn: DHMiningSupportKit
+
+- type: entity
+  parent: BaseWoodenSupport
+  id: DHMiningSupport
+  name: mining support
+  description: Props holding the tunnel roof. Without these, dug rock eventually caves in.
+  components:
+  - type: Sprite
+    state: support_beams
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+        density: 200
+  - type: DHMiningSupport
+  - type: Damageable
+    damageModifierSet: WoodMod
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 40
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+          params:
+            volume: -4
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]

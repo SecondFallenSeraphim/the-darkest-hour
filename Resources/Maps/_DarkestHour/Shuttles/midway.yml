@@ -5,7 +5,7 @@ meta:
   forkId: ''
   forkVersion: ''
   time: '2026-09-18T00:00:00'
-  entityCount: 303
+  entityCount: 312
 maps: []
 grids:
 - 1
@@ -2168,4 +2168,67 @@ entities:
     - type: Transform
       parent: 1
       pos: -1.5,-8.5
+- proto: DHMidwayRampCabin10
+  entities:
+  - uid: 962
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-3.5
+- proto: DHMidwayRampCabin11
+  entities:
+  - uid: 963
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,-3.5
+- proto: DHMidwayRampCabin12
+  entities:
+  - uid: 964
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-3.5
+- proto: DHMidwayRampCabin7
+  entities:
+  - uid: 965
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-4.5
+- proto: DHMidwayRampCabin8
+  entities:
+  - uid: 966
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,-4.5
+- proto: DHMidwayRampCabin9
+  entities:
+  - uid: 967
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-4.5
+- proto: DHMidwayRampCabin4
+  entities:
+  - uid: 968
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-5.5
+- proto: DHMidwayRampCabin5
+  entities:
+  - uid: 969
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,-5.5
+- proto: DHMidwayRampCabin6
+  entities:
+  - uid: 970
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-5.5
 ...

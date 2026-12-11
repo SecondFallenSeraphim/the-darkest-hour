@@ -30,8 +30,9 @@ namespace Content.Server._DarkestHour.Rastar;
 [RegisterComponent]
 public sealed partial class DHRastarSporeProjectileComponent : Component
 {
+    /// <summary>Шанс заражения при попадании (infective spit). Баланс 2026-12-10: 0.20 (было 0.35).</summary>
     [DataField]
-    public float Chance = 0.35f;
+    public float Chance = 0.20f;
 
     [DataField("spitType")]
     public DHRastarSpitType Type = DHRastarSpitType.Infective;
@@ -195,7 +196,7 @@ public sealed partial class DHRastarSystem
         EnsureComp<DHRastarComponent>(target);
         EnsureComp<DHRastarStrickenComponent>(target);
         EnsureComp<DHRastarHumanComponent>(target);
-        EnsureComp<DHRastarInfectiveMeleeComponent>(target).Chance = 0.1f;
+        EnsureComp<DHRastarInfectiveMeleeComponent>(target).Chance = 0.05f;
         if (TryComp<Content.Server._DarkestHour.Assault.DHAssaultFighterComponent>(target, out var fighter) &&
             fighter.Faction == Content.Shared._DarkestHour.Assault.DHAssaultFaction.Expedition)
         {
@@ -223,7 +224,13 @@ public sealed partial class DHRastarSystem
                 _ui.CloseUi(console, Content.Shared._DarkestHour.Distress.DHExpeditionObjectivesUiKey.Key, target);
             var supplyConsoles = EntityQueryEnumerator<Content.Shared._DarkestHour.Distress.DHExpeditionSupplyConsoleComponent>();
             while (supplyConsoles.MoveNext(out var console, out _))
-                _ui.CloseUi(console, Content.Shared.Cargo.CargoConsoleUiKey.Orders, target);
+                _ui.CloseUi(console, Content.Shared._DarkestHour.Supply.DHSupplyUiKey.Key, target);
+            var treeConsoles = EntityQueryEnumerator<Content.Shared._DarkestHour.Supply.DHCommandTreeConsoleComponent>();
+            while (treeConsoles.MoveNext(out var console, out var tree))
+            {
+                if (tree.Faction == Content.Shared._DarkestHour.Assault.DHAssaultFaction.Expedition)
+                    _ui.CloseUi(console, Content.Shared._DarkestHour.Supply.DHCommandTreeUiKey.Key, target);
+            }
         }
 
         // Споры живут и в вакууме: тело больше не дышит, не голодает и не боится давления.

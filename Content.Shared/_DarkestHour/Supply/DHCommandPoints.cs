@@ -13,8 +13,8 @@ namespace Content.Shared._DarkestHour.Supply;
 // Древо по веткам и доктринам (решение автора 2026-12-03): у стороны 4–5 веток по 3–4 ступени. На 3-й ступени —
 // доктрина: два узла одной группы (Exclusive), открыть можно только один. На 4-й — вершины, которым нужны узлы
 // двух веток (Requires) и любая доктрина ветки (RequiresAny). Со старта открыто только базовое снабжение; узлы дают
-// позиции каталога, пассивные бонусы (доход, скидка на пополнение, склады, лифт) и машины (самолёты на авиалифте,
-// поддоны техники в трюме — Equipment). Окно — графическое древо.
+// позиции каталога, пассивные бонусы (доход, скидка на пополнение, склады, лифт), машины (самолёты на авиалифте,
+// поддоны техники в трюме — Equipment) и обвесы техники (Hardpoints). Окно — графическое древо.
 
 /// <summary>Узел древа командования стороны.</summary>
 [Prototype("dhSupplyNode")]
@@ -73,6 +73,13 @@ public sealed partial class DHSupplyNodePrototype : IPrototype
     /// <summary>Машины, закрытые до открытия узла: самолёты авиалифта, поддоны техники в трюме лифта.</summary>
     [DataField]
     public List<EntProtoId> Equipment = new();
+
+    /// <summary>
+    /// Модули техники (hardpoints), закрытые до открытия узла: варианты орудий и поддержки на лифте и при ручной
+    /// установке. Общий прототип модуля перечисляют узлы обеих сторон отдельно.
+    /// </summary>
+    [DataField]
+    public List<EntProtoId> Hardpoints = new();
 
     /// <summary>Позиции каталога стороны (<see cref="DHSupplyEntry.Id"/>), закрытые до открытия узла.</summary>
     [DataField]
@@ -170,6 +177,9 @@ public sealed class DHCommandTreeNodeRow(
 
     /// <summary>Прототипы машин, которые откроет узел.</summary>
     public List<string> Equipment = new();
+
+    /// <summary>Прототипы модулей техники, которые откроет узел.</summary>
+    public List<string> Hardpoints = new();
 }
 
 [Serializable, NetSerializable]

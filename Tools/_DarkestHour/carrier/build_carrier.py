@@ -351,6 +351,12 @@ for i, wh in enumerate(('HighExplosive', 'ArmorPiercing', 'Incendiary', 'Cluster
     put('DHHeavyShell300' + wh, x0 + i, y0, n=3)
     put('DHHeavyShell570' + wh, x0 + 5 + i, y0, n=2)
     put('DHHeavyShell300' + wh, x0 + 10 + i, y0, n=3)
+# Космические турели Siege S3 — на крыше первой палубы над артиллерией (ROOFS[1], вакуум),
+# не внутри отсека. Лестницы снизу → крыша ставятся ниже, после расчёта ROOFS.
+# БК остаётся в отсеке артиллерии у лестниц.
+put('DHHeavyShell570HighExplosive', x0 + 2, gy + 2, n=4)
+put('DHHeavyShell300HighExplosive', x1 - 5, gy + 2, n=6)
+put('DHHeavyShell300HighExplosive', x0 + 7, gy + 2, n=6)
 put('SyndieFlag', x0, y1)
 put('SyndieFlag', x0 + 6, y1)
 door('art', 'zone', 'AirlockSecurityGlassLocked', width=3)
@@ -518,14 +524,18 @@ CABLE['CableHV'].update({(cx, y1 - 6), (cx, y1 - 7)})
 for s in SUBS:
     CABLE['CableMV'].add(s)
 
-# --- двигатели
-for room in ('engL', 'engR'):
+# --- двигатели (S2): engL — манёвр, engR — марш; отдельные thruster entities / компьютеры
+for room, thruster, computer in (
+    ('engL', 'DHCarrierManeuverThruster', 'DHComputerCarrierManeuver'),
+    ('engR', 'DHCarrierCruiseThruster', 'DHComputerCarrierCruise'),
+):
     x0, y0, x1, y1 = ibox(room)
     put('ClosetEmergencyFilledRandom', x0, y1)
     put('ClosetEmergencyN2FilledRandom', x1, y1)
+    put(computer, (x0 + x1) // 2, y0 + 3)
     for x in range(x0 - 1, x1 + 2):
         T[(x, y0 - 2)] = 'CMFloorBlack'
-        E.append(('Thruster', x, y0 - 2, 0.0))
+        E.append((thruster, x, y0 - 2, 0.0))
         CABLE['CableApcExtension'].update({(x, y0 - 1), (x, y0), (x, y0 + 1)})
 
 # --- лаборатории
@@ -611,7 +621,9 @@ COMPARTMENTS = {  # уровень: [(id, ключ названия, вид, п�
     0: [
         ('hangar', 'dh-carrier-compartment-hangar', 'Hangar', ['zone', 'hangar', 'cargo']),
         ('guns', 'dh-carrier-compartment-guns', 'Guns', ['art']),
-        ('engineering', 'dh-carrier-compartment-engineering', 'Engineering', ['eng', 'engL', 'engR']),
+        ('engineering', 'dh-carrier-compartment-engineering', 'Engineering', ['eng']),
+        ('maneuver', 'dh-carrier-compartment-maneuver', 'ManeuverEngines', ['engL']),
+        ('cruise', 'dh-carrier-compartment-cruise', 'CruiseEngines', ['engR']),
         ('rift', 'dh-carrier-compartment-rift', 'None', ['rift']),
         ('magazine', 'dh-carrier-compartment-magazine', 'None', ['magazine']),
         ('cabins', 'dh-carrier-compartment-cabins', 'None', ['wardroom', 'hqhall', 'cmd1', 'cmd2', 'cmd3', 'cmd4']),
@@ -1116,6 +1128,64 @@ def roof_hatch(level, deck_level, room, near):
 
 k = DECKS[0]['INNER']['barracks']
 roof_hatch(1, 0, 'barracks', (min(x for x, _ in k), max(y for _, y in k)))
+
+
+def place_space_turrets_on_deck1_roof():
+    """Три космические турели на крыше первой палубы (ROOFS[1] над артиллерией) — в космосе.
+
+    Крыша уровня 1 влита в грид полётной палубы; тайлы без атмосферы (вакуум). Под каждой
+    турелью — Z-лестница (корпус + крыша): подъём/спуск ведёт в интерьер башни. Внутри —
+    люк в герметичный корпус и люк наружу на вакуумную крышу (см. DHSpaceTurretSystem).
+    """
+    art = DECKS[0]['INNER']['art']
+    roof = ROOFS[1] & art
+    if len(roof) < 9:
+        raise SystemExit('мало клеток крыши над артиллерией для космических турелей')
+
+    def free_roof(p):
+        return p in roof and free_on(0, p) and not near_door(0, p)
+
+    # Три точки по ширине крыши над артиллерией (левый / центр / правый борт), ближе к носу.
+    xs = sorted({x for x, _ in roof})
+    ys = sorted({y for _, y in roof})
+    y_line = ys[int(len(ys) * 0.70)]
+    target_xs = [xs[len(xs) // 6], xs[len(xs) // 2], xs[(5 * len(xs)) // 6]]
+    candidates = []
+    for tx in target_xs:
+        best = None
+        best_key = None
+        for p in roof:
+            if not free_roof(p):
+                continue
+            key = (abs(p[0] - tx) + abs(p[1] - y_line) * 2, -p[1], p[0])
+            if best is None or key < best_key:
+                # Не ближе 5 клеток к уже выбранным.
+                if all(abs(p[0] - q[0]) + abs(p[1] - q[1]) >= 5 for q in candidates):
+                    best, best_key = p, key
+        if best is None:
+            raise SystemExit('нет клетки крыши для турели около x=%s' % tx)
+        candidates.append(best)
+
+    # Средняя — IG-570; две крайние — IG-300.
+    candidates = sorted(candidates, key=lambda c: c[0])
+    protos = ('DHSpaceTurretLight', 'DHSpaceTurretMedium', 'DHSpaceTurretLight')
+    for proto, p in zip(protos, candidates):
+        ROOF_ENTS[1].append((proto, p[0], p[1], None))
+        # Лестница на соседней клетке (не под самой турелью), чтобы не стакать сущности.
+        ladder = None
+        for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0), (0, -2), (0, 2)):
+            q = (p[0] + dx, p[1] + dy)
+            if free_roof(q) and q not in candidates:
+                ladder = q
+                break
+        if ladder is None:
+            raise SystemExit('нет места для лестницы у турели %s' % (p,))
+        ROOF_ENTS[1].append(('DHZLadder', ladder[0], ladder[1], None))
+        DECKS[0]['E'].append(('DHZLadder', ladder[0], ladder[1], None))
+        print('space turret', proto, 'roof', p, 'ladder', ladder)
+
+
+place_space_turrets_on_deck1_roof()
 
 
 def roof_tiles(level):

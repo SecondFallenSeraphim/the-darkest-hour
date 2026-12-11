@@ -462,10 +462,11 @@
         acts: [ "Destruction" ]
 
 # Наросты на стенах: Pathogen weedwall (RuCM CMU14XenoMyceliumWeedsWall).
+# Nest surface: аналог XenoNestSurface → DHRastarNest (RuCM CMU14XenoMyceliumNest).
 - type: entity
   id: DHRastarWallGrowth
   name: wall growth
-  description: Mycelium and moss climbing the wall. Soft underfoot where it spills onto the floor.
+  description: Mycelium and moss climbing the wall. Soft underfoot where it spills onto the floor. Living strands can weave a nest around a captive.
   placement:
     mode: SnapgridCenter
     snap:
@@ -473,6 +474,8 @@
   components:
   - type: DHRastar
   - type: DHRastarWallGrowthMarker
+  - type: DHRastarNestSurface
+    nest: DHRastarNest
   - type: Appearance
   - type: Transform
     anchored: true
@@ -518,6 +521,68 @@
     - trigger:
         !type:DamageTrigger
         damage: 25
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Flammable
+    fireSpread: true
+    damage:
+      types:
+        Heat: 4
+  - type: Reactive
+    groups:
+      Flammable: [ Touch ]
+      Extinguish: [ Touch ]
+
+# Гнездо на наросте: Pathogen nest_overlay (RuCM CMU14XenoMyceliumNest), перекрас build.py.
+- type: entity
+  id: DHRastarNest
+  name: mycelial nest
+  description: A cradle of sticky moss and mycelium woven into a nest. Captives are held fast by its strands.
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: DHRastar
+  - type: DHRastarNest
+  - type: Appearance
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 7
+        layer:
+        - MidImpassable
+  - type: Sprite
+    sprite: _DarkestHour/Rastar/nest.rsi
+    state: nest_overlay
+    drawdepth: OverMobs
+  - type: Icon
+    sprite: _DarkestHour/Rastar/nest.rsi
+    state: nest_overlay
+  - type: Clickable
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        collection: AlienClaw
+  - type: DHImpactMaterial
+    material: Flesh
+  - type: Damageable
+    damageModifierSet: DHRastarCover
+  - type: Injurable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 80
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -751,7 +816,7 @@
   - type: DHRastar
   - type: DHRastarStricken
   - type: DHRastarInfectiveMelee
-    chance: 0.2
+    chance: 0.15 # DarkestHour: infection balance P4 (was 0.2)
   - type: NpcFactionMember
     factions:
     - DHRastar
@@ -861,7 +926,7 @@
         Slash: 17
         Piercing: 5
   - type: DHRastarInfectiveMelee
-    chance: 0.3
+    chance: 0.20 # DarkestHour: infection balance P4 (was 0.3); Power upgrade → 0.30
   - type: SlowOnDamage
     speedModifierThresholds:
       140: 0.8

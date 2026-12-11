@@ -1,0 +1,144 @@
+# DarkestHour: корабельный энергетический щит (осада). Сегменты + генераторы + консоль управления.
+# Поле гасит кинетику снарядов ПКО / тяжёлых орудий; мгновенная перегрузка может сжечь излучатель.
+# Запасной излучатель — в карго авианосца (категория naval). Код — DHShipShieldSystem.
+
+- type: entity
+  parent: BaseComputer
+  id: DHComputerShipShield
+  name: shield control computer
+  description: "Raises and lowers the ship's segmented energy shield. Shows charge per face and emitter status."
+  components:
+  - type: ComputerVisuals
+    stateScreen: power_monitor
+    stateKeys: generic_keys
+  - type: DHShipShieldConsole
+  - type: ActivatableUI
+    key: enum.DHShipShieldUiKey.Key
+  - type: ActivatableUIRequiresVision
+  - type: UserInterface
+    interfaces:
+      enum.DHShipShieldUiKey.Key:
+        type: DHShipShieldBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: PointLight
+    radius: 1.5
+    energy: 1.4
+    color: "#5ec8e8"
+
+- type: entity
+  parent: BaseMachinePowered
+  id: DHShipShieldGenerator
+  name: shield generator
+  description: "Feeds one face of the ship's energy shield. Holds a replaceable emitter that can burn out under instant overload."
+  suffix: Bow
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: Structures/Power/Generation/portable_generator.rsi
+    layers:
+    - state: portgen0
+    - state: portgen0on
+      shader: unshaded
+      map: [ "enum.PowerDeviceVisualLayers.Powered" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        enum.PowerDeviceVisualLayers.Powered:
+          True: { visible: true }
+          False: { visible: false }
+  - type: ApcPowerReceiver
+    powerLoad: 2500
+  - type: ExtensionCableReceiver
+  - type: DHShipShieldGenerator
+    segment: Bow
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: StructuralMetallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: StaticPrice
+    price: 4000
+
+- type: entity
+  parent: DHShipShieldGenerator
+  id: DHShipShieldGeneratorStern
+  suffix: Stern
+  components:
+  - type: DHShipShieldGenerator
+    segment: Stern
+
+- type: entity
+  parent: DHShipShieldGenerator
+  id: DHShipShieldGeneratorPort
+  suffix: Port
+  components:
+  - type: DHShipShieldGenerator
+    segment: Port
+
+- type: entity
+  parent: DHShipShieldGenerator
+  id: DHShipShieldGeneratorStarboard
+  suffix: Starboard
+  components:
+  - type: DHShipShieldGenerator
+    segment: Starboard
+
+- type: entity
+  parent: DHShipShieldGenerator
+  id: DHShipShieldGeneratorDorsal
+  suffix: Dorsal
+  components:
+  - type: DHShipShieldGenerator
+    segment: Dorsal
+
+- type: entity
+  parent: DHShipShieldGenerator
+  id: DHShipShieldGeneratorVentral
+  suffix: Ventral
+  components:
+  - type: DHShipShieldGenerator
+    segment: Ventral
+
+- type: entity
+  parent: BaseItem
+  id: DHShipShieldEmitterSpare
+  name: shield emitter
+  description: "A spare emitter for a ship energy-shield generator. Expensive and rare — install it in a burned generator."
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: micro_mani
+    color: "#5ec8e8"
+  - type: Item
+    size: Normal
+  - type: DHShipShieldEmitterSpare
+  - type: StaticPrice
+    price: 2500
+
+- type: entity
+  parent: CrateEngineering
+  id: DHSupplyCrateShieldEmitter
+  name: shield emitter crate
+  description: "A spare energy-shield emitter for the carrier. One per hold — naval restock does not grow this stock."
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHShipShieldEmitterSpare
+      amount: 1

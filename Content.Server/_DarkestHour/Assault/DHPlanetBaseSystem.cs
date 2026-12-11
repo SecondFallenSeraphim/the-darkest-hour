@@ -298,7 +298,11 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         _meta.SetEntityName(grid.Value, name);
         _station.AddGridToStation(ent.Owner, grid.Value);
         if (ent.Comp.LevelAtmosphere)
+        {
             FillAir(grid.Value);
+            // P4a/P4b: hermetic −levels + outdoor outside-mix for roofs; diggable virgin rock underground.
+            NormalizeLevelSpace(grid.Value, body, underground);
+        }
 
         return true;
     }
@@ -344,5 +348,6 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         ent.Comp.UndergroundGrid = grid.Value;
         _station.AddGridToStation(ent.Owner, grid.Value);
         FillAir(grid.Value);
+        NormalizeLevelSpace(grid.Value, body, underground: true);
     }
 }

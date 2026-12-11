@@ -66,6 +66,8 @@ public sealed partial class DHLandingSystem : EntitySystem
     private const int MaxGrids = 32;
 
     private readonly Dictionary<(string System, string Body), EntityUid> _surfaces = new();
+    /// <summary>Поверхности секторов ops-zone (Siege 3×3), ключ — id сектора.</summary>
+    private readonly Dictionary<string, EntityUid> _sectorSurfaces = new();
     private TimeSpan _nextUpdate;
 
     public override void Initialize()
@@ -90,7 +92,9 @@ public sealed partial class DHLandingSystem : EntitySystem
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
         _surfaces.Clear();
+        _sectorSurfaces.Clear();
         _atmospheres.Clear();
+        _sectorAtmospheres.Clear();
     }
 
     public override void Update(float frameTime)
@@ -124,20 +128,58 @@ public sealed partial class DHLandingSystem : EntitySystem
     /// Готовая карта становится поверхностью тела (например, карта военной базы «Штурма»): посадка на это тело
     /// ведёт на неё, а не на новую карту.
     /// </summary>
-    public void RegisterSurface(string system, string body, EntityUid map)
+    public void RegisterSurface(string system, string body, EntityUid map, string? sector = null)
     {
         var surface = EnsureComp<DHPlanetSurfaceMapComponent>(map);
         surface.System = system;
         surface.Body = body;
+        surface.Sector = sector;
         Dirty(map, surface);
 
-        _surfaces[(system, body)] = map;
+        // Legacy / default body surface: первая регистрация без сектора или явный «хаб».
+        if (sector == null || !_surfaces.ContainsKey((system, body)))
+            _surfaces[(system, body)] = map;
+
+        if (sector != null)
+            _sectorSurfaces[sector] = map;
     }
 
-    /// <summary>Карта поверхности тела (если уже есть).</summary>
+    /// <summary>Карта поверхности тела (если уже есть). При Siege — хаб / первая поверхность, не ячейка ops-zone.</summary>
     public EntityUid? GetSurface(string system, string body)
     {
         return _surfaces.TryGetValue((system, body), out var map) && !TerminatingOrDeleted(map) ? map : null;
+    }
+
+    /// <summary>Поверхность сектора ops-zone (3×3).</summary>
+    public EntityUid? GetSurfaceForSector(string sector)
+    {
+        return _sectorSurfaces.TryGetValue(sector, out var map) && !TerminatingOrDeleted(map) ? map : null;
+    }
+
+    /// <summary>
+    /// Поверхность «под» картой craft/sky: по <see cref="DHPlanetAtmosphereMapComponent.Sector"/> /
+    /// <see cref="DHPlanetSurfaceMapComponent.Sector"/>, иначе legacy <see cref="GetSurface"/>.
+    /// </summary>
+    public EntityUid? GetSurfaceUnder(EntityUid? map)
+    {
+        if (map == null || TerminatingOrDeleted(map.Value))
+            return null;
+
+        if (TryComp<DHPlanetSurfaceMapComponent>(map, out var surface))
+        {
+            if (surface.Sector is { } sector && GetSurfaceForSector(sector) is { } sectorSurface)
+                return sectorSurface;
+            return map;
+        }
+
+        if (TryComp<DHPlanetAtmosphereMapComponent>(map, out var atmosphere))
+        {
+            if (atmosphere.Sector is { } sector && GetSurfaceForSector(sector) is { } sectorSurface)
+                return sectorSurface;
+            return GetSurface(atmosphere.System, atmosphere.Body);
+        }
+
+        return null;
     }
 
     /// <summary>Карта поверхности тела; создаётся при первой посадке.</summary>

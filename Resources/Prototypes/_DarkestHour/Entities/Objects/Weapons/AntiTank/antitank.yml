@@ -169,6 +169,9 @@
     folded: DHATGMFolded
     missile: DHMissileATGM
     missileItem: DHATGMMissile
+  # Прицел поверх проводного наведения (осада P1b).
+  - type: DHSightMode
+    zoom: 2.5
   - type: DHBackblast
     damage:
       types:
@@ -255,7 +258,7 @@
   - type: InstantAction
     event: !type:DHATGMFireActionEvent
 
-# --- Дым при пуске
+# --- Дым при пуске (короткий, слабый spread — только сзади, не обволакивает прицел)
 
 - type: entity
   id: DHAntiTankLaunchSmoke
@@ -264,8 +267,8 @@
   components:
   - type: TriggerOnSpawn
   - type: SmokeOnTrigger
-    duration: 3
-    spreadAmount: 2
+    duration: 2
+    spreadAmount: 1
   - type: DeleteOnTrigger
 
 # --- Ящики снабжения

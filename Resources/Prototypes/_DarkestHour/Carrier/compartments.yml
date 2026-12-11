@@ -27,8 +27,17 @@
     name: dh-carrier-compartment-engineering
     kind: Engineering
     boxes:
-    - 6,-130,47,-100
-    - 13,-135,40,-130
+    - 13,-135,40,-100
+  - id: maneuver
+    name: dh-carrier-compartment-maneuver
+    kind: ManeuverEngines
+    boxes:
+    - 6,-130,13,-100
+  - id: cruise
+    name: dh-carrier-compartment-cruise
+    kind: CruiseEngines
+    boxes:
+    - 40,-130,47,-100
   - id: rift
     name: dh-carrier-compartment-rift
     kind: None

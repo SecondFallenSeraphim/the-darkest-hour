@@ -1468,7 +1468,11 @@ LEVEL_FILES = {-2: ('terminus3_m2.yml', 'Terminus −2'), -1: ('terminus3_m1.yml
 
 
 def write_level(lv, path, name, underground):
-    """Грид Z-уровня: свои тайлы и сущности (с компонентами). Под землёй крыша везде, наверху — по lv.roof."""
+    """Грид Z-уровня: свои тайлы и сущности (с компонентами). Под землёй крыша везде, наверху — по lv.roof.
+
+    Follow-up (P4b map bake): для −1/−2 запечь зоны целины DHFloorDiggableRock + DHDiggableRock вместо
+    runtime-seed в DHPlanetBaseSystem.NormalizeLevelSpace; hermetic non-space fills у бункеров — тоже в YAML.
+    """
     tb.TILE_IDS.clear()
     tb.tile_id('Space')
     ch = tb.encode_chunks(lv.tiles)

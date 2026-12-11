@@ -178,10 +178,13 @@ public sealed partial class DHZLadderDoAfterEvent : DoAfterEvent
 }
 
 /// <summary>
-/// Боец, который умеет смотреть на соседние уровни (кнопки «Посмотреть вверх/вниз», как в Monolith — переключатель,
-/// решение автора 2026-11-27): вверх — под открытым небом или у лестницы и шахты лифта, вниз — у края, лестницы,
-/// люка или шахты. Взгляд идёт следом за бойцом, пока условие держится; повторное нажатие — перестать смотреть
-/// (с прицелом x8 в двух руках — сначала глубже, на 3 уровня, x16 — на все).
+/// Боец с Z-взглядом и наведением вниз (решение автора 2026-12-10):
+/// <list type="bullet">
+/// <item>«Посмотреть вверх» — кнопка, под открытым небом или у лестницы/лифта;</item>
+/// <item>«Посмотреть вниз» — только через альтернативное действие на вертикальной лестнице
+/// (<see cref="DHZLadderComponent"/> / <see cref="DHLadderComponent"/>), не с края и не со ступеней;</item>
+/// <item>«Навестись вниз» — боевой режим без переноса глаза: стрельба на нижние уровни через проёмы (RuCM/CMU).</item>
+/// </list>
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class DHZViewerComponent : Component
@@ -190,22 +193,27 @@ public sealed partial class DHZViewerComponent : Component
     public EntProtoId LookUpAction = "DHActionLookUp";
 
     [DataField]
-    public EntProtoId LookDownAction = "DHActionLookDown";
+    public EntProtoId AimDownAction = "DHActionAimDown";
 
     [DataField]
     public EntityUid? LookUpActionEntity;
 
     [DataField]
-    public EntityUid? LookDownActionEntity;
+    public EntityUid? AimDownActionEntity;
 
-    /// <summary>Камера на другом уровне, через которую сейчас смотрит боец.</summary>
+    /// <summary>Камера на другом уровне, через которую сейчас смотрит боец (полный look).</summary>
     [ViewVariables, AutoNetworkedField]
     public EntityUid? Camera;
 
-    /// <summary>На какой уровень смотрит (если смотрит).</summary>
+    /// <summary>На какой уровень смотрит (если смотрит через камеру).</summary>
     [ViewVariables, AutoNetworkedField]
     public int ViewLevel;
 
+    /// <summary>
+    /// Боевое наведение на этот Z-уровень вниз без переноса глаза; null — режим выключен.
+    /// </summary>
+    [ViewVariables, AutoNetworkedField]
+    public int? AimLevel;
 }
 
 /// <summary>Прицел (обвес или встроенный): на сколько уровней видно с края, когда оружие в двух руках.</summary>
@@ -247,11 +255,15 @@ public sealed partial class DHGhostLevelDownActionEvent : InstantActionEvent;
 
 public sealed partial class DHLookUpActionEvent : InstantActionEvent;
 
+/// <summary>Устарело: глобальной кнопки «посмотреть вниз» больше нет; событие оставлено для совместимости.</summary>
 public sealed partial class DHLookDownActionEvent : InstantActionEvent;
 
+/// <summary>Переключатель боевого наведения на нижний уровень (без полного look-eye).</summary>
+public sealed partial class DHAimDownActionEvent : InstantActionEvent;
+
 /// <summary>
-/// Выстрел по точке на другом уровне той же стопки (стрелок смотрит туда — с крыши вниз или из проёма вверх):
-/// пуля вылетает уже на уровне цели, над/под стрелком.
+/// Выстрел по точке на другом уровне той же стопки (look через лестницу или aim-down через проём):
+/// пуля вылетает уже на уровне цели. Обработчик может сдвинуть и Origin, и Target.
 /// </summary>
 [ByRefEvent]
 public record struct DHCrossLevelShotEvent(Robust.Shared.Map.EntityCoordinates Origin,

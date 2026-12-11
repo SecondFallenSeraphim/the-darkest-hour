@@ -44,8 +44,11 @@ dh-ew-status-radar = Radar is up: the post is online.
 dh-ew-status-no-radar = Radar is down — the post is blind.
 dh-ew-status-no-surface = No surface below to scan.
 dh-ew-status-orbit = In orbit over "{$surface}": the whole surface is in view, but weaker.
+dh-ew-status-orbit-arc = Orbit coverage: λ={$longitude}°, arc {$arc}°.
 dh-ew-status-atmosphere = In the atmosphere of "{$surface}": scans are stronger and sharper, fields break twice as fast.
 dh-ew-status-damaged = The bridge is damaged: twice the spread, power recovers slower.
+dh-ew-orbit-out-of-arc = Point is outside the carrier's orbital coverage arc.
+dh-ew-log-orbit-out-of-arc = Rejected: point outside the orbital arc.
 dh-ew-mode-wide = wide scan
 dh-ew-mode-sector = sector scan
 dh-ew-mode-point = pinpoint scan
@@ -67,8 +70,11 @@ dh-ew-log-point-stop = Pinpoint scan released.
 dh-ew-log-point-power = Pinpoint scan lost: out of power.
 dh-ew-log-breached = Camouflage field at ({$x}, {$y}) broken!
 dh-ew-breached-announce = Enemy camouflage field at ({$x}, {$y}) broken — scans see what is under it.
-dh-ew-log-jam = Jamming ({$x}, {$y}) for {$seconds} s.
+dh-ew-log-jam = Jamming ({$tier}) at ({$x}, {$y}) for {$seconds} s.
 dh-ew-log-decoy = False signatures near ({$x}, {$y}).
+dh-ew-tier-radio = Radio
+dh-ew-tier-noise = Noise
+dh-ew-tier-hard = Hard
 dh-ew-log-designate = Target designated: mark {$code} at ({$x}, {$y}).
 dh-ew-log-designate-no-data = No scan data near the point — cannot designate.
 dh-ew-breach-progress = Breaking the field: {$percent}%
@@ -96,7 +102,8 @@ dh-ew-being-scanned = A dry crackle in your headset: the area is being scanned.
 
 ## Tactical map
 dh-tacmap-scan-sector = Enemy scan: {$mode}
-dh-tacmap-jam-zone = Jamming
+dh-tacmap-jam-zone = Jamming ({$tier})
+dh-tacmap-jam-bearing = DF: jam ({$tier})
 dh-tacmap-bearing = ~{$distance} m
 
 ## Post window
@@ -116,6 +123,7 @@ dh-ew-ui-point-stop = Release
 dh-ew-ui-passive-on = Signals intercept: ON
 dh-ew-ui-passive-off = Signals intercept: off
 dh-ew-ui-designate = Designate ({$cost})
+dh-ew-ui-jam-tier = Mode: {$tier} (cycle)
 dh-ew-ui-jam = Jam ({$cost})
 dh-ew-ui-decoy = False targets ({$cost})
 dh-ew-ui-log = Log

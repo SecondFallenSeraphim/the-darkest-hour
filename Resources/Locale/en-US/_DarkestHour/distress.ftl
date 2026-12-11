@@ -81,3 +81,12 @@ dh-expedition-objective-search = examine a target to locate it
 dh-expedition-objective-node-known = node located
 dh-expedition-objective-core-known = core located
 dh-expedition-objective-holding = holding: {$seconds} s remaining
+
+dh-expedition-objectives-subtitle = Verified corps missions. Rewards feed command points for supply and the staff tree.
+dh-expedition-objectives-list = Active missions
+dh-expedition-objectives-progress = Progress: {$done} / {$total}
+dh-expedition-objective-reward = Reward: {$reward} CP
+dh-expedition-objective-recon-desc = Put boots on the colony away from the dropship and confirm the outbreak zone.
+dh-expedition-objective-node-desc = Examine a Rastar node, then destroy it. Fire and demolition both count if the corps dealt the blow.
+dh-expedition-objective-landing-desc = Hold a permanent landing zone clear of Rastar for the required time.
+dh-expedition-objective-core-desc = Examine the Rastar core, then destroy it to break the outbreak.

@@ -203,6 +203,25 @@ public sealed partial class DHDropshipComponent : Component
     [DataField]
     public float TurnRate = 40f;
 
+    /// <summary>
+    /// Инерция ручного круиза Midway (и автопилота на том же шаге): скорость набирается к курсу WASD / waypoint
+    /// и выбегает при отпускании (<see cref="Content.Shared._DarkestHour.Aviation.DHAviationInertia"/>).
+    /// </summary>
+    [ViewVariables]
+    public Vector2 Velocity;
+
+    /// <summary>Разгон к крейсерской / атмосферной скорости, клеток/с².</summary>
+    [DataField]
+    public float Acceleration = 12f;
+
+    /// <summary>Выбег при отпускании газа в воздухе над полем боя, клеток/с².</summary>
+    [DataField]
+    public float CoastDeceleration = 4.5f;
+
+    /// <summary>Выбег в слое атмосферы (медленнее круиз — сильнее «вязкость»).</summary>
+    [DataField]
+    public float AtmosphereCoastDeceleration = 6f;
+
     /// <summary>Ручная смена уровня — не чаще.</summary>
     [DataField]
     public TimeSpan ManualLevelCooldown = TimeSpan.FromSeconds(1.5);
@@ -267,6 +286,7 @@ public sealed partial class DHDropshipSystem : EntitySystem
     [Dependency] private DHZLevelSystem _zLevels = default!;
     [Dependency] private DHDropshipInputSystem _dropshipInput = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
+    [Dependency] private Robust.Shared.Prototypes.IPrototypeManager _proto = default!;
 
     private static readonly SoundSpecifier LaunchSound = new SoundPathSpecifier("/Audio/Effects/Shuttle/hyperspace_begin.ogg");
     private static readonly SoundSpecifier LandSound = new SoundPathSpecifier("/Audio/Effects/Shuttle/hyperspace_end.ogg");
@@ -631,8 +651,11 @@ public sealed partial class DHDropshipSystem : EntitySystem
         {
             surface = below;
         }
-        else if (TryComp<DHPlanetAtmosphereMapComponent>(_carrierDecks.BaseMap(xform.MapUid), out var atmosphere) &&
-                 _landing.GetSurface(atmosphere.System, atmosphere.Body) is { } fromSky)
+        else if (_carrierDecks.BaseMap(xform.MapUid) is { } skyMap &&
+                 (_landing.GetSurfaceUnder(skyMap) ??
+                  (TryComp<DHPlanetAtmosphereMapComponent>(skyMap, out var atmosphere)
+                      ? _landing.GetSurface(atmosphere.System, atmosphere.Body)
+                      : null)) is { } fromSky)
         {
             surface = fromSky;
         }
@@ -884,8 +907,32 @@ public sealed partial class DHDropshipSystem : EntitySystem
             if (!available && reason == Loc.GetString("dh-dropship-note-other-system"))
                 continue;
 
-            destinations.Add(new DHDropshipDestination(GetNetEntity(uid), Name(uid), available, reason));
+            // Сначала сектор, потом ЗП (каркас UI; полный двухшаговый выбор — позже).
+            string? sectorId = null;
+            string? sectorName = null;
+            var displayName = Name(uid);
+            if (Transform(uid).MapUid is { } zoneMap &&
+                TryComp<DHSectorMapComponent>(zoneMap, out var sectorMap) &&
+                _proto.TryIndex<DHPlanetSectorPrototype>(sectorMap.Sector, out var sectorProto))
+            {
+                sectorId = sectorMap.Sector;
+                sectorName = Loc.GetString(sectorProto.ShortName ?? sectorProto.Name);
+                displayName = Loc.GetString("dh-dropship-destination-sector", ("sector", sectorName),
+                    ("zone", displayName));
+            }
+
+            destinations.Add(new DHDropshipDestination(GetNetEntity(uid), displayName, available, reason)
+            {
+                SectorId = sectorId,
+                SectorName = sectorName,
+            });
         }
+
+        destinations.Sort(static (a, b) =>
+        {
+            var sector = string.Compare(a.SectorName ?? "\uFFFF", b.SectorName ?? "\uFFFF", StringComparison.Ordinal);
+            return sector != 0 ? sector : string.Compare(a.Name, b.Name, StringComparison.Ordinal);
+        });
 
         string location = comp.State switch
         {

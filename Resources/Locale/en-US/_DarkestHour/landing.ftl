@@ -20,6 +20,7 @@ dh-landing-use-console = The ship is on the surface or in the atmosphere: climb 
 ## Атмосфера и высадка с парашютом («Осада»)
 
 dh-landing-atmosphere-map = {$body} — atmosphere
+dh-landing-atmosphere-map-sector = {$body} — atmosphere ({$sector})
 dh-landing-in-atmosphere = In the atmosphere of {$body}, about 2 km above the surface. Fly with the shuttle computer; jump out to paradrop below.
 dh-landing-atmosphere-hint = The ship hovers above the surface: what is below is shown on the map. Anyone who leaves the ship jumps with a parachute.
 dh-landing-ready-hover = Ready to land below or to climb to orbit.
