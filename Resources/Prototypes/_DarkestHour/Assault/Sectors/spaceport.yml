@@ -40,11 +40,12 @@
   - type: DHPlanetBase
     system: DHSystemREP27
     body: P7
-    # Космопорт: −1 топливный склад (underground), +1 эстакада терминала / мостки ангаров, +2 диспетчерская.
+    # Космопорт 5 Z: −1 топливный склад, 0 ВПП, +1 эстакада, +2 башня, +3 купол.
     underground: /Maps/_DarkestHour/Assault/Sectors/spaceport_m1.yml
     levels:
       1: /Maps/_DarkestHour/Assault/Sectors/spaceport_p1.yml
       2: /Maps/_DarkestHour/Assault/Sectors/spaceport_p2.yml
+      3: /Maps/_DarkestHour/Assault/Sectors/spaceport_p3.yml
     levelLinks:
       -1:
         mapKey: bunker
@@ -59,7 +60,11 @@
         mapBelowKey: surface
       2:
         mapKey: level-2
+        mapAboveKey: level-3
         mapBelowKey: level-1
+      3:
+        mapKey: level-3
+        mapBelowKey: level-2
     mapped: true
     groundTile: FloorAsteroidSand
     groundTiles:
