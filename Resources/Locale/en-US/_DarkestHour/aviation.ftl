@@ -103,6 +103,8 @@ dh-aircraft-ui-cannon-off = Safe cannon
 dh-aircraft-ui-pass-hint-start = Right-click the map: start of the pass.
 dh-aircraft-ui-pass-hint-end = Right-click the map: end of the pass.
 dh-aircraft-ui-pass-ready = Pass line set (right-click to redo).
+dh-aircraft-ui-map-ops-hint = Operation map 3×3: sectors, masts, carrier coverage. Military Base at center.
+dh-aircraft-ui-map-terrain-hint = Current sector terrain: pass line, targets, ballistics (right-click).
 
 # Удары из атмосферы и бомбы (этап 3)
 dh-aircraft-munition-bombcluster = [CLU]

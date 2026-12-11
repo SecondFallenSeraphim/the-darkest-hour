@@ -725,6 +725,9 @@ public sealed class DHAircraftBuiState : BoundUserInterfaceState
     /// <summary>Тактическая карта поверхности (как у пульта наблюдения).</summary>
     public DHOverwatchState? Map;
 
+    /// <summary>Карта операции 3×3 (сектора / покрытие авианосца) для вкладки пилота.</summary>
+    public Content.Shared._DarkestHour.Assault.DHOperationMapState? OperationMap;
+
     public Vector2? PassStart;
     public Vector2? PassEnd;
     public bool CanPass;

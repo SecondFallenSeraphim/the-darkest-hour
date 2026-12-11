@@ -107,6 +107,8 @@ dh-aircraft-ui-cannon-off = Пушку на предохранитель
 dh-aircraft-ui-pass-hint-start = Правый клик по карте — начало захода.
 dh-aircraft-ui-pass-hint-end = Правый клик по карте — конец захода.
 dh-aircraft-ui-pass-ready = Линия захода задана (правый клик — заново).
+dh-aircraft-ui-map-ops-hint = Карта операции 3×3: сектора, мачты, покрытие авианосца. Военная база — центр.
+dh-aircraft-ui-map-terrain-hint = Местность текущего сектора: заход, цели, баллистика (правый клик).
 
 # Удары из атмосферы и бомбы (этап 3)
 dh-aircraft-munition-bombcluster = [КАБ]

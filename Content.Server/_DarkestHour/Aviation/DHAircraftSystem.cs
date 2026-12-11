@@ -65,6 +65,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private DHTacticalMapSystem _tacmap = default!;
+    [Dependency] private DHOperationMapSystem _operationMap = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedToolSystem _tool = default!;
     [Dependency] private TransformSystem _transform = default!;
@@ -1283,6 +1284,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
             Position = airborne ? _transform.GetWorldPosition(xform) : null,
             HeadingDegrees = (float) ent.Comp.Heading.Degrees,
             Map = MapState(),
+            OperationMap = _operationMap.Build(ActiveSectorId(ent)),
             PassStart = ent.Comp.PassStart,
             PassEnd = ent.Comp.PassEnd,
             CanPass = passBlocker == null,
@@ -1323,6 +1325,25 @@ public sealed partial class DHAircraftSystem : EntitySystem
 
         return new DHOverwatchState(DHAssaultFaction.Empire, new List<DHOverwatchEntry>(), new Dictionary<NetEntity, NetEntity>(),
             GetNetEntity(surface), _tacmap.TerrainVersion(surface), _tacmap.Markers(DHAssaultFaction.Empire, surface));
+    }
+
+    /// <summary>
+    /// Сектор под штурмовиком (когда есть <see cref="DHSectorMapComponent"/> на карте);
+    /// иначе центр ops-решётки — MilitaryBase (stub до atmo-per-cell).
+    /// </summary>
+    private string? ActiveSectorId(Entity<DHAircraftComponent> ent)
+    {
+        var map = Transform(ent).MapUid;
+        if (map != null && TryComp<DHSectorMapComponent>(map.Value, out var sector) &&
+            !string.IsNullOrEmpty(sector.Sector))
+            return sector.Sector;
+
+        // Атмосфера / hover над поверхностью: пока один слой — центральная ячейка.
+        if (map != null &&
+            (HasComp<DHPlanetAtmosphereMapComponent>(map.Value) || HasComp<DHPlanetSurfaceMapComponent>(map.Value)))
+            return DHSiegeOpsLattice.CenterSectorId;
+
+        return null;
     }
 
     #endregion

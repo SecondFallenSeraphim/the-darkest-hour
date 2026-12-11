@@ -8,7 +8,8 @@ using Robust.Client.UserInterface;
 namespace Content.Client._DarkestHour.TacticalMap;
 
 /// <summary>
-/// «Карта операции»: граф секторов, владение, мачты online/offline, дуга покрытия авианосца на орбитальном кольце.
+/// «Карта операции»: 3×3 ops-решётка (Military Base в центре) или свободный граф layoutX/Y;
+/// владение, мачты, дуга покрытия авианосца. <see cref="Large"/> — крупный вид для авиаконсолей.
 /// </summary>
 public sealed class DHOperationMapControl : Control
 {
@@ -22,10 +23,15 @@ public sealed class DHOperationMapControl : Control
     private static readonly Color OfflineColor = Color.FromHex("#a05050");
     private static readonly Color EdgeColor = Color.FromHex("#5a6a78");
     private static readonly Color CoveredFill = Color.FromHex("#6fc3ff").WithAlpha(0.18f);
+    private static readonly Color ActiveFill = Color.FromHex("#ffe066").WithAlpha(0.22f);
+    private static readonly Color GridLine = Color.FromHex("#2a333c");
 
     private readonly Font _font;
     private readonly Font _fontSmall;
     private DHOperationMapState? _state;
+
+    /// <summary>Крупная 3×3 карта для пилота (flight / weapons).</summary>
+    public bool Large;
 
     public DHOperationMapControl()
     {
@@ -52,21 +58,94 @@ public sealed class DHOperationMapControl : Control
             return;
         }
 
+        if (UseLattice(_state))
+            DrawLattice(handle, _state);
+        else
+            DrawFreeGraph(handle, _state);
+
+        DrawLegend(handle, Large);
+        handle.DrawString(_fontSmall, new Vector2(10, PixelSize.Y - 18), _state.StatusText, NeutralColor);
+    }
+
+    private static bool UseLattice(DHOperationMapState state)
+    {
+        var withOps = 0;
+        foreach (var sector in state.Sectors)
+        {
+            if (sector.HasOpsCell || DHSiegeOpsLattice.Cells.ContainsKey(sector.Id))
+                withOps++;
+        }
+
+        return withOps >= 5;
+    }
+
+    private void DrawLattice(DrawingHandleScreen handle, DHOperationMapState state)
+    {
+        var margin = Large ? 56f : 48f;
+        var legendPad = Large ? 72f : 56f;
+        var left = margin;
+        var top = legendPad;
+        var size = MathF.Min(PixelSize.X - margin * 2f, PixelSize.Y - legendPad - 28f);
+        left = (PixelSize.X - size) * 0.5f;
+        var cell = size / 3f;
+
+        // Сетка 3×3.
+        for (var i = 0; i <= 3; i++)
+        {
+            var t = i / 3f;
+            handle.DrawLine(new Vector2(left, top + t * size), new Vector2(left + size, top + t * size), GridLine);
+            handle.DrawLine(new Vector2(left + t * size, top), new Vector2(left + t * size, top + size), GridLine);
+        }
+
+        // Орбитальное кольцо вокруг решётки + авианосец.
+        var center = new Vector2(left + size * 0.5f, top + size * 0.5f);
+        var ringRadius = size * 0.58f;
+        handle.DrawCircle(center, ringRadius, RingColor.WithAlpha(0.55f), false);
+        DrawCoverageArc(handle, center, ringRadius, state.Orbit);
+        DrawCarrierMarker(handle, center, ringRadius, state.Orbit);
+
+        var byCell = new Dictionary<(sbyte, sbyte), DHPlanetSectorEntry>();
+        foreach (var sector in state.Sectors)
+        {
+            var (x, y) = ResolveOps(sector);
+            byCell[(x, y)] = sector;
+        }
+
+        for (sbyte oy = 1; oy >= -1; oy--)
+        {
+            for (sbyte ox = -1; ox <= 1; ox++)
+            {
+                var cx = left + (ox + 1) * cell + cell * 0.5f;
+                var cy = top + (1 - oy) * cell + cell * 0.5f;
+                if (!byCell.TryGetValue((ox, oy), out var sector))
+                {
+                    handle.DrawString(_fontSmall, new Vector2(cx - 20f, cy - 6f), "—", NeutralColor.WithAlpha(0.35f));
+                    continue;
+                }
+
+                var covered = IsCovered(sector, state.Orbit);
+                var active = state.ActiveSectorId != null &&
+                             string.Equals(state.ActiveSectorId, sector.Id, StringComparison.Ordinal);
+                DrawSectorCard(handle, new Vector2(cx, cy), sector, covered, active, Large ? cell * 0.88f : cell * 0.82f);
+            }
+        }
+    }
+
+    private void DrawFreeGraph(DrawingHandleScreen handle, DHOperationMapState state)
+    {
         var center = new Vector2(PixelSize.X, PixelSize.Y) * 0.5f;
         var ringRadius = MathF.Min(PixelSize.X, PixelSize.Y) * 0.40f;
         var graphScale = ringRadius * 0.55f;
 
-        // Орбитальное кольцо + дуга покрытия (непрерывный OrbitAngle).
         handle.DrawCircle(center, ringRadius, RingColor, false);
-        DrawCoverageArc(handle, center, ringRadius, _state.Orbit);
-        DrawCarrierMarker(handle, center, ringRadius, _state.Orbit);
+        DrawCoverageArc(handle, center, ringRadius, state.Orbit);
+        DrawCarrierMarker(handle, center, ringRadius, state.Orbit);
 
-        // Рёбра графа (тоннели).
-        var positions = new Dictionary<string, Vector2>(_state.Sectors.Count);
-        foreach (var sector in _state.Sectors)
-            positions[sector.Id] = SectorPixel(center, graphScale, sector);
+        var positions = new Dictionary<string, Vector2>(state.Sectors.Count);
+        foreach (var sector in state.Sectors)
+            positions[sector.Id] = center + new Vector2(sector.LayoutX, -sector.LayoutY) * graphScale;
 
-        foreach (var sector in _state.Sectors)
+        foreach (var sector in state.Sectors)
         {
             if (!positions.TryGetValue(sector.Id, out var from))
                 continue;
@@ -75,46 +154,69 @@ public sealed class DHOperationMapControl : Control
             {
                 if (!positions.TryGetValue(neighbor, out var to))
                     continue;
-
-                // Рисуем ребро один раз (id порядка).
                 if (string.CompareOrdinal(sector.Id, neighbor) > 0)
                     continue;
-
                 handle.DrawLine(from, to, EdgeColor);
             }
         }
 
-        // Узлы секторов (карточки).
-        foreach (var sector in _state.Sectors)
+        foreach (var sector in state.Sectors)
         {
             if (!positions.TryGetValue(sector.Id, out var p))
                 continue;
-
-            DrawSectorCard(handle, p, sector, IsCovered(sector, _state.Orbit));
+            var active = state.ActiveSectorId != null &&
+                         string.Equals(state.ActiveSectorId, sector.Id, StringComparison.Ordinal);
+            DrawSectorCard(handle, p, sector, IsCovered(sector, state.Orbit), active, 150f);
         }
-
-        DrawLegend(handle);
-        handle.DrawString(_fontSmall, new Vector2(10, PixelSize.Y - 18), _state.StatusText, NeutralColor);
     }
 
-    private void DrawSectorCard(DrawingHandleScreen handle, Vector2 center, DHPlanetSectorEntry sector, bool covered)
+    private static (sbyte X, sbyte Y) ResolveOps(DHPlanetSectorEntry sector)
+    {
+        if (sector.HasOpsCell)
+            return (sector.OpsX!.Value, sector.OpsY!.Value);
+
+        if (DHSiegeOpsLattice.TryGetCell(sector.Id, out var x, out var y))
+            return (x, y);
+
+        return ((sbyte) Math.Clamp((int) MathF.Round(sector.LayoutX), -1, 1),
+            (sbyte) Math.Clamp((int) MathF.Round(sector.LayoutY), -1, 1));
+    }
+
+    private void DrawSectorCard(
+        DrawingHandleScreen handle,
+        Vector2 center,
+        DHPlanetSectorEntry sector,
+        bool covered,
+        bool active,
+        float maxWidth)
     {
         var ownerColor = FactionColor(sector.Owner);
-        var mastLines = Math.Clamp(sector.Masts.Count, 1, 6);
-        var width = 150f;
-        var height = 28f + mastLines * 12f + (sector.Masts.Count > 6 ? 12f : 0f);
+        var mastLines = Math.Clamp(sector.Masts.Count, sector.Masts.Count == 0 ? 1 : 0, Large ? 8 : 5);
+        if (sector.Masts.Count == 0)
+            mastLines = 1;
+        else
+            mastLines = Math.Min(sector.Masts.Count, Large ? 8 : 5);
+
+        var width = Math.Clamp(maxWidth - 8f, 96f, Large ? 210f : 150f);
+        var height = 26f + mastLines * (Large ? 13f : 11f) + (sector.Masts.Count > mastLines ? 12f : 0f);
+        height = MathF.Min(height, maxWidth - 8f);
         var topLeft = center - new Vector2(width, height) * 0.5f;
         var box = new UIBox2(topLeft, topLeft + new Vector2(width, height));
 
-        if (covered)
+        if (active)
+        {
+            var glow = new UIBox2(box.Left - 5f, box.Top - 5f, box.Right + 5f, box.Bottom + 5f);
+            handle.DrawRect(glow, ActiveFill);
+        }
+        else if (covered)
         {
             var glow = new UIBox2(box.Left - 4f, box.Top - 4f, box.Right + 4f, box.Bottom + 4f);
             handle.DrawRect(glow, CoveredFill);
         }
 
-        handle.DrawRect(box, Color.Black.WithAlpha(0.78f));
-        handle.DrawRect(box, ownerColor, false);
-        handle.DrawString(_font, topLeft + new Vector2(6f, 4f), sector.Name, ownerColor);
+        handle.DrawRect(box, Color.Black.WithAlpha(0.82f));
+        handle.DrawRect(box, active ? CarrierColor : ownerColor, false);
+        handle.DrawString(_font, topLeft + new Vector2(6f, 4f), ShortName(sector.Name, Large ? 22 : 16), ownerColor);
 
         if (sector.Masts.Count == 0)
         {
@@ -123,19 +225,19 @@ public sealed class DHOperationMapControl : Control
             return;
         }
 
-        var max = Math.Min(sector.Masts.Count, 6);
+        var max = Math.Min(sector.Masts.Count, Large ? 8 : 5);
         for (var i = 0; i < max; i++)
         {
             var mast = sector.Masts[i];
             var color = mast.Online ? OnlineColor : OfflineColor;
             var mark = mast.Online ? "+" : "-";
-            handle.DrawString(_fontSmall, topLeft + new Vector2(6f, 22f + i * 12f),
-                $"{mark} {ShortName(mast.Name)}", color);
+            handle.DrawString(_fontSmall, topLeft + new Vector2(6f, 22f + i * (Large ? 13f : 11f)),
+                $"{mark} {ShortName(mast.Name, Large ? 20 : 14)}", color);
         }
 
         if (sector.Masts.Count > max)
         {
-            handle.DrawString(_fontSmall, topLeft + new Vector2(6f, 22f + max * 12f),
+            handle.DrawString(_fontSmall, topLeft + new Vector2(6f, 22f + max * (Large ? 13f : 11f)),
                 Loc.GetString("dh-operation-map-masts-more", ("count", sector.Masts.Count - max)), NeutralColor);
         }
     }
@@ -156,7 +258,6 @@ public sealed class DHOperationMapControl : Control
             prev = p;
         }
 
-        // Заливка сектора дуги — веером к центру (лёгкая).
         for (var i = 0; i < steps; i++)
         {
             var t0 = start + (end - start) * (i / (float) steps);
@@ -171,8 +272,8 @@ public sealed class DHOperationMapControl : Control
     private void DrawCarrierMarker(DrawingHandleScreen handle, Vector2 center, float radius, DHCarrierOrbitState orbit)
     {
         var p = center + new Vector2(MathF.Cos(orbit.OrbitAngle), -MathF.Sin(orbit.OrbitAngle)) * radius;
-        handle.DrawCircle(p, 7f, CarrierColor);
-        handle.DrawCircle(p, 7f, Color.Black, false);
+        handle.DrawCircle(p, Large ? 8f : 7f, CarrierColor);
+        handle.DrawCircle(p, Large ? 8f : 7f, Color.Black, false);
         var mode = Loc.GetString(orbit.Mode switch
         {
             DHCarrierOrbitMode.HighOrbit => "dh-operation-map-orbit-high",
@@ -189,11 +290,11 @@ public sealed class DHOperationMapControl : Control
         handle.DrawString(_fontSmall, p + new Vector2(10, 4), over, NeutralColor);
     }
 
-    private void DrawLegend(DrawingHandleScreen handle)
+    private void DrawLegend(DrawingHandleScreen handle, bool large)
     {
         var x = 10f;
         var y = 10f;
-        handle.DrawString(_font, new Vector2(x, y), Loc.GetString("dh-operation-map-legend"), NeutralColor);
+        handle.DrawString(_font, new Vector2(x, y), Loc.GetString(large ? "dh-operation-map-legend-pilot" : "dh-operation-map-legend"), NeutralColor);
         y += 16f;
         handle.DrawString(_fontSmall, new Vector2(x, y), Loc.GetString("dh-operation-map-legend-owner"), NeutralColor);
         y += 12f;
@@ -202,12 +303,8 @@ public sealed class DHOperationMapControl : Control
         handle.DrawString(_fontSmall, new Vector2(x, y), Loc.GetString("dh-operation-map-legend-coverage"), CoverageColor);
         y += 12f;
         handle.DrawString(_fontSmall, new Vector2(x, y), Loc.GetString("dh-operation-map-legend-carrier"), CarrierColor);
-    }
-
-    private static Vector2 SectorPixel(Vector2 center, float scale, DHPlanetSectorEntry sector)
-    {
-        // LayoutY вверх экрана.
-        return center + new Vector2(sector.LayoutX, -sector.LayoutY) * scale;
+        y += 12f;
+        handle.DrawString(_fontSmall, new Vector2(x, y), Loc.GetString("dh-operation-map-legend-active"), CarrierColor);
     }
 
     private static bool IsCovered(DHPlanetSectorEntry sector, DHCarrierOrbitState orbit)
@@ -224,7 +321,6 @@ public sealed class DHOperationMapControl : Control
         if (sector.Id == over)
             return true;
 
-        // Соседний слот — слабое покрытие (подсветка мягче за счёт той же дуги; узел тоже помечаем).
         return sector.Neighbors.Contains(over);
     }
 
@@ -238,8 +334,8 @@ public sealed class DHOperationMapControl : Control
         };
     }
 
-    private static string ShortName(string name)
+    private static string ShortName(string name, int max)
     {
-        return name.Length <= 18 ? name : name[..16] + "…";
+        return name.Length <= max ? name : name[..Math.Max(1, max - 1)] + "…";
     }
 }

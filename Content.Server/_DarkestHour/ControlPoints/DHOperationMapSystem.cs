@@ -7,23 +7,20 @@ using Robust.Shared.Timing;
 namespace Content.Server._DarkestHour.ControlPoints;
 
 /// <summary>
-/// Снимок «Карты операции» для tacmap: читает <see cref="DHPlanetCampaignStateComponent"/> /
-/// <see cref="DHCarrierOrbitState"/>, иначе stub из зон захвата + эвристика орбиты авианосца.
-/// Граф секторов заполнит отдельный PR — имена компонентов/типов уже согласованы с proposals.
+/// Снимок «Карты операции» для tacmap / авиаконсолей: читает <see cref="DHPlanetCampaignStateComponent"/>,
+/// иначе stub 3×3 (<see cref="DHSiegeOpsLattice"/>) + мачты из зон захвата на центральной ячейке.
 /// </summary>
 public sealed class DHOperationMapSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
 
-    private const string StubSectorId = "terminus";
-
-    public DHOperationMapState Build()
+    public DHOperationMapState Build(string? activeSectorId = null)
     {
         if (TryGetCampaign(out var campaign) && campaign.Sectors.Count > 0)
-            return FromCampaign(campaign);
+            return FromCampaign(campaign, activeSectorId);
 
-        return BuildStub();
+        return BuildStub(activeSectorId);
     }
 
     private bool TryGetCampaign(out DHPlanetCampaignStateComponent campaign)
@@ -36,12 +33,14 @@ public sealed class DHOperationMapSystem : EntitySystem
         return false;
     }
 
-    private DHOperationMapState FromCampaign(DHPlanetCampaignStateComponent campaign)
+    private DHOperationMapState FromCampaign(DHPlanetCampaignStateComponent campaign, string? activeSectorId)
     {
         var sectors = new List<DHPlanetSectorEntry>(campaign.Sectors.Count);
         foreach (var sector in campaign.Sectors)
         {
-            sectors.Add(CloneSector(sector));
+            var clone = CloneSector(sector);
+            DHSiegeOpsLattice.EnsureOpsIndices(clone);
+            sectors.Add(clone);
         }
 
         return new DHOperationMapState
@@ -50,14 +49,51 @@ public sealed class DHOperationMapSystem : EntitySystem
             Orbit = CloneOrbit(campaign.Orbit),
             IsStub = false,
             StatusText = Loc.GetString("dh-operation-map-status-live"),
+            ActiveSectorId = activeSectorId,
         };
     }
 
-    private DHOperationMapState BuildStub()
+    private DHOperationMapState BuildStub(string? activeSectorId)
+    {
+        var masts = CollectControlPointMasts(out var centerOwner);
+        var sectors = new List<DHPlanetSectorEntry>(DHSiegeOpsLattice.Cells.Count);
+
+        foreach (var (id, cell) in DHSiegeOpsLattice.Cells)
+        {
+            var isCenter = id == DHSiegeOpsLattice.CenterSectorId;
+            DHSiegeOpsLattice.CardinalNeighbors.TryGetValue(id, out var neighbors);
+            sectors.Add(new DHPlanetSectorEntry
+            {
+                Id = id,
+                Name = Loc.GetString($"dh-operation-map-sector-{id.ToLowerInvariant()}"),
+                Neighbors = neighbors != null ? new List<string>(neighbors) : [],
+                LayoutX = cell.X,
+                LayoutY = cell.Y,
+                OpsX = cell.X,
+                OpsY = cell.Y,
+                Owner = isCenter ? centerOwner : null,
+                Masts = isCenter ? masts : [],
+                OrbitSlots = [id],
+            });
+        }
+
+        var orbit = InferOrbitStub();
+
+        return new DHOperationMapState
+        {
+            Sectors = sectors,
+            Orbit = orbit,
+            IsStub = true,
+            StatusText = Loc.GetString("dh-operation-map-status-stub-3x3"),
+            ActiveSectorId = activeSectorId ?? DHSiegeOpsLattice.CenterSectorId,
+        };
+    }
+
+    private List<DHPlanetSectorMast> CollectControlPointMasts(out DHAssaultFaction? sectorOwner)
     {
         var masts = new List<DHPlanetSectorMast>();
-        DHAssaultFaction? sectorOwner = null;
         var owners = new Dictionary<DHAssaultFaction, int>();
+        sectorOwner = null;
 
         var points = EntityQueryEnumerator<DHControlPointComponent>();
         while (points.MoveNext(out _, out var point))
@@ -75,66 +111,19 @@ public sealed class DHOperationMapSystem : EntitySystem
                 owners[holder] = owners.GetValueOrDefault(holder) + 1;
         }
 
-        if (owners.Count > 0)
+        if (owners.Count == 0)
+            return masts;
+
+        var best = -1;
+        foreach (var (faction, count) in owners)
         {
-            sectorOwner = null;
-            var best = -1;
-            foreach (var (faction, count) in owners)
-            {
-                if (count <= best)
-                    continue;
-                best = count;
-                sectorOwner = faction;
-            }
+            if (count <= best)
+                continue;
+            best = count;
+            sectorOwner = faction;
         }
 
-        // Пока один реальный сектор (Terminus); пустые соседи-заглушки показывают граф UI.
-        var sectors = new List<DHPlanetSectorEntry>
-        {
-            new()
-            {
-                Id = StubSectorId,
-                Name = Loc.GetString("dh-operation-map-sector-terminus"),
-                Neighbors = ["sector-north", "sector-east"],
-                LayoutX = 0f,
-                LayoutY = 0f,
-                Owner = sectorOwner,
-                Masts = masts,
-                OrbitSlots = [StubSectorId],
-            },
-            new()
-            {
-                Id = "sector-north",
-                Name = Loc.GetString("dh-operation-map-sector-stub-north"),
-                Neighbors = [StubSectorId],
-                LayoutX = 0f,
-                LayoutY = 2.2f,
-                Owner = null,
-                Masts = [],
-                OrbitSlots = ["sector-north"],
-            },
-            new()
-            {
-                Id = "sector-east",
-                Name = Loc.GetString("dh-operation-map-sector-stub-east"),
-                Neighbors = [StubSectorId],
-                LayoutX = 2.2f,
-                LayoutY = 0f,
-                Owner = null,
-                Masts = [],
-                OrbitSlots = ["sector-east"],
-            },
-        };
-
-        var orbit = InferOrbitStub();
-
-        return new DHOperationMapState
-        {
-            Sectors = sectors,
-            Orbit = orbit,
-            IsStub = true,
-            StatusText = Loc.GetString("dh-operation-map-status-stub"),
-        };
+        return masts;
     }
 
     private DHCarrierOrbitState InferOrbitStub()
@@ -142,7 +131,7 @@ public sealed class DHOperationMapSystem : EntitySystem
         var orbit = new DHCarrierOrbitState
         {
             Mode = DHCarrierOrbitMode.HighOrbit,
-            OverSector = StubSectorId,
+            OverSector = DHSiegeOpsLattice.CenterSectorId,
             CoverageHalfAngle = 0.7f,
             OrbitAngle = OrbitAngleFromTime(),
         };
@@ -157,21 +146,19 @@ public sealed class DHOperationMapSystem : EntitySystem
                 break;
             }
 
-            // Эвристика до DHCarrierOrbitSystem: атмосфера/поверхность → hover, иначе высокая орбита над stub-сектором.
             if (xform.MapUid is { } map)
             {
                 if (HasComp<DHPlanetAtmosphereMapComponent>(map) || HasComp<DHPlanetSurfaceMapComponent>(map))
                 {
                     orbit.Mode = DHCarrierOrbitMode.AtmosphereHover;
-                    orbit.OverSector = StubSectorId;
+                    orbit.OverSector = DHSiegeOpsLattice.CenterSectorId;
                     orbit.CoverageHalfAngle = 0.9f;
                 }
                 else
                 {
                     orbit.Mode = DHCarrierOrbitMode.HighOrbit;
-                    // Широкое слабое покрытие всей операции.
                     orbit.CoverageHalfAngle = MathF.PI;
-                    orbit.OverSector = StubSectorId;
+                    orbit.OverSector = DHSiegeOpsLattice.CenterSectorId;
                 }
             }
 
@@ -184,7 +171,6 @@ public sealed class DHOperationMapSystem : EntitySystem
 
     private float OrbitAngleFromTime()
     {
-        // Медленное движение маркера по кольцу, пока нет непрерывной орбиты от графа.
         var t = (float) _timing.CurTime.TotalSeconds;
         return t * 0.08f % MathF.Tau;
     }
@@ -210,6 +196,8 @@ public sealed class DHOperationMapSystem : EntitySystem
             Neighbors = new List<string>(src.Neighbors),
             LayoutX = src.LayoutX,
             LayoutY = src.LayoutY,
+            OpsX = src.OpsX,
+            OpsY = src.OpsY,
             Owner = src.Owner,
             Masts = masts,
             OrbitSlots = new List<string>(src.OrbitSlots),

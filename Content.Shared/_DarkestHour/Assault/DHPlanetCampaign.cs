@@ -1,3 +1,4 @@
+using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._DarkestHour.Assault;
@@ -34,12 +35,25 @@ public sealed partial class DHPlanetSectorEntry
     [DataField]
     public List<string> Neighbors = new();
 
-    /// <summary>Позиция узла на «Карте операции» (условные единицы UI).</summary>
+    /// <summary>Позиция узла на «Карте операции» (условные единицы UI; для 3×3 обычно = OpsX/OpsY).</summary>
     [DataField]
     public float LayoutX;
 
     [DataField]
     public float LayoutY;
+
+    /// <summary>
+    /// Индекс ячейки 3×3 ops-решётки (−1…+1). null — ещё не размечен; UI берёт
+    /// <see cref="DHSiegeOpsLattice"/> или LayoutX/Y.
+    /// </summary>
+    [DataField]
+    public sbyte? OpsX;
+
+    [DataField]
+    public sbyte? OpsY;
+
+    /// <summary>Ячейка 3×3 задана явно.</summary>
+    public bool HasOpsCell => OpsX != null && OpsY != null;
 
     /// <summary>Чей сектор (доминирующий контроль / владелец stub).</summary>
     [DataField]
@@ -113,7 +127,18 @@ public sealed partial class DHCarrierOrbitState
     public bool CruiseBusy;
 }
 
-/// <summary>Снимок «Карты операции» для консоли наблюдения (BUI).</summary>
+/// <summary>
+/// Маркер загруженного сектора на карте поверхности (совпадает с sector-graph PR #23).
+/// Пилотские консоли читают <see cref="Sector"/> для подсветки ячейки 3×3.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class DHSectorMapComponent : Component
+{
+    [DataField(required: true), AutoNetworkedField]
+    public string Sector = string.Empty;
+}
+
+/// <summary>Снимок «Карты операции» для overwatch / авиаконсолей (BUI).</summary>
 [Serializable, NetSerializable]
 public sealed class DHOperationMapState
 {
@@ -125,4 +150,7 @@ public sealed class DHOperationMapState
 
     /// <summary>Краткий статус для легенды (локализованная строка с сервера).</summary>
     public string StatusText = string.Empty;
+
+    /// <summary>Сектор под курсором интереса (штурмовик / выделенная ячейка); подсветка на 3×3.</summary>
+    public string? ActiveSectorId;
 }

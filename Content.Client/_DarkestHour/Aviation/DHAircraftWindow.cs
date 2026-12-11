@@ -50,14 +50,21 @@ public sealed class DHAircraftWindow : DefaultWindow
     private readonly Button _clearPass = new();
     private readonly Label _passBlocker = new() { FontColorOverride = Color.FromHex("#e8a24a") };
     private readonly DHTacticalMapControl _map = new() { HorizontalExpand = true, VerticalExpand = true, MinHeight = 320 };
+    private readonly DHOperationMapControl _opsMap = new()
+    {
+        HorizontalExpand = true,
+        VerticalExpand = true,
+        MinHeight = 420,
+        Large = true,
+    };
 
     private DHAircraftBuiState? _state;
 
     public DHAircraftWindow()
     {
         DHFonts.RegisterTerminal(this);
-        MinSize = new Vector2(560, 700);
-        SetSize = new Vector2(640, 840);
+        MinSize = new Vector2(640, 760);
+        SetSize = new Vector2(720, 900);
 
         var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4, Margin = new Thickness(6) };
         root.AddChild(_status);
@@ -100,7 +107,33 @@ public sealed class DHAircraftWindow : DefaultWindow
         root.AddChild(pass);
         root.AddChild(_passInfo);
         root.AddChild(_passBlocker);
-        root.AddChild(_map);
+
+        var terrainTab = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            Name = Loc.GetString("dh-tacmap-tab-tactical"),
+            HorizontalExpand = true,
+            VerticalExpand = true,
+        };
+        terrainTab.AddChild(new Label { Text = Loc.GetString("dh-aircraft-ui-map-terrain-hint") });
+        terrainTab.AddChild(_map);
+
+        var opsTab = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            Name = Loc.GetString("dh-tacmap-tab-operation"),
+            HorizontalExpand = true,
+            VerticalExpand = true,
+        };
+        opsTab.AddChild(new Label { Text = Loc.GetString("dh-aircraft-ui-map-ops-hint") });
+        opsTab.AddChild(_opsMap);
+
+        var tabs = new TabContainer { HorizontalExpand = true, VerticalExpand = true, MinHeight = 440 };
+        tabs.AddChild(opsTab);
+        tabs.AddChild(terrainTab);
+        root.AddChild(tabs);
         Contents.AddChild(root);
 
         _slower.OnPressed += _ => OnSpeed?.Invoke(Math.Max(0f, (_state?.Speed ?? 0.5f) - 0.1f));
@@ -176,5 +209,6 @@ public sealed class DHAircraftWindow : DefaultWindow
         _map.Self = state.Position;
         _map.PathStart = state.PassStart;
         _map.PathEnd = state.PassEnd;
+        _opsMap.SetState(state.OperationMap);
     }
 }
