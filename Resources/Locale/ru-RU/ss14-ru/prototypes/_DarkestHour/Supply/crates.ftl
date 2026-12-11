@@ -45,6 +45,9 @@ ent-DHSupplyCrateCamoModules = ящик модулей маскировки
 ent-DHSupplyCrateEMJammers = ящик полевых глушилок
     .desc = Две полевые глушилки связи и сканеров.
 
+ent-DHSupplyCrateImperialDressUniforms = ящик парадной полевой формы ИМП
+    .desc = Четыре комплекта старой полевой формы Имперской морской пехоты.
+
 ent-DHComputerRequisitions = терминал заявок
     .desc = Соберите заказ из каталога снабжения — готовые ящики со склада или отдельные предметы за очки командования — и напечатайте бланк заявки. Офицер с доступом отнесёт бланк в компьютер склада.
 ent-DHComputerRequisitionsRepublic = { ent-DHComputerRequisitions }

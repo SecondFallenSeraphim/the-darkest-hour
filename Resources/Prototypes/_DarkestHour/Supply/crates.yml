@@ -374,3 +374,17 @@
     contents:
     - id: DHCommsRelayPortableRepublicFolded
       amount: 2
+
+# Старая TSE/RCM форма ИМП — только из карго (2026-12-11); штатная полевая — DHImperialClothingUniformField.
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCrateImperialDressUniforms
+  name: Imperial dress fatigues crate
+  description: Four sets of older-issue Imperial Marine dress fatigues.
+  components:
+  - type: DHParadroppable
+    requiredParachutes: 1
+  - type: StorageFill
+    contents:
+    - id: DHImperialClothingUniformFatigues
+      amount: 4

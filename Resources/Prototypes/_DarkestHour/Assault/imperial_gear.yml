@@ -5,7 +5,7 @@
 - type: startingGear
   id: DHImperialGearBase
   equipment:
-    jumpsuit: DHImperialClothingUniformFatigues
+    jumpsuit: DHImperialClothingUniformField
     back: DHImperialClothingBackpack
     eyes: ClothingEyesHudSyndicate
     ears: ClothingHeadsetAltSyndicate

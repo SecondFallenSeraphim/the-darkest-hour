@@ -125,16 +125,29 @@
 
 # --- Империя ---
 
+# Старая TSE/RCM форма: не в стартовых наборах морпехов; только через имперское снабжение (2026-12-11).
 - type: entity
   parent: ClothingUniformBase
   id: DHImperialClothingUniformFatigues
-  name: "Imperial marine fatigues"
-  description: "Combat fatigues of the Imperial Marines."
+  name: "Imperial marine dress fatigues"
+  description: "Older-issue combat fatigues of the Imperial Marines. Issued from cargo, not as standard kit."
   components:
   - type: Sprite
     sprite: _DarkestHour/_RMC14/Objects/Clothing/Uniforms/TSE/RCM/standard.rsi
   - type: Clothing
     sprite: _DarkestHour/_RMC14/Objects/Clothing/Uniforms/TSE/RCM/standard.rsi
+
+# Штатная полевая форма ИМП (бело-чёрно-жёлтая): спрайт — resprite CMU Marine jungle (CC-BY-SA-3.0).
+- type: entity
+  parent: ClothingUniformBase
+  id: DHImperialClothingUniformField
+  name: "Imperial marine field fatigues"
+  description: "Standard field fatigues of the Imperial Marine Corps in white, black and yellow."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/Uniforms/Imperial/field.rsi
+  - type: Clothing
+    sprite: _DarkestHour/Clothing/Uniforms/Imperial/field.rsi
 
 - type: entity
   parent: ClothingUniformBase

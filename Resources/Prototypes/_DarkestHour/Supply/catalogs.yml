@@ -100,6 +100,8 @@
   - { id: pouch-grenade, proto: DHPouchGrenade, category: dh-supply-category-gear, cost: 3, weight: 1, maxPerOrder: 10 }
   - { id: pouch-medical, proto: DHPouchMedical, category: dh-supply-category-gear, cost: 3, weight: 1, maxPerOrder: 10 }
   - { id: mre, proto: BoxMRE, category: dh-supply-category-gear, cost: 1, weight: 1, maxPerOrder: 20 }
+  # Старая TSE/RCM форма — поштучно из снабжения (штатная полевая выдаётся со стартом).
+  - { id: dress-fatigues, proto: DHImperialClothingUniformFatigues, category: dh-supply-category-gear, cost: 2, weight: 1, maxPerOrder: 8 }
   entries:
   # Хамви — после узла «Хамви» (план осады п. 3): в трюм лёгкого лифта техники (машиной или поддоном для сброса).
   - { id: humvee, proto: DHVehicleDeliveryHumveeEmpire, category: dh-supply-category-vehicles, initial: 1, refill: 1, max: 2 }
@@ -167,6 +169,8 @@
   - { id: em-jammers, proto: DHSupplyCrateEMJammers, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
   # Мачты связи секторов (2026-12-10): Империи несколько в карго.
   - { id: comms-masts, proto: DHSupplyCrateCommsMastsEmpire, category: dh-supply-category-misc, initial: 2, refill: 1, max: 4 }
+  # Старая форма ИМП — ящик в карго (2026-12-11).
+  - { id: dress-uniforms, proto: DHSupplyCrateImperialDressUniforms, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
 
 - type: dhSupplyCatalog
   id: DHSupplyRepublic
