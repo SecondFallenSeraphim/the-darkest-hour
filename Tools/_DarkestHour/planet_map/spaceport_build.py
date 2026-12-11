@@ -25,36 +25,40 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import terminus_build as tb  # noqa: E402
 import terminus3_build as t3  # noqa: E402
 
-# 192×192, кратно чанкам 16×16; космодром в центре, тоннели на краях.
-W, H = 192, 192
+# 256×256, кратно чанкам 16×16; космодром в центре, тоннели на краях.
+W, H = 256, 256
 OUT = os.path.join(tb.ROOT, 'Resources/Maps/_DarkestHour/Assault/Sectors')
 
 # Локальные координаты площадки (как SPACEPORT v2, сдвинутые в центр сектора).
-PAD = (-40, -36, 48, 28)          # бетонное поле
+PAD = (-48, -40, 56, 32)          # бетонное поле
 ZP3 = (4, -4)                     # ЗП-3
-TERMINAL = (-38, 32, -2, 54)      # терминал
-TOWER = (2, 34, 12, 48)           # диспетчерская башня (поверхность + лестница до +2)
-HANGAR_A = (18, 32, 34, 54)
-HANGAR_B = (38, 32, 54, 54)
-FUEL_YARD = (-40, -70, -8, -42)   # надземный топливный двор
-CARGO = (12, -70, 54, -42)        # грузовой двор
-FUEL_BUNKER = (-36, -68, -4, -48) # −1 под двором
+TERMINAL = (-42, 36, 0, 58)       # терминал
+TOWER = (4, 38, 16, 54)           # диспетчерская башня (поверхность … +3)
+HANGAR_A = (22, 36, 40, 58)
+HANGAR_B = (44, 36, 64, 58)
+FUEL_YARD = (-48, -80, -10, -48)  # надземный топливный двор
+CARGO = (14, -80, 64, -48)        # грузовой двор
+FUEL_BUNKER = (-40, -76, -6, -52) # −1 под двором
 
 # Тоннели 10 тайлов шириной: (edge, neighbor_id, axis_center).
 # edge: W/E → коридор по X к краю, ширина по Y; N/S → коридор по Y, ширина по X.
+# Neighbor ids match dhPlanetSector / MilitaryBase stubs (graph preserved).
 TUNNELS = (
-    ('W', 'Field', 0),          # запад → поле / деревня
-    ('N', 'Desert', 8),         # север → пустыня / РЛС подход
+    ('W', 'FieldVillage', 0),   # запад → поле / деревня
+    ('N', 'DesertRls', 8),      # север → пустыня / РЛС подход
     ('E', 'Mountains', -8),     # восток → горы / ЗП-1
+    ('S', 'MilitaryBase', 0),   # юг → военная база (парит с S-stub MilitaryBase)
 )
 
 TUNNEL_WIDTH = 10
 TUNNEL_DEPTH = 14
 
+# 5 Z: −1 fuel, 0 apron, +1 mezzanine, +2 tower, +3 cupola
 LEVEL_FILES = {
     -1: ('spaceport_m1.yml', 'Spaceport −1'),
     1: ('spaceport_p1.yml', 'Spaceport +1'),
     2: ('spaceport_p2.yml', 'Spaceport +2'),
+    3: ('spaceport_p3.yml', 'Spaceport +3'),
 }
 
 
@@ -69,6 +73,8 @@ class SpaceportMap(t3.Map3):
     def __init__(self, known):
         super().__init__(known)
         self.rng = random.Random(20261210)
+        # +3 cupola (Map3 only preallocates −2…+2)
+        self.levels[3] = tb.Level()
         # Нет умеренной зоны — весь сектор пустынный (песчаные бури).
         self.temperate_edge = {y: tb.X0 for y in range(tb.Y0, tb.Y1 + 1)}
 
@@ -96,7 +102,7 @@ class SpaceportMap(t3.Map3):
     def nature(self):
         desert = [f for f in ('RMCGrassDesert', 'RMCGrassDesertHeavy', 'RMCCacti1', 'RMCCactus',
                               'RMCTreeJoshua', 'RMCBoulderLarge') if f in self.known]
-        for _ in range(220):
+        for _ in range(480):
             x = self.rng.randint(tb.X0 + 4, tb.X1 - 4)
             y = self.rng.randint(tb.Y0 + 4, tb.Y1 - 4)
             if (x, y) in self.res or (x, y) in self.occ:
@@ -116,12 +122,12 @@ class SpaceportMap(t3.Map3):
         self.rect(x1 + 1, y0 - 4, x1 + 4, y1 + 4, 'RMCFloorAsphalt')
         self.rect(x0 - 4, y0 - 4, x1 + 4, y0 - 1, 'RMCFloorAsphalt')
         # подъезды к терминалу и дворам
-        self.rect(-42, 28, 56, 31, 'RMCFloorAsphalt')
-        self.rect(-42, -74, -38, 28, 'RMCFloorAsphalt')
-        self.rect(50, -74, 56, 28, 'RMCFloorAsphalt')
-        for x in range(-40, 56, 12):
-            self.post(x, 30)
-            self.post(x, -40)
+        self.rect(-50, 32, 64, 35, 'RMCFloorAsphalt')
+        self.rect(-50, -84, -46, 32, 'RMCFloorAsphalt')
+        self.rect(58, -84, 64, 32, 'RMCFloorAsphalt')
+        for x in range(-48, 64, 12):
+            self.post(x, 34)
+            self.post(x, -44)
 
     def tunnel(self, edge, neighbor, center):
         """Коридор 10 тайлов + маркеры стыка. Тоннель только на Z0."""
@@ -255,14 +261,18 @@ class SpaceportMap(t3.Map3):
             self.ent('ChairOfficeDark', x, y1 - 2)
         # КП космопорта у башни (очки сектора позже — через захват)
         self.ent('DHControlPointSpaceport', (x0 + x1) // 2, y0 - 2)
-        self.ladder(x0 + 2, y0 + 5, 0, 2)
-        for z in (1, 2):
+        self.ladder(x0 + 2, y0 + 5, 0, 3)
+        for z in (1, 2, 3):
             self.lv_building(z, x0, y0, x1, y1, 'WallReinforced', 'FloorDark',
                              windows=[(x0 + i, y1) for i in range(1, x1 - x0)] +
                                      [(x1, y0 + i) for i in range(1, y1 - y0)])
         for i, p in enumerate(('ComputerRadar', 'ComputerBroken', 'ComputerRadar')):
             self.lv_ent(2, p, x1 - 1, y0 + 2 + i * 2)
             self.lv_ent(2, 'ChairOfficeDark', x1 - 2, y0 + 2 + i * 2)
+        # +3 cupola — open observation with railings / long-range radar
+        for i, p in enumerate(('ComputerRadar', 'ComputerAlert', 'ComputerRadar')):
+            self.lv_ent(3, p, x0 + 2 + i * 3, y1 - 2)
+            self.lv_ent(3, 'ChairOfficeDark', x0 + 2 + i * 3, y1 - 3)
         self.ent('DHSpawnPointRepublicCommand', (x0 + x1) // 2, y0 + 3, free=True)
 
     def hangars(self):

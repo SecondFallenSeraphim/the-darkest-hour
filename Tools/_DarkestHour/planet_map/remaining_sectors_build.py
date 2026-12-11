@@ -23,7 +23,7 @@ import terminus3_build as t3  # noqa: E402
 import sector_common as sc  # noqa: E402
 
 OUT = sc.SECTORS_OUT
-SIZE = 160  # chunk-aligned 160×160
+SIZE = 256  # chunk-aligned 256×256 (ops-zone rebuild)
 CONCRETE = sc.CONCRETE
 ASPHALT = sc.ASPHALT
 
@@ -70,7 +70,7 @@ class BaseSector(sc.SectorMap):
         self.ent(sector_marker, cx, cy, free=True)
         self.ent(warp_proto, cx, cy + 6, free=True)
 
-    def scrub_desert(self, n=180):
+    def scrub_desert(self, n=420):
         flora = [p for p in ('RMCGrassDesert', 'RMCCacti1', 'RMCCactus', 'RMCTreeJoshua',
                              'RMCBoulderLarge', 'FloraRockSolid1') if p in self.known]
         for _ in range(n):
@@ -83,7 +83,7 @@ class BaseSector(sc.SectorMap):
             else:
                 self.decal(self.rng.choice(['Rock01', 'Rock02', 'Rock04', 'DirtMedium']), x, y)
 
-    def scrub_forest(self, n=420):
+    def scrub_forest(self, n=980):
         trees = [p for p in ('FloraTreeConifer', 'FloraTree', 'FloraTreeStumpConifer',
                              'RMCBoulderLarge') if p in self.known]
         for _ in range(n):
@@ -95,6 +95,29 @@ class BaseSector(sc.SectorMap):
                 self.ent(self.rng.choice(trees), x, y)
             elif self.rng.random() < 0.4:
                 self.decal('DirtLight', x, y)
+
+    def house_roofs(self, houses, z1=1, z2=None):
+        """Walkable roof decks above village/outpost buildings (roofs always present)."""
+        for hx0, hy0, hx1, hy1 in houses:
+            self.lv_rect(z1, hx0, hy0, hx1, hy1, 'FloorWood')
+            for x in range(hx0, hx1 + 1):
+                for y in (hy0, hy1):
+                    self.lv_ent(z1, 'Railing', x, y)
+            for y in range(hy0 + 1, hy1):
+                for x in (hx0, hx1):
+                    self.lv_ent(z1, 'Railing', x, y)
+            # surface ladder up to roof
+            lx, ly = (hx0 + hx1) // 2, hy0 + 1
+            self.ladder(lx, ly, 0, z1)
+        if z2 is None:
+            return
+        # One taller structure gets a second roof deck
+        hx0, hy0, hx1, hy1 = houses[0]
+        self.lv_rect(z2, hx0 + 1, hy0 + 1, hx1 - 1, hy1 - 1, 'FloorWood')
+        for x in range(hx0 + 1, hx1):
+            for y in (hy0 + 1, hy1 - 1):
+                self.lv_ent(z2, 'Railing', x, y)
+        self.ladder((hx0 + hx1) // 2, hy0 + 2, z1, z2)
 
 
 # --------------------------------------------------------------------------- CoastDam
@@ -167,7 +190,7 @@ class CoastDam(BaseSector):
         self.coast_outpost()
         self.tunnels(GRAPH['CoastDam'])
         self.markers_common('DHWarpPointCoastDam', 'DHSectorCoastDam', 0, 12)
-        self.scrub_forest(n=120)
+        self.scrub_forest(n=280)
         self.place_water()
         self.edge()
 
@@ -177,7 +200,12 @@ class OilRig(BaseSector):
     sector_id = 'OilRig'
     folder = 'OilRig'
     surface_name = 'oil_rig.yml'
-    levels_meta = {1: ('oil_rig_p1.yml', 'Oil Rig +1')}
+    # 4 Z: −1 under-platform plant, 0 deck, +1 bridge, +2 helideck
+    levels_meta = {
+        -1: ('oil_rig_m1.yml', 'Oil Rig −1'),
+        1: ('oil_rig_p1.yml', 'Oil Rig +1'),
+        2: ('oil_rig_p2.yml', 'Oil Rig +2'),
+    }
     seed = 202612102
     ambient = '#C8A060FF'
 
@@ -242,6 +270,32 @@ class OilRig(BaseSector):
                          windows=[(sx + 3, ty1 - 1), (sx + 6, ty1 - 1)])
         for i, p in enumerate(('ComputerRadar', 'ComputerBroken', 'ComputerRadar')):
             self.lv_ent(1, p, sx + 2 + i * 2, ty1 - 2)
+        # −1 under-platform plant (pumps / waste tanks)
+        self.ladder(px0 + 6, py0 + 6, -1, 0)
+        self.lv_building(-1, px0 + 2, py0 + 2, px1 - 2, py1 - 2, 'WallReinforced', 'Plating',
+                         lights='Poweredlight')
+        for x in range(px0 + 6, px1 - 4, 5):
+            self.lv_ent(-1, 'RMCFiltrationMachineSoloTankWaste', x, py0 + 6)
+            self.lv_ent(-1, 'RMCBarrelBlack', x, py1 - 4)
+        self.lv_ent(-1, 'ComputerBroken', px0 + 8, py1 - 5)
+        # +2 helideck / crane pad over platform center (ladder 0↔1↔2 with mid landing)
+        hx0, hy0 = px0 + 6, py0 + 4
+        hx1, hy1 = px1 - 6, py1 - 4
+        lx, ly = (hx0 + hx1) // 2, hy0 + 2
+        self.lv_rect(1, lx - 1, ly - 1, lx + 1, ly + 1, 'FloorSteel')
+        self.ladder(lx, ly, 0, 2)
+        self.lv_rect(2, hx0, hy0, hx1, hy1, 'FloorSteelMono')
+        for x in range(hx0, hx1 + 1):
+            for y in (hy0, hy1):
+                self.lv_ent(2, 'Railing', x, y)
+        for y in range(hy0 + 1, hy1):
+            for x in (hx0, hx1):
+                self.lv_ent(2, 'Railing', x, y)
+        crane = 'RMCPropVehicleCargoCrane'
+        if crane in self.known:
+            self.lv_ent(2, crane, (hx0 + hx1) // 2, (hy0 + hy1) // 2)
+        else:
+            self.lv_ent(2, 'MachineFrame', (hx0 + hx1) // 2, (hy0 + hy1) // 2)
         # pier to NE shore
         for y in range(py1, 24):
             for x in range(0, 4):
@@ -270,6 +324,11 @@ class Forest(BaseSector):
     sector_id = 'Forest'
     folder = 'Forest'
     surface_name = 'forest.yml'
+    # Surface = 1 Z; abandoned mine = 2 levels down (−1 / −2).
+    levels_meta = {
+        -1: ('forest_m1.yml', 'Forest Mine −1'),
+        -2: ('forest_m2.yml', 'Forest Mine −2'),
+    }
     seed = 202612103
     fill_tile = tb.GRASS
     ambient = '#A8C070FF'
@@ -303,10 +362,36 @@ class Forest(BaseSector):
         self.rect(16, 8, 36, 24, tb.DIRT)
         self.scatter(['RMCBarrelBlack', 'CrateGenericSteel'], 18, 10, 34, 22, 8)
 
+    def abandoned_mine(self):
+        # Surface headframe / shaft collar SE of outpost
+        mx, my = 40, 36
+        self.rect(mx - 6, my - 6, mx + 6, my + 6, tb.DIRT)
+        self.building(mx - 4, my - 4, mx + 4, my + 4, 'WallSolid', 'Plating',
+                      doors=[(mx, my - 4, 'AirlockGlass')], roof=True)
+        self.ent('SignDanger', mx + 3, my - 5, free=True)
+        self.ladder(mx, my, -2, 0)
+        # −1 gallery
+        self.lv_building(-1, mx - 14, my - 8, mx + 14, my + 10, 'WallRock', 'FloorAsteroidSand',
+                         doors=[(mx, my - 8, 'AirlockGlass')], lights='AlwaysPoweredWallLight')
+        for i, proto in enumerate(('RMCBarrelBlack', 'CrateGenericSteel', 'Girder',
+                                   'RMCBarrelBlack', 'CrateGenericSteel', 'Girder',
+                                   'RMCBarrelFire', 'CrateGenericSteel')):
+            self.lv_ent(-1, proto, mx - 10 + (i % 4) * 5, my - 2 + (i // 4) * 4)
+        for x in range(mx - 10, mx + 10, 4):
+            self.lv_ent(-1, 'Rack', x, my + 8)
+        # −2 deeper chamber (ore cache / collapsed spur)
+        self.lv_building(-2, mx - 10, my - 6, mx + 10, my + 8, 'WallRockSand', 'FloorAsteroidSand',
+                         doors=[(mx, my - 6, 'AirlockGlass')], lights='AlwaysPoweredWallLight')
+        self.lv_ent(-2, 'ComputerBroken', mx - 4, my + 4)
+        for proto, dx, dy in (('Girder', -6, 0), ('Girder', 6, 2), ('RMCBarrelFire', 2, -2),
+                              ('CrateGenericSteel', -2, 4), ('RMCBoulderLarge', 4, 0)):
+            self.lv_ent(-2, proto, mx + dx, my + dy)
+
     def build(self):
         self.ground()
         self.cross_roads()
         self.outpost()
+        self.abandoned_mine()
         self.tunnels(GRAPH['Forest'])
         self.markers_common('DHWarpPointForest', 'DHSectorForest')
         self.scrub_forest()
@@ -318,6 +403,11 @@ class FieldVillage(BaseSector):
     sector_id = 'FieldVillage'
     folder = 'FieldVillage'
     surface_name = 'field_village.yml'
+    # 3 Z: surface + house roofs +1, taller roof +2 (roofs always present)
+    levels_meta = {
+        1: ('field_village_p1.yml', 'Field Village +1'),
+        2: ('field_village_p2.yml', 'Field Village +2'),
+    }
     seed = 202612104
     fill_tile = tb.GRASS
     ambient = '#B8C878FF'
@@ -328,23 +418,25 @@ class FieldVillage(BaseSector):
         for x in range(tb.X0 + 1, tb.X1):
             for y in range(tb.Y0 + 1, tb.Y1):
                 n = tb.noise(x, y, 20, 44)
-                if abs(x) < 40 and y < 10:
+                if abs(x) < 56 and y < 18:
                     self.tiles[(x, y)] = 'FloorDirt' if n > 0.55 else tb.DIRT  # fields
                 else:
                     self.tiles[(x, y)] = tb.GRASS if n < 0.7 else tb.DIRT
 
     def village(self):
         # dirt street
-        self.rect(-40, -4, 40, 0, tb.DIRT)
-        self.rect(-4, -30, 0, 30, tb.DIRT)
+        self.rect(-56, -4, 56, 0, tb.DIRT)
+        self.rect(-4, -40, 0, 40, tb.DIRT)
         houses = [(-36, 4, -24, 14), (-20, 4, -8, 14), (8, 4, 20, 14), (24, 4, 36, 14),
-                  (-36, -18, -24, -8), (-12, -18, 0, -8), (12, -18, 24, -8)]
+                  (-36, -18, -24, -8), (-12, -18, 0, -8), (12, -18, 24, -8),
+                  (-52, 4, -40, 14), (40, 4, 52, 14)]
         for hx0, hy0, hx1, hy1 in houses:
             self.building(hx0, hy0, hx1, hy1, 'WallSolid', 'FloorWood',
                           doors=[((hx0 + hx1) // 2, hy0, 'AirlockGlass')],
-                          windows=[(hx0 + 2, hy1), (hx1 - 2, hy1)])
+                          windows=[(hx0 + 2, hy1), (hx1 - 2, hy1)], roof=True)
             bed = 'RMCBedBunk' if 'RMCBedBunk' in self.known else 'Bed'
             self.ent(bed, hx0 + 2, hy0 + 2)
+        self.house_roofs(houses, z1=1, z2=2)
         self.ent('DHControlPointVillage', 0, 8, free=True)
         self.ent('DHSpawnPointRepublicInfantry', -28, 8, free=True)
         self.ent('DHSpawnPointRepublicInfantry', 14, 8, free=True)
@@ -377,7 +469,7 @@ class FieldVillage(BaseSector):
         self.crash()
         self.tunnels(GRAPH['FieldVillage'])
         self.markers_common('DHWarpPointFieldVillage', 'DHSectorFieldVillage', 0, 12)
-        self.scrub_forest(n=160)
+        self.scrub_forest(n=360)
         self.edge()
 
 
@@ -441,7 +533,11 @@ class FoothillsPko(BaseSector):
     sector_id = 'FoothillsPko'
     folder = 'FoothillsPko'
     surface_name = 'foothills_pko.yml'
-    levels_meta = {-1: ('foothills_pko_m1.yml', 'Foothills PKO −1')}
+    # 3 Z: ammo bunker −1, battery 0, observation / AA deck +1
+    levels_meta = {
+        -1: ('foothills_pko_m1.yml', 'Foothills PKO −1'),
+        1: ('foothills_pko_p1.yml', 'Foothills PKO +1'),
+    }
     seed = 202612106
     ambient = '#C0A878FF'
 
@@ -485,6 +581,13 @@ class FoothillsPko(BaseSector):
                          lights='Poweredlight')
         for x in range(x0 + 4, x0 + 14, 3):
             self.lv_ent(-1, 'Rack', x, y0 + 12)
+        # +1 observation / AA gallery over battery roof
+        self.ladder(x0 + 12, y0 + 6, 0, 1)
+        self.lv_building(1, x0 + 2, y0 + 2, x1 - 2, y1 - 2, 'WallReinforced', 'FloorDark',
+                         windows=[(x0 + 8, y1 - 2), (x0 + 16, y1 - 2), (x0 + 24, y1 - 2)])
+        self.lv_ent(1, 'ComputerRadar', x0 + 10, y1 - 4)
+        self.lv_ent(1, 'ChairOfficeDark', x0 + 10, y1 - 5)
+        self.lv_ent(1, 'DHHeavyGunBreech400', x0 + 20, y0 + 10, tb.R90)
         self.lz(-28, -20, 'LZ Foothills', clear=8)
         self.ent('DHSpawnPointRepublicAntiAir', x0 + 6, y0 + 4, free=True)
         self.ent('DHSpawnPointRepublicInfantry', x0 + 10, y0 + 4, free=True)
@@ -495,7 +598,7 @@ class FoothillsPko(BaseSector):
         self.pko_battery()
         self.tunnels(GRAPH['FoothillsPko'])
         self.markers_common('DHWarpPointFoothillsPko', 'DHSectorFoothillsPko', 0, 0)
-        self.scrub_desert(n=140)
+        self.scrub_desert(n=320)
         self.edge()
 
 
@@ -504,7 +607,9 @@ class Mountains(BaseSector):
     sector_id = 'Mountains'
     folder = 'Mountains'
     surface_name = 'mountains.yml'
+    # 5 Z: cave −2/−1, surface 0, observation +1/+2
     levels_meta = {
+        -2: ('mountains_m2.yml', 'Mountains −2'),
         -1: ('mountains_m1.yml', 'Mountains −1'),
         1: ('mountains_p1.yml', 'Mountains +1'),
         2: ('mountains_p2.yml', 'Mountains +2'),
@@ -565,11 +670,20 @@ class Mountains(BaseSector):
                              windows=[(-4, 32), (0, 32), (4, 32)])
         self.lv_ent(2, 'ComputerRadar', 4, 30)
         self.lv_ent(2, 'ChairOfficeDark', 4, 29)
-        # cave −1 under plateau
-        self.ladder(6, -6, -1, 0)
-        self.lv_building(-1, -12, -12, 12, 8, 'WallRockSand', 'FloorAsteroidSand',
-                         doors=[(0, -12, 'AirlockGlass')], lights='AlwaysPoweredWallLight')
-        self.scatter(['RMCBarrelBlack', 'CrateGenericSteel'], -8, -8, 8, 4, 6)
+        # cave −1 under plateau + deeper −2 grotto (5 Z total with +1/+2)
+        self.ladder(6, -6, -2, 0)
+        self.lv_building(-1, -16, -14, 16, 10, 'WallRockSand', 'FloorAsteroidSand',
+                         doors=[(0, -14, 'AirlockGlass')], lights='AlwaysPoweredWallLight')
+        self.scatter(['RMCBarrelBlack', 'CrateGenericSteel'], -10, -10, 10, 6, 10)
+        # second cave mouth NE of plateau
+        self.lv_building(-1, 20, 8, 40, 28, 'WallRock', 'FloorAsteroidSand',
+                         doors=[(20, 18, 'AirlockGlass')], lights='AlwaysPoweredWallLight')
+        self.ladder(24, 18, -1, 0)
+        self.lv_building(-2, -10, -10, 10, 6, 'WallRockSand', 'FloorAsteroidSand',
+                         doors=[(0, -10, 'AirlockGlass')], lights='AlwaysPoweredWallLight')
+        for proto, dx, dy in (('Girder', -4, 0), ('Girder', 4, 2), ('RMCBarrelFire', 0, 2),
+                              ('RMCBoulderLarge', 6, -2), ('CrateGenericSteel', -6, 2)):
+            self.lv_ent(-2, proto, dx, dy)
         self.ent('DHSpawnPointRepublicInfantry', -4, 24, free=True)
         self.ent('DHSpawnPointRepublicInfantry', 4, 24, free=True)
 
