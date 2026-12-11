@@ -137,6 +137,8 @@
   - { id: interceptor-missiles, proto: DHSupplyCrateInterceptorMissiles, category: dh-supply-category-air-defence, initial: 2, refill: 1, max: 4 }
   - { id: shells-300, proto: DHSupplyCrateShells300, category: dh-supply-category-naval, initial: 2, refill: 1, max: 4 }
   - { id: shells-570, proto: DHSupplyCrateShells570, category: dh-supply-category-naval, initial: 1, refill: 1, max: 3 }
+  # Запасной излучатель щита: один на трюм, без наращивания при рестоке (дорогая naval-секция, 100 очков).
+  - { id: shield-emitter, proto: DHSupplyCrateShieldEmitter, category: dh-supply-category-naval, initial: 1, refill: 0, max: 1 }
   - { id: aircraft-bombs-he, proto: DHSupplyCrateAircraftBombsHE, category: dh-supply-category-aviation, initial: 2, refill: 1, max: 4 }
   - { id: aircraft-bombs-area, proto: DHSupplyCrateAircraftBombsArea, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 3 }
   - { id: aircraft-bombs-magnesium, proto: DHSupplyCrateAircraftBombsMagnesium, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }

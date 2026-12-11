@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2026 08:00:00
-  entityCount: 4127
+  entityCount: 4134
 maps: []
 grids:
 - 1
@@ -22410,4 +22410,52 @@ entities:
     - type: Transform
       pos: 30.5,-133.5
       parent: 1
-...
+- proto: DHComputerShipShield
+  entities:
+  - uid: 4128
+    components:
+    - type: Transform
+      pos: 14.5,-128.5
+      parent: 1
+- proto: DHShipShieldGenerator
+  entities:
+  - uid: 4129
+    components:
+    - type: Transform
+      pos: 11.5,-130.5
+      parent: 1
+- proto: DHShipShieldGeneratorStern
+  entities:
+  - uid: 4130
+    components:
+    - type: Transform
+      pos: 15.5,-130.5
+      parent: 1
+- proto: DHShipShieldGeneratorPort
+  entities:
+  - uid: 4131
+    components:
+    - type: Transform
+      pos: 11.5,-126.5
+      parent: 1
+- proto: DHShipShieldGeneratorStarboard
+  entities:
+  - uid: 4132
+    components:
+    - type: Transform
+      pos: 15.5,-126.5
+      parent: 1
+- proto: DHShipShieldGeneratorDorsal
+  entities:
+  - uid: 4133
+    components:
+    - type: Transform
+      pos: 12.5,-130.5
+      parent: 1
+- proto: DHShipShieldGeneratorVentral
+  entities:
+  - uid: 4134
+    components:
+    - type: Transform
+      pos: 14.5,-130.5
+      parent: 1
