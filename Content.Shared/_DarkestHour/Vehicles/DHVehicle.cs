@@ -2,7 +2,9 @@ using Content.Shared._DarkestHour.Supply;
 using System.Numerics;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared.Actions;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.DoAfter;
+using Content.Shared.Examine;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -80,6 +82,18 @@ public sealed partial class DHVehicleComponent : Component
     [DataField]
     public EntProtoId SmokeAction = "DHActionVehicleSmoke";
 
+    /// <summary>Бортовой EW suite (LWR + авто-дым): ставится Support-модулем.</summary>
+    [ViewVariables]
+    public bool EwSuite;
+
+    /// <summary>Сектор LWR от носа машины, градусов в обе стороны.</summary>
+    [DataField]
+    public float EwLwrHalfAngle = 60f;
+
+    /// <summary>Дальность LWR, метров.</summary>
+    [DataField]
+    public float EwLwrRange = 40f;
+
     /// <summary>Слои спрайта, которые поворачиваются вместе с башней.</summary>
     [DataField]
     public List<string> TurretLayers = new() { "turret", "primary" };
@@ -146,6 +160,45 @@ public sealed partial class DHVehicleComponent : Component
 
     [DataField]
     public EntProtoId LockAction = "DHActionVehicleLock";
+
+    // ---------------------------------------------------------------- топливо (Siege P2b: как у авиации)
+
+    /// <summary>
+    /// Машина ест WeldingFuel из раствора корпуса (решение автора, осада п. 10): расход при работающем двигателе;
+    /// пустой бак — глохнет. Лодки без топлива.
+    /// </summary>
+    [DataField]
+    public bool UsesFuel;
+
+    [DataField]
+    public string FuelSolution = "fuel";
+
+    [DataField]
+    public ProtoId<ReagentPrototype> FuelReagent = "WeldingFuel";
+
+    /// <summary>Расход при работе двигателя на месте, ед./с; на ходу — × <see cref="FuelMoveMultiplier"/>.</summary>
+    [DataField]
+    public float FuelPerSecond = 0.08f;
+
+    [DataField]
+    public float FuelMoveMultiplier = 1.5f;
+
+    /// <summary>
+    /// Грузовик снабжения: рядом стоящая техника может заправиться из его бака (как из мирового WeldingFuelTank).
+    /// </summary>
+    [DataField]
+    public bool FuelCarrier;
+
+    /// <summary>Удар с кормы сильнее этого порога может пробить бак (утечка / пожар).</summary>
+    [DataField]
+    public float FuelLeakDamage = 35f;
+
+    /// <summary>Сколько топлива вытекает при пробитии бака за один крит.</summary>
+    [DataField]
+    public float FuelLeakAmount = 40f;
+
+    [ViewVariables]
+    public TimeSpan NextFuelWarning;
 
     /// <summary>Мест в машине (кресел в отсеке); когда все заняты, внутрь не залезть (сервер).</summary>
     [ViewVariables]
@@ -543,3 +596,10 @@ public sealed partial class DHBoatFoldDoAfterEvent : SimpleDoAfterEvent;
 
 [Serializable, NetSerializable]
 public sealed partial class DHBoatDeployDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>
+/// Raised from shared vehicle examine so server fuel (and other) systems can append without a second
+/// <see cref="ExaminedEvent"/> subscription on <see cref="DHVehicleComponent"/>.
+/// </summary>
+[ByRefEvent]
+public readonly record struct DHVehicleExaminedEvent(ExaminedEvent Args);

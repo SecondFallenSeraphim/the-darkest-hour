@@ -132,11 +132,14 @@
   - { id: steel, proto: CrateMaterialSteel, category: dh-supply-category-engineering, initial: 2, refill: 1, max: 4 }
   - { id: plasteel, proto: CrateMaterialPlasteel, category: dh-supply-category-engineering, initial: 1, refill: 1, max: 2 }
   - { id: fusion-fuel, proto: DHCrateFusionFuel, category: dh-supply-category-engineering, initial: 1, refill: 1, max: 2 }
+  - { id: vehicle-fuel, proto: DHCrateVehicleFuel, category: dh-supply-category-engineering, initial: 2, refill: 1, max: 4 } # канистры для техники (P2b)
   - { id: carrier-repair, proto: DHCrateCarrierRepair, category: dh-supply-category-engineering, initial: 2, refill: 1, max: 4 }
   - { id: parachutes, proto: DHCrateParachutes, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
   - { id: interceptor-missiles, proto: DHSupplyCrateInterceptorMissiles, category: dh-supply-category-air-defence, initial: 2, refill: 1, max: 4 }
   - { id: shells-300, proto: DHSupplyCrateShells300, category: dh-supply-category-naval, initial: 2, refill: 1, max: 4 }
   - { id: shells-570, proto: DHSupplyCrateShells570, category: dh-supply-category-naval, initial: 1, refill: 1, max: 3 }
+  # Запасной излучатель щита: один на трюм, без наращивания при рестоке (дорогая naval-секция, 100 очков).
+  - { id: shield-emitter, proto: DHSupplyCrateShieldEmitter, category: dh-supply-category-naval, initial: 1, refill: 0, max: 1 }
   - { id: aircraft-bombs-he, proto: DHSupplyCrateAircraftBombsHE, category: dh-supply-category-aviation, initial: 2, refill: 1, max: 4 }
   - { id: aircraft-bombs-area, proto: DHSupplyCrateAircraftBombsArea, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 3 }
   - { id: aircraft-bombs-magnesium, proto: DHSupplyCrateAircraftBombsMagnesium, category: dh-supply-category-aviation, initial: 1, refill: 1, max: 2 }
@@ -162,6 +165,8 @@
   - { id: camo-generator, proto: DHSupplyCrateCamoGenerator, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
   - { id: camo-modules, proto: DHSupplyCrateCamoModules, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
   - { id: em-jammers, proto: DHSupplyCrateEMJammers, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
+  # Мачты связи секторов (2026-12-10): Империи несколько в карго.
+  - { id: comms-masts, proto: DHSupplyCrateCommsMastsEmpire, category: dh-supply-category-misc, initial: 2, refill: 1, max: 4 }
 
 - type: dhSupplyCatalog
   id: DHSupplyRepublic
@@ -295,6 +300,7 @@
   - { id: steel, proto: CrateMaterialSteel, category: dh-supply-category-engineering, initial: 2, refill: 1, max: 4 }
   - { id: plasteel, proto: CrateMaterialPlasteel, category: dh-supply-category-engineering, initial: 1, refill: 1, max: 2 }
   - { id: fusion-fuel, proto: DHCrateFusionFuel, category: dh-supply-category-engineering, initial: 1, refill: 1, max: 2 }
+  - { id: vehicle-fuel, proto: DHCrateVehicleFuel, category: dh-supply-category-engineering, initial: 2, refill: 1, max: 4 } # канистры для техники (P2b)
   - { id: interceptor-missiles, proto: DHSupplyCrateInterceptorMissiles, category: dh-supply-category-air-defence, initial: 2, refill: 1, max: 4 }
   - { id: flak-30, proto: DHSupplyCrateFlak30, category: dh-supply-category-air-defence, initial: 2, refill: 1, max: 4 }
   - { id: manpads, proto: DHSupplyCrateManpads, category: dh-supply-category-air-defence, initial: 2, refill: 0, max: 2 }
@@ -310,3 +316,48 @@
   - { id: camo-generator, proto: DHSupplyCrateCamoGenerator, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
   - { id: camo-modules, proto: DHSupplyCrateCamoModules, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
   - { id: em-jammers, proto: DHSupplyCrateEMJammers, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }
+
+# --- Экспедиционный Корпус ОНК (анти-Растар, 2026-12-11) ---
+# Тот же контур, что у Империи/Республики: запас + пополнение раздела за ОК, закрытие позиций древом.
+- type: dhSupplyCatalog
+  id: DHSupplyExpedition
+  faction: Expedition
+  startPoints: 8000
+  restocks:
+  - { category: dh-supply-category-ammo, price: 40 }
+  - { category: dh-supply-category-medical, price: 40 }
+  - { category: dh-supply-category-engineering, price: 40 }
+  - { category: dh-supply-category-misc, price: 25 }
+  - { category: dh-supply-category-vehicles, price: 150 }
+  - { category: dh-cargo-category-ek-gear, price: 50 }
+  - { category: dh-cargo-category-ek-armor, price: 80 }
+  entries:
+  # База со старта
+  - { id: ras, proto: DHEKCrateRAS, category: dh-supply-category-ammo, initial: 3, refill: 2, max: 6 }
+  - { id: cln, proto: DHEKCrateCLN, category: dh-supply-category-ammo, initial: 3, refill: 2, max: 6 }
+  - { id: pistol-ammo, proto: DHEKCratePistolAmmo, category: dh-supply-category-ammo, initial: 2, refill: 1, max: 4 }
+  - { id: medical, proto: DHEKCrateMedical, category: dh-supply-category-medical, initial: 3, refill: 2, max: 6 }
+  - { id: fortification, proto: DHEKCrateFortification, category: dh-supply-category-engineering, initial: 2, refill: 1, max: 4 }
+  - { id: steel, proto: CrateMaterialSteel, category: dh-supply-category-engineering, initial: 2, refill: 1, max: 4 }
+  - { id: field, proto: DHEKCrateField, category: dh-cargo-category-ek-gear, initial: 2, refill: 1, max: 4 }
+  - { id: rations, proto: DHEKCrateRations, category: dh-cargo-category-ek-gear, initial: 2, refill: 1, max: 4 }
+  - { id: vests, proto: DHEKCrateVests, category: dh-cargo-category-ek-gear, initial: 2, refill: 1, max: 4 }
+  # Через древо
+  - { id: ras-drums, proto: DHEKCrateRASDrums, category: dh-supply-category-ammo, initial: 2, refill: 1, max: 4 }
+  - { id: mg-ammo, proto: DHEKCrateMGAmmo, category: dh-supply-category-ammo, initial: 2, refill: 1, max: 4 }
+  - { id: heavy-ammo, proto: DHEKCrateHeavyAmmo, category: dh-supply-category-ammo, initial: 1, refill: 1, max: 3 }
+  - { id: napalm, proto: DHEKCrateNapalm, category: dh-supply-category-ammo, initial: 2, refill: 1, max: 4 }
+  - { id: fuel, proto: DHEKCrateFuel, category: dh-supply-category-ammo, initial: 2, refill: 1, max: 4 }
+  - { id: grenades, proto: DHEKCrateGrenades, category: dh-supply-category-ammo, initial: 2, refill: 1, max: 4 }
+  - { id: demolition, proto: DHEKCrateDemolition, category: dh-supply-category-ammo, initial: 1, refill: 1, max: 3 }
+  - { id: surgery, proto: DHEKCrateSurgery, category: dh-supply-category-medical, initial: 1, refill: 1, max: 3 }
+  - { id: combat-stims, proto: DHCrateCombatStims, category: dh-supply-category-medical, initial: 1, refill: 1, max: 2 }
+  - { id: cbrn, proto: DHEKCrateCBRN, category: dh-cargo-category-ek-gear, initial: 1, refill: 1, max: 3 }
+  - { id: rifles, proto: DHEKCrateRifles, category: dh-cargo-category-ek-gear, initial: 1, refill: 1, max: 3 }
+  - { id: attachments, proto: DHEKCrateAttachments, category: dh-cargo-category-ek-gear, initial: 1, refill: 1, max: 3 }
+  - { id: armor-mb4, proto: DHEKCrateMB4, category: dh-cargo-category-ek-armor, initial: 2, refill: 0, max: 2 }
+  - { id: armor-mb4l, proto: DHEKCrateMB4L, category: dh-cargo-category-ek-armor, initial: 1, refill: 0, max: 1 }
+  - { id: armor-mb4t, proto: DHEKCrateMB4T, category: dh-cargo-category-ek-armor, initial: 1, refill: 0, max: 1 }
+  - { id: afv-pamphlets, proto: DHEKCrateAfvPamphlets, category: dh-supply-category-vehicles, initial: 1, refill: 1, max: 2 }
+  - { id: colonial-tank, proto: DHVehicleDropPalletTankExpedition, category: dh-supply-category-vehicles, initial: 1, refill: 0, max: 1 }
+  - { id: pamphlets, proto: DHCrateSkillPamphlets, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }

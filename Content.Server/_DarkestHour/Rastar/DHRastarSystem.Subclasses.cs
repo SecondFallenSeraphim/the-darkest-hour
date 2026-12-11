@@ -366,7 +366,7 @@ public sealed partial class DHRastarSystem
         foreach (var mob in _subclassTargets)
         {
             if (mob.Owner == ent.Owner || HasComp<DHRastarComponent>(mob) || !_mobState.IsAlive(mob) ||
-                _standing.IsDown(mob))
+                _standing.IsDown(mob.Owner))
                 continue;
             crowd = true;
             break;

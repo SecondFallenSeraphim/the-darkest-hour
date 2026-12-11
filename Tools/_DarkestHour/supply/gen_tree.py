@@ -35,8 +35,9 @@ n('DHNodeEmpireHeavyFighter',E,b,4,1,250,'heavy-fighter','Тяжёлый ист�
 b='vehicles'
 n('DHNodeEmpireHumvee',E,b,1,0,100,'humvee','Хамви','Лёгкая машина с пулемётом в турели: приходит в трюм лёгкого лифта техники.','Humvee','A light vehicle with a turret machine gun: delivered to the light vehicle lift hold.',unlocks=['humvee'])
 n('DHNodeEmpireArmor',E,b,1,1,70,'armor','Бронекомплекты МБ-3Р','Два комплекта модульной брони МБ-3Р.','MB-3R armour kits','Two MB-3R modular armour kits.',unlocks=['armor-mb3r'])
-n('DHNodeEmpireTank',E,b,2,0,160,'tank','Танк','Танк в трюме тяжёлого лифта можно поднимать.','Tank','The tank in the heavy lift hold can be raised.',requires=['DHNodeEmpireHumvee'],equipment=['DHVehicleDropPalletTankEmpire'])
+n('DHNodeEmpireTank',E,b,2,0,160,'tank','Обвесы танка','Премиум-модули имперского танка: 30-мм автопушка, огнемёт DRG, ПТУР TOW, гранатомёт, сенсорный блок, форсаж и артиллерийский прицел. Танк в трюме доступен со старта со стоковым орудием, куполом и дымом.','Tank modules','Premium Imperial tank modules: 30 mm autocannon, DRG flamer, TOW, grenade launcher, sensor array, overdrive and artillery sight. The tank itself is available from round start with the stock gun, cupola and smoke.',requires=['DHNodeEmpireHumvee'],hardpoints=['DHHardpointTankEmpireAutocannon','DHHardpointTankEmpireFlamer','DHHardpointTankEmpireTOW','DHHardpointTankEmpireGrenadeLauncher','DHHardpointTankSensorArray','DHHardpointTankOverdrive','DHHardpointTankArtilleryModule'])
 n('DHNodeEmpireRiver',E,b,2,1,60,'river','Переправы и укрепления','Понтоны, надувные лодки и складные баррикады.','Crossings and barricades','Pontoons, inflatable boats and folding barricades.',requires=['DHNodeEmpireArmor'],unlocks=['pontoons','boats','folding-barricades'])
+n('DHNodeEmpireApcModules',E,b,2,2,100,'apc-modules','Обвесы БТР','Премиум-модули IM-30: вертикальная пусковая VLS и курсовое орудие вместо коаксиального пулемёта.','APC modules','Premium IM-30 modules: the VLS vertical launcher and the bow gun in place of the coaxial machine gun.',requires=['DHNodeEmpireHumvee'],hardpoints=['DHHardpointIM30VLS','DHHardpointIM30BowGun'])
 n('DHNodeEmpireHeavyInfantry',E,b,3,0,150,'heavy-infantry','Тяжёлая пехота','Доктрина десанта: «Молотобоец», импланты и протезы.','Heavy infantry','Landing doctrine: the Hammerer kit, implants and prosthetics.',requires=['DHNodeEmpireRiver'],exclusive='empire-landing',unlocks=['armor-molotoboets','implants','prosthetics'])
 n('DHNodeEmpireAirmobile',E,b,3,1,150,'airmobile','Аэромобильность','Доктрина десанта: техника на 50% дешевле в пополнении, лифты на 30% быстрее.','Air mobility','Landing doctrine: vehicle restocks cost 50% less, lifts are 30% faster.',requires=['DHNodeEmpireRiver'],exclusive='empire-landing',discount=0.5,discountCategory=CAT+'vehicles',elevatorTime=0.7)
 b='recon'
@@ -69,8 +70,9 @@ n('DHNodeRepublicAntiTank',R,b,3,1,150,'anti-tank','Противотанкова
 b='vehicles'
 n('DHNodeRepublicHumvee',R,b,1,0,100,'humvee','Хамви','Лёгкая машина с пулемётом в турели: приходит в трюм лёгкого лифта техники.','Humvee','A light vehicle with a turret machine gun: delivered to the light vehicle lift hold.',unlocks=['humvee'])
 n('DHNodeRepublicArmor',R,b,1,1,70,'armor','Бронекомплекты МБ-3Р','Два комплекта модульной брони МБ-3Р.','MB-3R armour kits','Two MB-3R modular armour kits.',unlocks=['armor-mb3r'])
-n('DHNodeRepublicTank',R,b,2,0,160,'tank','Танк','Танк в трюме тяжёлого лифта можно поднимать.','Tank','The tank in the heavy lift hold can be raised.',requires=['DHNodeRepublicHumvee'],equipment=['DHVehicleDropPalletTankRepublic'])
+n('DHNodeRepublicTank',R,b,2,0,160,'tank','Обвесы танка','Премиум-модули танков Республики: рельсотрон, ПТУР HJ-35, сенсорный блок, форсаж и артиллерийский прицел. Танк в трюме доступен со старта со стоковым орудием, коаксом и дымом.','Tank modules','Premium Republic tank modules: railgun, HJ-35 ATGM, sensor array, overdrive and artillery sight. The tank itself is available from round start with the stock gun, coax and smoke.',requires=['DHNodeRepublicHumvee'],hardpoints=['DHHardpointTankRepublicRailgun','DHHardpointTankRepublicHJ35','DHHardpointTankSensorArray','DHHardpointTankOverdrive','DHHardpointTankArtilleryModule'])
 n('DHNodeRepublicMedicine',R,b,2,1,80,'medicine','Протезирование','Протезы для раненых.','Prosthetics','Prosthetics for the wounded.',requires=['DHNodeRepublicArmor'],unlocks=['prosthetics'])
+n('DHNodeRepublicApcModules',R,b,2,2,100,'apc-modules','Обвесы БТР','Премиум-модули RAM-45: миниган и курсовой ПТУР HJ-35 вместо штатных орудий.','APC modules','Premium RAM-45 modules: the rotary machine gun and the hull HJ-35 launcher in place of the stock guns.',requires=['DHNodeRepublicHumvee'],hardpoints=['DHHardpointRAM45Minigun','DHHardpointRAM45HJ35'])
 n('DHNodeRepublicHeavyInfantry',R,b,3,0,150,'heavy-infantry','Тяжёлая пехота','Доктрина гарнизона: «Молотобоец» и импланты.','Heavy infantry','Garrison doctrine: the Hammerer kit and implants.',requires=['DHNodeRepublicMedicine'],exclusive='republic-garrison',unlocks=['armor-molotoboets','implants'])
 n('DHNodeRepublicFieldHospital',R,b,3,1,150,'field-hospital','Полевой госпиталь','Доктрина гарнизона: медицинское снабжение на 50% дешевле, доход очков на 10% выше.','Field hospital','Garrison doctrine: medical restocks 50% cheaper, command point income 10% higher.',requires=['DHNodeRepublicMedicine'],exclusive='republic-garrison',discount=0.5,discountCategory=CAT+'medical',incomeBonus=0.1)
 b='recon'
@@ -100,7 +102,7 @@ for fac,title in [(E,'Империя'),(R,'Республика')]:
             if x['slot']: L.append(f"  slot: {x['slot']}")
             L.append(f"  cost: {x['cost']}")
             f=x['f']
-            for k in ('requires','requiresAny','unlocks','equipment'):
+            for k in ('requires','requiresAny','unlocks','equipment','hardpoints'):
                 if f.get(k): L.append(f"  {k}: [ {', '.join(f[k])} ]")
             for k in ('exclusive','discountCategory'):
                 if f.get(k): L.append(f"  {k}: {f[k]}")
@@ -115,8 +117,9 @@ head='''# DarkestHour: древо командования «Осады» (пл�
 # командование за очки командования на компьютере штаба (DHComputerCommandTree*). У стороны 4–5 веток по ступеням:
 # 1–2 — базовые узлы, 3 — доктрина (exclusive: из пары открывается один), 4 — вершина (requires из другой ветки и
 # requiresAny — любая доктрина ветки). Узел даёт позиции каталога (unlocks), машины (equipment: самолёты авиалифта,
-# поддоны техники в трюме), пассивные бонусы (incomeBonus, maxBonus, elevatorTime, discount). Со старта открыто только
-# базовое снабжение: всё, что указано в unlocks, закрыто до узла. Сгенерировано: Tools/_DarkestHour/supply/gen_tree.py.
+# поддоны техники в трюме), обвесы техники (hardpoints), пассивные бонусы (incomeBonus, maxBonus, elevatorTime,
+# discount). Со старта открыто только базовое снабжение: всё, что указано в unlocks/equipment/hardpoints, закрыто до
+# узла. Танк со старта; премиум-обвесы — через узлы ветки техники. Сгенерировано: Tools/_DarkestHour/supply/gen_tree.py.
 # Код — DHCommandPointsSystem.
 
 '''

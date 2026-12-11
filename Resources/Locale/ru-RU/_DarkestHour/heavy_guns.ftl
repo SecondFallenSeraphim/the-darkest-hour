@@ -30,12 +30,17 @@ dh-heavy-gun-report-intercepted = Снаряд перехвачен ПВО пр�
 dh-heavy-gun-report-impact = Разрыв в точке {$x}, {$y}.
 dh-heavy-gun-report-miss = Промах: снаряд прошёл мимо корабля.
 dh-heavy-gun-report-hit = Попадание по кораблю!
+dh-heavy-gun-report-hit-burn = Попадание по кораблю! Перегрузка щита сожгла излучатель.
+dh-heavy-gun-report-shielded = Снаряд поглощён энергетическим щитом корабля.
+dh-heavy-gun-report-shielded-burn = Снаряд поглощён щитом — излучатель сгорел от перегрузки.
 dh-heavy-gun-no-targets = Кораблей на орбите в зоне досягаемости нет.
 dh-heavy-gun-targets-found = Кораблей на орбите в зоне досягаемости: {$count}.
 dh-heavy-gun-not-on-surface = Компьютер не на поверхности мира: ПКО стреляет только с земли.
 dh-heavy-gun-no-bodies = Внизу в пределах {$range} нет мира с известными координатами поверхности.
 dh-heavy-gun-bodies-found = Выберите мир и координаты на его поверхности.
+dh-heavy-gun-bodies-orbit = Орбита λ={$longitude}°, дуга покрытия {$arc}°. Цель должна лежать в этой дуге.
 dh-heavy-gun-not-in-orbit = Корабль не на орбите мира: корабельная артиллерия стреляет только с орбиты.
+dh-heavy-gun-orbit-out-of-arc = Цель вне дуги покрытия орбиты авианосца. Смените долготу манёвром.
 
 dh-heavy-gun-ui-title = Управление огнём
 dh-heavy-gun-ui-guns = Орудие
@@ -92,6 +97,7 @@ dh-mortar-ui-aim = Навести миномёт
 dh-mortar-ui-marks = Лазерные метки в зоне досягаемости
 dh-mortar-ui-mark = Метка {$code}: ({$x}, {$y}), {$distance} м
 dh-mortar-ui-no-marks = Лазерных меток поблизости нет.
+dh-mortar-same-sector-only = Миномёт бьёт только по своему сектору — в соседний нужна полевая пушка.
 
 ## Infantry guns
 dh-field-gun-wrong-caliber = Эта пушка принимает снаряды {$caliber} мм.
@@ -115,6 +121,15 @@ dh-field-gun-ui-limits = Сейчас {$current}° / {$elevation}°. Гориз�
 dh-field-gun-ui-set = Навести
 dh-field-gun-ui-mode-direct = Прямая наводка: снаряд летит прямо и бьёт в первое препятствие.
 dh-field-gun-ui-mode-indirect = Навесной огонь: снаряд перелетает препятствия и падает на расчётной дальности.
+dh-field-gun-ui-mode-direct-sector = Прямая в соседний сектор: снаряд map-hop через тоннель.
+dh-field-gun-ui-mode-indirect-sector = Навес в соседний сектор: удар по соседней карте (ImpactPoint).
+dh-field-gun-ui-sector = Целевой сектор
+dh-field-gun-ui-sector-local = Этот сектор
+dh-field-gun-ui-mark-sector = Метка {$code} ({$sector}): {$distance} м, горизонт {$azimuth}°
+dh-field-gun-sector-not-adjacent = {$sector} не соседний — полевая пушка бьёт только в смежный сектор.
+dh-field-gun-sector-no-graph = Граф секторов не загружен — огонь только по этой карте.
+dh-field-gun-sector-map-missing = У соседнего сектора {$sector} ещё нет карты.
+dh-field-gun-sector-no-canister = Картечью в другой сектор стрелять нельзя.
 dh-field-gun-ui-range = Расчётная дальность заряженного снаряда: {$range} м.
 dh-field-gun-ui-range-unknown = Зарядите снаряд, чтобы увидеть дальность.
 dh-field-gun-ui-fire = ОГОНЬ
@@ -162,3 +177,11 @@ dh-field-gun-ui-map-outside = Точка вне сектора обстрела 
 dh-field-gun-ui-map-load = Зарядите снаряд: от него зависит дальность. Выставлен только горизонт.
 dh-field-gun-ui-map-range = {$distance} м — не достать (до {$max} м).
 dh-field-gun-ui-map-solution = {$distance} м: горизонт {$azimuth}°, возвышение {$elevation}°.
+
+## Оверлей снарядов на карте системы (авианосец Осады)
+cmd-dhmapshell-desc = Создаёт предсказанный снаряд и траекторию на карте системы / разрыва / марша (тест; без урона).
+cmd-dhmapshell-help = Использование: dhmapshell [секунды] (по умолчанию 20, макс. 600). Нужна активная орбита кампании Осады.
+cmd-dhmapshell-done = Снаряд #{$id} на карте системы на {$seconds} с ({$system}). Откройте консоль разрыва или марша, чтобы увидеть след.
+cmd-dhmapshell-no-campaign = Нет активной орбиты кампании Осады для прицеливания.
+cmd-dhmapshell-no-system = Нет прототипа звёздной системы кампании.
+cmd-dhmapshell-no-body = У кампании нет небесного тела для цели.

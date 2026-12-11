@@ -204,6 +204,19 @@ public sealed class DHPocketScanEvent(Vector2 direction, float strength, int dis
 
 #region Пост РЭР
 
+/// <summary>
+/// Уровень помех зоны РЭБ (MVP углубления 2026-12-10): RadioOnly глушит рации; RadarNoise портит блитпы РЛС;
+/// HardJam — как прежний бинарный jam (слепит РЛС и бьёт по проводному ПТУР).
+/// </summary>
+[Serializable, NetSerializable]
+public enum DHJamTier : byte
+{
+    None = 0,
+    RadioOnly = 1,
+    RadarNoise = 2,
+    HardJam = 3,
+}
+
 /// <summary>Что умеет пост РЭР.</summary>
 [Flags, Serializable, NetSerializable]
 public enum DHEWAbility : ushort
@@ -278,8 +291,17 @@ public sealed partial class DHEWConsoleComponent : Component
     [DataField]
     public float DesignateCost = 10f;
 
+    /// <summary>Стоимость HardJam (полная зона как раньше).</summary>
     [DataField]
     public float JamCost = 40f;
+
+    /// <summary>Стоимость мягкого RadioOnly.</summary>
+    [DataField]
+    public float JamRadioCost = 20f;
+
+    /// <summary>Стоимость RadarNoise.</summary>
+    [DataField]
+    public float JamNoiseCost = 30f;
 
     [DataField]
     public float DecoyCost = 20f;
@@ -314,6 +336,10 @@ public sealed partial class DHEWConsoleComponent : Component
 
     [ViewVariables]
     public TimeSpan NextPassive;
+
+    /// <summary>Выбранный уровень РЭБ перед постановкой зоны (цикл Radio → Noise → Hard).</summary>
+    [ViewVariables]
+    public DHJamTier SelectedJamTier = DHJamTier.HardJam;
 
     /// <summary>Журнал поста (последние записи сверху).</summary>
     [ViewVariables]
@@ -356,7 +382,12 @@ public sealed class DHEWConsoleState : BoundUserInterfaceState
     public float PointDrain;
     public float DesignateCost;
     public float JamCost;
+    public float JamRadioCost;
+    public float JamNoiseCost;
     public float DecoyCost;
+
+    /// <summary>Выбранный уровень РЭБ для кнопки Jam.</summary>
+    public DHJamTier SelectedJamTier = DHJamTier.HardJam;
 
     public List<string> Log = new();
 }
@@ -377,5 +408,9 @@ public sealed class DHEWPassiveMessage(bool enabled) : BoundUserInterfaceMessage
 {
     public readonly bool Enabled = enabled;
 }
+
+/// <summary>Цикл выбранного уровня РЭБ: RadioOnly → RadarNoise → HardJam.</summary>
+[Serializable, NetSerializable]
+public sealed class DHEWJamTierMessage : BoundUserInterfaceMessage;
 
 #endregion

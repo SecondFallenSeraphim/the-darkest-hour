@@ -209,6 +209,15 @@
 
 - type: entity
   parent: DHVehicleTurretWreckBase
+  id: DHVehicleTurretWreckTankExpedition
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/tank.rsi
+    state: damaged_turret
+    color: "#7a7a7a"
+
+- type: entity
+  parent: DHVehicleTurretWreckBase
   id: DHVehicleTurretWreckIM30
   components:
   - type: Sprite

@@ -55,6 +55,7 @@ public sealed partial class DHScanSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private DHCarrierDecksSystem _carrierDecks = default!;
+    [Dependency] private DHCarrierOrbitSystem _carrierOrbit = default!;
     [Dependency] private DHCelestialSystem _celestial = default!;
     [Dependency] private DHElectronicWarfareSystem _ew = default!;
     [Dependency] private DHCamoFieldSystem _fields = default!;
@@ -186,6 +187,7 @@ public sealed partial class DHScanSystem : EntitySystem
             subs.Event<DHEWActionMessage>(OnAction);
             subs.Event<DHEWStopPointMessage>(OnStopPoint);
             subs.Event<DHEWPassiveMessage>(OnPassive);
+            subs.Event<DHEWJamTierMessage>(OnJamTier);
             subs.Event<DHTacticalMapRequestMessage>(OnTerrainRequest);
         });
     }
@@ -245,7 +247,29 @@ public sealed partial class DHScanSystem : EntitySystem
         if (damaged)
             status += "\n" + Loc.GetString("dh-ew-status-damaged");
 
+        if (Transform(ent).GridUid is { } ewGrid &&
+            HasComp<DHAssaultCarrierComponent>(_carrierDecks.HullOf(ewGrid)) &&
+            _carrierOrbit.TryGetOrbit(out var ewOrbit))
+        {
+            status += "\n" + Loc.GetString("dh-ew-status-orbit-arc",
+                ("longitude", DHCarrierOrbitMath.ToDegrees(ewOrbit.OrbitAngle).ToString("0")),
+                ("arc", (DHCarrierOrbitMath.ToDegrees(ewOrbit.CoverageHalfAngle) * 2f).ToString("0")));
+        }
+
         return new Situation(surface, _ew.Ground(surface), side, atmosphere, damaged, status);
+    }
+
+    /// <summary>РЭБ с авианосца: точка в покрытии орбиты. Пост без орбиты (Республика у РЛС) — всегда ок.</summary>
+    private bool OrbitCoversPoint(EntityUid console, Vector2 surfacePoint)
+    {
+        if (!_carrierOrbit.HasLiveOrbit())
+            return true;
+
+        if (Transform(console).GridUid is not { } grid ||
+            !HasComp<DHAssaultCarrierComponent>(_carrierDecks.HullOf(grid)))
+            return true;
+
+        return _carrierOrbit.CoversSurfacePoint(surfacePoint);
     }
 
     /// <summary>Поверхность, которую видно с места поста: тело, в атмосфере которого висим, иначе любая в системе.</summary>
@@ -336,7 +360,8 @@ public sealed partial class DHScanSystem : EntitySystem
     /// <summary>
     /// Прочесать круг (или всю поверхность) и поставить отметки стороне. Возвращает строки отчёта.
     /// </summary>
-    private List<string> Sweep(Situation where, Mode mode, Vector2? center, float radius)
+    private List<string> Sweep(Situation where, Mode mode, Vector2? center, float radius,
+        EntityUid? orbitConsole = null)
     {
         var lines = new List<string>();
         if (where.Ground is not { } ground)
@@ -345,7 +370,17 @@ public sealed partial class DHScanSystem : EntitySystem
         var side = where.Side;
         var quality = QualityOf(mode, where);
 
-        bool InArea(Vector2 position) => center is not { } c || Vector2.Distance(c, position) <= radius;
+        bool InArea(Vector2 position)
+        {
+            if (center is { } c && Vector2.Distance(c, position) > radius)
+                return false;
+
+            // Широкий / точечный скан с авианосца: вне дуги орбиты не засекаем.
+            if (orbitConsole is { } console && !OrbitCoversPoint(console, position))
+                return false;
+
+            return true;
+        }
 
         // Глушилки в зоне скана: под ними — только «помехи».
         var jammed = new List<DHCamoFieldSystem.Field>();
@@ -736,7 +771,8 @@ public sealed partial class DHScanSystem : EntitySystem
                 if (!Spend(ent, comp.WideCost))
                     break;
 
-                var lines = Sweep(where, Mode.Wide, null, 0f);
+                // Широкий скан: с орбиты режем находки вне дуги покрытия (мягкий гейт долготы).
+                var lines = Sweep(where, Mode.Wide, null, 0f, ent);
                 var report = lines.Count == 0
                     ? Loc.GetString("dh-scan-report-empty")
                     : string.Join("; ", lines);
@@ -749,10 +785,17 @@ public sealed partial class DHScanSystem : EntitySystem
             }
             case DHEWAbility.Sector:
             {
+                if (!OrbitCoversPoint(ent, point))
+                {
+                    AddLog(ent, Loc.GetString("dh-ew-log-orbit-out-of-arc"));
+                    _popup.PopupEntity(Loc.GetString("dh-ew-orbit-out-of-arc"), ent, args.Actor);
+                    break;
+                }
+
                 if (!Spend(ent, comp.SectorCost))
                     break;
 
-                var lines = Sweep(where, Mode.Sector, point, comp.SectorRadius);
+                var lines = Sweep(where, Mode.Sector, point, comp.SectorRadius, ent);
                 AddLog(ent, Loc.GetString("dh-ew-log-sector", ("x", (int) point.X), ("y", (int) point.Y),
                     ("report", lines.Count == 0 ? Loc.GetString("dh-scan-report-empty") : string.Join("; ", lines))));
                 _audio.PlayPvs(ScanSound, ent.Owner);
@@ -762,31 +805,62 @@ public sealed partial class DHScanSystem : EntitySystem
             }
             case DHEWAbility.Point:
             {
+                if (!OrbitCoversPoint(ent, point))
+                {
+                    AddLog(ent, Loc.GetString("dh-ew-log-orbit-out-of-arc"));
+                    _popup.PopupEntity(Loc.GetString("dh-ew-orbit-out-of-arc"), ent, args.Actor);
+                    break;
+                }
+
                 if (comp.Point == null && !Spend(ent, comp.PointStartCost))
                     break;
 
                 comp.Point = point;
                 AddLog(ent, Loc.GetString("dh-ew-log-point", ("x", (int) point.X), ("y", (int) point.Y)));
-                Sweep(where, Mode.Point, point, comp.PointRadius);
+                Sweep(where, Mode.Point, point, comp.PointRadius, ent);
                 Detected(where, Mode.Point, point, comp.PointRadius);
                 WarnScanned(where, point, comp.PointRadius);
                 break;
             }
             case DHEWAbility.Designate:
+                if (!OrbitCoversPoint(ent, point))
+                {
+                    AddLog(ent, Loc.GetString("dh-ew-log-orbit-out-of-arc"));
+                    _popup.PopupEntity(Loc.GetString("dh-ew-orbit-out-of-arc"), ent, args.Actor);
+                    break;
+                }
+
                 Designate(ent, where, point);
                 break;
             case DHEWAbility.Jam:
             {
-                if (where.Side is not { } faction || !Spend(ent, comp.JamCost))
+                if (!OrbitCoversPoint(ent, point))
+                {
+                    AddLog(ent, Loc.GetString("dh-ew-log-orbit-out-of-arc"));
+                    _popup.PopupEntity(Loc.GetString("dh-ew-orbit-out-of-arc"), ent, args.Actor);
+                    break;
+                }
+
+                var tier = comp.SelectedJamTier <= DHJamTier.None ? DHJamTier.HardJam : comp.SelectedJamTier;
+                var jamCost = JamCostOf(comp, tier);
+                if (where.Side is not { } faction || !Spend(ent, jamCost))
                     break;
 
-                _ew.AddJam(faction, ground, point, comp.JamRadius, comp.JamTime);
+                _ew.AddJam(faction, ground, point, comp.JamRadius, comp.JamTime, tier);
                 AddLog(ent, Loc.GetString("dh-ew-log-jam", ("x", (int) point.X), ("y", (int) point.Y),
-                    ("seconds", (int) comp.JamTime.TotalSeconds)));
+                    ("seconds", (int) comp.JamTime.TotalSeconds),
+                    ("tier", Loc.GetString(JamTierLoc(tier)))));
                 break;
             }
             case DHEWAbility.Decoy:
             {
+                if (!OrbitCoversPoint(ent, point))
+                {
+                    AddLog(ent, Loc.GetString("dh-ew-log-orbit-out-of-arc"));
+                    _popup.PopupEntity(Loc.GetString("dh-ew-orbit-out-of-arc"), ent, args.Actor);
+                    break;
+                }
+
                 if (where.Side is not { } faction || !Spend(ent, comp.DecoyCost))
                     break;
 
@@ -825,6 +899,40 @@ public sealed partial class DHScanSystem : EntitySystem
         }
 
         UpdateUi(ent);
+    }
+
+    private void OnJamTier(Entity<DHEWConsoleComponent> ent, ref DHEWJamTierMessage args)
+    {
+        if ((ent.Comp.Abilities & DHEWAbility.Jam) == 0)
+            return;
+
+        ent.Comp.SelectedJamTier = ent.Comp.SelectedJamTier switch
+        {
+            DHJamTier.RadioOnly => DHJamTier.RadarNoise,
+            DHJamTier.RadarNoise => DHJamTier.HardJam,
+            _ => DHJamTier.RadioOnly,
+        };
+        UpdateUi(ent);
+    }
+
+    private static float JamCostOf(DHEWConsoleComponent comp, DHJamTier tier)
+    {
+        return tier switch
+        {
+            DHJamTier.RadioOnly => comp.JamRadioCost,
+            DHJamTier.RadarNoise => comp.JamNoiseCost,
+            _ => comp.JamCost,
+        };
+    }
+
+    public static string JamTierLoc(DHJamTier tier)
+    {
+        return tier switch
+        {
+            DHJamTier.RadioOnly => "dh-ew-tier-radio",
+            DHJamTier.RadarNoise => "dh-ew-tier-noise",
+            _ => "dh-ew-tier-hard",
+        };
     }
 
     private bool Spend(Entity<DHEWConsoleComponent> ent, float cost)
@@ -1271,8 +1379,11 @@ public sealed partial class DHScanSystem : EntitySystem
             PointStartCost = comp.PointStartCost,
             PointDrain = comp.PointDrain,
             DesignateCost = comp.DesignateCost,
-            JamCost = comp.JamCost,
+            JamCost = JamCostOf(comp, comp.SelectedJamTier <= DHJamTier.None ? DHJamTier.HardJam : comp.SelectedJamTier),
+            JamRadioCost = comp.JamRadioCost,
+            JamNoiseCost = comp.JamNoiseCost,
             DecoyCost = comp.DecoyCost,
+            SelectedJamTier = comp.SelectedJamTier <= DHJamTier.None ? DHJamTier.HardJam : comp.SelectedJamTier,
             Log = new List<string>(comp.Log),
         };
 

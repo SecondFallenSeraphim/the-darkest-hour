@@ -229,6 +229,9 @@
     baseSprintSpeed: 0
   - type: ActivatableUI
     key: enum.DHDropshipUiKey.Key
+  - type: DHRequiresSkill # навык «Пилотирование» (parity with DHComputerDropship)
+    skills:
+      DHSkillPiloting: 1
   - type: UserInterface
     interfaces:
       enum.DHDropshipUiKey.Key:

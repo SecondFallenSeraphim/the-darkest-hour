@@ -470,7 +470,7 @@
   parent: BaseAction
   id: DHActionLookUp
   name: Look up
-  description: Toggle looking at the level above — in the open, or by a ladder or lift shaft. You can walk while looking. Press again to stop (with a wielded x8/x16 scope — to look higher first).
+  description: Toggle looking at the level above — in the open, or by a ladder or lift shaft. Look down is not a free button — use a vertical ladder's Look down verb, or Aim down to shoot through openings.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -482,11 +482,14 @@
   - type: InstantAction
     event: !type:DHLookUpActionEvent
 
+# Глобальная кнопка «Look down» снята (решение автора 2026-12-10): смотреть вниз — только verb на
+# вертикальной лестнице. Прототип оставлен скрытым на случай старых ссылок / отладки.
 - type: entity
   parent: BaseAction
   id: DHActionLookDown
   name: Look down
-  description: Toggle looking at the level below — over an edge, or by a ladder, manhole or lift shaft. You can walk while looking. Press again to stop (with a wielded x8 scope — 3 levels, x16 — all, deeper first).
+  description: Deprecated. Look down only via a vertical ladder's alternative actions.
+  categories: [ HideSpawnMenu ]
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -497,6 +500,22 @@
     - state: look_down
   - type: InstantAction
     event: !type:DHLookDownActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: DHActionAimDown
+  name: Aim down
+  description: Combat aim at lower level(s) without moving your eye there. Fire through openings and edges (not through solid floors). Press again to aim deeper with a scope, or to stop.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 0.5
+  - type: Sprite
+    sprite: _DarkestHour/Interface/Actions/zlevels.rsi
+    layers:
+    - state: look_down
+  - type: InstantAction
+    event: !type:DHAimDownActionEvent
 
 - type: entity
   id: DHZLevelProbe

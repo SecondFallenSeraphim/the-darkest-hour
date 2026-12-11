@@ -37,7 +37,6 @@ dh-name-format-lav-pmc-specialist = Specialist {$part0}
 dh-name-format-lav-pmc-rifleman = Rifleman {$part0}
 
 dh-integrated-mask-occupied = Take off your mask first: the helmet has a built-in gas mask.
-dh-armor-verb-class-parts = Class [color=cyan]{ $level }[/color]: { $parts }.
 
 cmd-dhcalllavpmc-desc = Calls the LA-V PMC team (4 ghost roles) on an Aeronautics flight to LZ-1 in the Uprising mode.
 cmd-dhcalllavpmc-help = Usage: dhcalllavpmc

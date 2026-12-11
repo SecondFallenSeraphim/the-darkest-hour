@@ -20,9 +20,11 @@
   - type: DHBallistics
     penetrationClass: 3
   - type: Sprite
-    sprite: _Mono/Objects/SpaceArtillery/shells.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Projectiles/projectiles.rsi
+    scale: 1.2, 1.2
     layers:
-    - state: 90mmAP
+    - state: ltb
+      shader: unshaded
   - type: Projectile
     damage:
       types:
@@ -51,6 +53,10 @@
   name: vehicle anti-tank missile
   categories: [ HideSpawnMenu ]
   components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/m5spec_projectiles.rsi
+    layers:
+    - state: m5_84mm_ap
   - type: DHAntiArmor
     hitsToKill:
       Tank: 3
@@ -70,9 +76,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _DarkestHour/Objects/Weapons/AntiTank/atgm_missile.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/m5spec_projectiles.rsi
     layers:
-    - state: projectile
+    - state: m5_84mm_he
   - type: Projectile
     angle: 180
     damage:
@@ -108,9 +114,10 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/shotgun_projectiles.rsi
     layers:
-    - state: grenade
+    - state: shrapnelshot
+      shader: unshaded
   - type: Projectile
     damage:
       types:
@@ -141,9 +148,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: Effects/fire.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/firesentry_projectile.rsi
     layers:
-    - state: fire
+    - state: pulse0
       shader: unshaded
   - type: Projectile
     damage:
@@ -202,6 +209,9 @@
   - type: DHVehicleGun
     muzzleOffset: 2.2
     turret: false # пусковую ведёт командир, башню не поворачивает
+  # Прицел ПТУР (осада P1b): zoom + сетка при управлении; ракета по-прежнему F&F.
+  - type: DHSightMode
+    zoom: 2.5
   - type: BasicEntityAmmoProvider
     proto: DHVehicleMissileAT
     capacity: 2
@@ -407,6 +417,13 @@
     gun: DHVehicleGunFlamer
     spareAmmo: [ DHVehicleAmmoFlamerTank ]
 
+# ОНК: колониальный мод того же огнемёта для ОБТ Колоний (2026-12-11).
+- type: entity
+  parent: DHHardpointTankEmpireFlamer
+  id: DHHardpointTankExpeditionFlamer
+  name: Colonial tank flamethrower
+  description: A Colonial-mod DRG flamethrower for the Colonial MBT turret — the Imperial DRG mount with corps markings, for burning Rastar biomass.
+
 - type: entity
   parent: DHHardpointBase
   id: DHHardpointTankEmpireTOW
@@ -586,6 +603,28 @@
     vehicleState: artillerymod_0
     damagedVehicleState: artillerymod_1
     gunnerZoomBonus: 1
+
+# EW suite (MVP РЭБ 2026-12-10): LWR о пуске ПТУР в секторе + 1 авто-дым; не полный jammer.
+- type: entity
+  parent: DHHardpointBase
+  id: DHHardpointTankEwSuite
+  name: tank EW suite
+  description: A laser-warning receiver and a single automatic smoke charge. Warns the crew of an ATGM launch in the forward arc and pops a brief stern smoke. Takes the place of the smoke dischargers — not a full onboard jammer.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/tank.rsi
+    state: warray
+  - type: DHHardpoint
+    slot: Support
+    families: [ TankRepublic, TankEmpire ]
+    maxIntegrity: 200
+    integrity: 200
+    damageShare: 0.08
+    vehicleState: warray_0
+    damagedVehicleState: warray_1
+    ewSuite: true
+    autoSmokeCharges: 1
+    autoSmokeRemaining: 1
 
 # ------------------------------------------------------------------ ящики боеприпасов
 

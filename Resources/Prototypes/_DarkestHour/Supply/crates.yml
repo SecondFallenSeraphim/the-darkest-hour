@@ -347,3 +347,30 @@
     contents:
     - id: DHEMJammer
       amount: 2
+
+# Переносные мачты связи секторов (решение автора 2026-12-10).
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCrateCommsMastsEmpire
+  name: portable comms mast crate
+  description: Three packed Imperial field communications masts for linking planetary sectors.
+  components:
+  - type: DHParadroppable
+    requiredParachutes: 1
+  - type: StorageFill
+    contents:
+    - id: DHCommsRelayPortableEmpireFolded
+      amount: 3
+
+- type: entity
+  parent: CrateGenericSteel
+  id: DHSupplyCrateCommsMastsRepublic
+  name: portable garrison mast crate
+  description: Two packed Republican field communications masts for linking planetary sectors.
+  components:
+  - type: DHParadroppable
+    requiredParachutes: 1
+  - type: StorageFill
+    contents:
+    - id: DHCommsRelayPortableRepublicFolded
+      amount: 2

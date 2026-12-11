@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._DarkestHour.Assault;
+using Content.Shared._DarkestHour.Aviation;
 using Content.Shared._DarkestHour.Shuttles.Rift;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -75,7 +76,7 @@ public sealed partial class DHDropshipSystem
         if (comp.ToHangar || comp.Destination is not { } zone || !Exists(zone) ||
             Transform(zone).MapUid is not { } surface ||
             !TryComp<DHPlanetSurfaceMapComponent>(surface, out var surfaceComp) ||
-            _landing.EnsureAtmosphere(surfaceComp.System, surfaceComp.Body) is not { } sky)
+            SkyOf(surface) is not { } sky)
         {
             comp.State = comp.Zone != null ? DHDropshipState.Landed : DHDropshipState.Docked;
             comp.Destination = null;
@@ -112,13 +113,33 @@ public sealed partial class DHDropshipSystem
             ("seconds", EstimateSeconds(ship))));
     }
 
-    /// <summary>Вход над полем боя: верхний уровень воздуха, точка входа, курс на цель.</summary>
+    /// <summary>
+    /// Вход над полем боя: верхний уровень воздуха, курс на цель.
+    /// Орбитальный / высокий заход — в <see cref="DHDropshipComponent.Entry"/> или <see cref="EntryPoint"/> за городом.
+    /// Непрерывный заход из атмосферы (авианосец уже в небе, переход между поверхностями той же планеты) —
+    /// сохраняет мировые XY, без телепорта на далёкую точку входа.
+    /// </summary>
     private void EnterOver(Entity<DHDropshipComponent> ship, EntityUid surface)
     {
         var comp = ship.Comp;
         var target = comp.Destination is { } zone && Exists(zone) ? _transform.GetWorldPosition(zone) : Vector2.Zero;
-        var entry = comp.Entry ?? EntryPoint(surface, target);
-        comp.Entry = null;
+        Vector2 entry;
+        if (comp.Entry is { } preset)
+        {
+            // Заранее выбранная точка с орбиты (Launch → Transit).
+            entry = preset;
+            comp.Entry = null;
+        }
+        else if (OverSurfaceSky(ship, surface))
+        {
+            // Уже в атмосфере / стопке этой поверхности — бреющий / надполевой заход без скачка.
+            entry = ShipCenter(ship);
+        }
+        else
+        {
+            entry = EntryPoint(surface, target);
+            comp.Entry = null;
+        }
 
         if (_aircraft.AirLevelMap(surface, comp.CruiseHeight) is not { } air)
         {
@@ -137,6 +158,30 @@ public sealed partial class DHDropshipSystem
         PlaceShip(ship, new EntityCoordinates(air, entry));
         _landing.Shake(ship, 0.6f);
         Retarget(ship);
+    }
+
+    /// <summary>
+    /// Корабль уже над этой поверхностью: слой атмосферы той же планеты (включая палубы авианосца) или карта
+    /// той же Z-стопки. Тогда вход в надполёт сохраняет XY.
+    /// </summary>
+    private bool OverSurfaceSky(Entity<DHDropshipComponent> ship, EntityUid surface)
+    {
+        if (Transform(ship).MapUid is not { } map)
+            return false;
+
+        if (TryComp<DHPlanetSurfaceMapComponent>(surface, out var surf))
+        {
+            var sky = _carrierDecks.BaseMap(map) ?? map;
+            if (TryComp<DHPlanetAtmosphereMapComponent>(sky, out var atmosphere) &&
+                atmosphere.System == surf.System && atmosphere.Body == surf.Body)
+            {
+                return true;
+            }
+        }
+
+        return _zLevels.TryGetLevel(surface, out var ground) &&
+               _zLevels.TryGetLevel(map, out var here) &&
+               ground.Stack == here.Stack;
     }
 
     /// <summary>Курс в зависимости от цели: к ЗП над этой землёй, за город (ангар, другая земля) или висим.</summary>
@@ -216,13 +261,15 @@ public sealed partial class DHDropshipSystem
         }
     }
 
-    /// <summary>Полёт на уровне воздуха: автопилот к точке курса или ручное управление пилота.</summary>
+    /// <summary>
+    /// Полёт на уровне воздуха: автопилот к точке курса или ручное управление пилота.
+    /// Скорость набирается и выбегает через <see cref="DHAviationInertia"/> (инерция / coasting).
+    /// </summary>
     private void Cruise(Entity<DHDropshipComponent> ship, float frameTime, float speed)
     {
         var comp = ship.Comp;
         var position = ShipCenter(ship);
         Vector2? direction = null;
-        var step = speed * frameTime;
 
         if (comp.Manual)
         {
@@ -261,28 +308,38 @@ public sealed partial class DHDropshipSystem
         {
             var toWaypoint = waypoint - position;
             var distance = toWaypoint.Length();
-            if (distance <= step)
+            var arrive = MathF.Max(speed * frameTime, 0.35f);
+            if (distance <= arrive && comp.Velocity.Length() <= speed * 0.35f)
             {
                 MoveShip(ship, toWaypoint);
+                comp.Velocity = Vector2.Zero;
                 ReachWaypoint(ship);
                 return;
             }
 
-            direction = toWaypoint / distance;
+            direction = toWaypoint / MathF.Max(distance, 1e-4f);
         }
 
-        if (direction is { } dir)
+        var coast = comp.Flight == DHDropshipFlight.Atmosphere
+            ? comp.AtmosphereCoastDeceleration
+            : comp.CoastDeceleration;
+        comp.Velocity = DHAviationInertia.Integrate(comp.Velocity, direction, speed, comp.Acceleration, coast,
+            frameTime);
+
+        var step = comp.Velocity * frameTime;
+        if (step.LengthSquared() < 1e-10f)
+            return;
+
+        // Ниже высоты полёта руками — в здания и крыши не влететь.
+        if (comp.Manual && comp.Flight == DHDropshipFlight.Cruise && comp.Level < comp.CruiseLevel &&
+            comp.Surface is { } surface && LevelMap(surface, comp.Level) is { } here &&
+            !Clear(ship, here, step))
         {
-            // Ниже высоты полёта руками — в здания и крыши не влететь.
-            if (comp.Manual && comp.Flight == DHDropshipFlight.Cruise && comp.Level < comp.CruiseLevel &&
-                comp.Surface is { } surface && LevelMap(surface, comp.Level) is { } here &&
-                !Clear(ship, here, dir * step))
-            {
-                return;
-            }
-
-            MoveShip(ship, dir * step);
+            comp.Velocity = Vector2.Zero;
+            return;
         }
+
+        MoveShip(ship, step);
     }
 
     private void MoveShip(Entity<DHDropshipComponent> ship, Vector2 delta)
@@ -295,6 +352,7 @@ public sealed partial class DHDropshipSystem
     /// <summary>Поставить кабину центром в точку (и ярусы вслед за ней).</summary>
     private void PlaceShip(Entity<DHDropshipComponent> ship, EntityCoordinates center)
     {
+        ship.Comp.Velocity = Vector2.Zero;
         _landing.PlaceShuttle(ship, center);
         SyncDecks(ship);
     }
@@ -544,6 +602,7 @@ public sealed partial class DHDropshipSystem
         comp.Entry = null;
         comp.Level = -1;
         comp.Manual = false;
+        comp.Velocity = Vector2.Zero;
     }
 
     #endregion
@@ -953,6 +1012,10 @@ public sealed partial class DHDropshipSystem
     {
         if (surface == null || !TryComp<DHPlanetSurfaceMapComponent>(surface, out var comp))
             return null;
+
+        // Per-cell ops-zone atmosphere when the surface is a sector map.
+        if (comp.Sector is { } sector)
+            return _landing.EnsureAtmosphereForSector(comp.System, comp.Body, sector);
 
         return _landing.EnsureAtmosphere(comp.System, comp.Body);
     }

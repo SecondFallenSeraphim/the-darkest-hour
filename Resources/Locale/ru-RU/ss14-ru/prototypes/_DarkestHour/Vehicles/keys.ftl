@@ -4,6 +4,9 @@ ent-DHVehicleKeyAPCRepublic = ключ RAM-45
     .desc = Заводит бронетранспортёр Республики RAM-45.
 ent-DHVehicleKeyTankEmpire = ключ имперского танка
     .desc = Заводит основной боевой танк Империи.
+
+ent-DHVehicleKeyTankExpedition = ключ ОБТ Колоний
+    .desc = Заводит основной боевой танк Колониального Экспедиционного Корпуса.
 ent-DHVehicleKeyAPCEmpire = ключ IM-30
     .desc = Заводит имперский бронетранспортёр IM-30.
 ent-DHVehicleKeyLAV = ключ грузовика LA-V

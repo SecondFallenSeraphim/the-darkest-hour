@@ -20,6 +20,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Physics.Events;
 
 using Content.Shared._DarkestHour.Skills;
+using Content.Shared._DarkestHour.Weapons.Optics;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._DarkestHour.Vehicles;
@@ -40,6 +41,7 @@ public sealed partial class DHVehicleSystem : EntitySystem
     [Dependency] private DHWeaponMountSystem _mount = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private DHSightZoomSystem _sightZoom = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private Content.Shared.Vehicle.Systems.VehicleSystem _vehicle = default!;
 
@@ -179,7 +181,8 @@ public sealed partial class DHVehicleSystem : EntitySystem
         if (ent.Comp.Role is DHVehicleSeatRole.Driver or DHVehicleSeatRole.Gunner &&
             TryComp<ContentEyeComponent>(user, out var contentEye))
         {
-            // Артиллерийский модуль: наводчик видит дальше.
+            // Артиллерийский модуль: наводчик видит дальше (gunnerZoomBonus).
+            // ПТУР HJ-35/TOW: не ниже SightZoom — без перетирания артиллерийского бонуса (max).
             var crewZoom = vehicleComp.CrewZoom;
             if (ent.Comp.Role == DHVehicleSeatRole.Gunner &&
                 TryComp<DHVehicleHardpointsComponent>(vehicle, out var hardpoints))
@@ -187,11 +190,28 @@ public sealed partial class DHVehicleSystem : EntitySystem
                 crewZoom += hardpoints.GunnerZoomBonus;
             }
 
+            DHSightModeComponent? sight = null;
+            if (ent.Comp.Role == DHVehicleSeatRole.Gunner &&
+                ent.Comp.Weapon is { } sightSlot &&
+                TryGetWeapon((vehicle, vehicleComp), sightSlot, out var sightWeapon))
+            {
+                TryComp(sightWeapon, out sight);
+            }
+
+            if (sight != null)
+                crewZoom = MathF.Max(crewZoom, sight.Zoom);
+
             var zoom = new Vector2(crewZoom);
             ent.Comp.PreviousMaxZoom = contentEye.MaxZoom;
             _contentEye.SetMaxZoom(user, Vector2.Max(contentEye.MaxZoom, zoom), contentEye);
             _contentEye.SetZoom(user, zoom, eye: contentEye);
             _eye.SetPvsScale(user, crewZoom);
+
+            if (sight is { ShowReticle: true })
+            {
+                _sightZoom.MarkOperator(user, true);
+                _popup.PopupEntity(Loc.GetString("dh-vehicle-missile-sight"), ent, user);
+            }
         }
 
         if (ent.Comp.SmokeControl && vehicleComp.Smoke)
@@ -249,6 +269,9 @@ public sealed partial class DHVehicleSystem : EntitySystem
                 _contentEye.ResetZoom(user, contentEye);
             }
 
+            // Сетка ПТУР: зум уже вернул пульт выше.
+            _sightZoom.ClearOperator(user);
+
             if (ent.Comp.SmokeActionEntity is { } action)
                 _actions.RemoveAction(user, action);
 
@@ -304,19 +327,23 @@ public sealed partial class DHVehicleSystem : EntitySystem
     /// <summary>Целостность корпуса при осмотре (как в RMC-14) — видно издалека.</summary>
     private void OnVehicleExamined(Entity<DHVehicleComponent> ent, ref ExaminedEvent args)
     {
-        if (ent.Comp.MaxIntegrity <= 0 || !TryComp<DamageableComponent>(ent, out var damageable))
-            return;
-
-        var percent = (int) MathF.Round(Math.Clamp(1f - _damageable.GetTotalDamage((ent.Owner, damageable)).Float() / ent.Comp.MaxIntegrity, 0f, 1f) * 100f);
-        var color = percent switch
+        if (ent.Comp.MaxIntegrity > 0 && TryComp<DamageableComponent>(ent, out var damageable))
         {
-            > 75 => "green",
-            > 50 => "yellow",
-            > 25 => "orange",
-            _ => "red",
-        };
+            var percent = (int) MathF.Round(Math.Clamp(1f - _damageable.GetTotalDamage((ent.Owner, damageable)).Float() / ent.Comp.MaxIntegrity, 0f, 1f) * 100f);
+            var color = percent switch
+            {
+                > 75 => "green",
+                > 50 => "yellow",
+                > 25 => "orange",
+                _ => "red",
+            };
 
-        args.PushMarkup(Loc.GetString("dh-vehicle-examine-integrity", ("percent", percent), ("color", color)), 10);
+            args.PushMarkup(Loc.GetString("dh-vehicle-examine-integrity", ("percent", percent), ("color", color)), 10);
+        }
+
+        // Server fuel examine (one ExaminedEvent subscription per component).
+        var fuelEv = new DHVehicleExaminedEvent(args);
+        RaiseLocalEvent(ent, ref fuelEv);
     }
 
     /// <summary>Снаряды своих орудий не задевают саму машину.</summary>

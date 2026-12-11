@@ -96,6 +96,12 @@ public sealed class DHDropshipDestination(NetEntity? zone, string name, bool ava
     public readonly string Name = name;
     public readonly bool Available = available;
     public readonly string Note = note;
+
+    /// <summary>Id сектора планеты (граф Осады); null — ангар / вне секторной кампании.</summary>
+    public string? SectorId;
+
+    /// <summary>Имя сектора для группировки «сначала сектор, потом ЗП».</summary>
+    public string? SectorName;
 }
 
 [Serializable, NetSerializable]

@@ -59,6 +59,14 @@ public sealed partial class DHAircraftWeaponsWindow : DefaultWindow
     private readonly RichTextLabel _computer = new();
     private readonly CheckBox _follow = new() { Pressed = true, Text = Loc.GetString("dh-aircraft-weapons-follow") };
     private readonly DHTacticalMapControl _map = new() { HorizontalExpand = true, VerticalExpand = true, MinWidth = 420, MinHeight = 420 };
+    private readonly DHOperationMapControl _opsMap = new()
+    {
+        HorizontalExpand = true,
+        VerticalExpand = true,
+        MinWidth = 420,
+        MinHeight = 420,
+        Large = true,
+    };
 
     private EntityUid? _aircraft;
     private DHAircraftBuiState? _state;
@@ -80,8 +88,8 @@ public sealed partial class DHAircraftWeaponsWindow : DefaultWindow
         _transform = _entMan.System<SharedTransformSystem>();
         _font = DHFonts.Terminal(IoCManager.Resolve<IResourceCache>(), 10);
         DHFonts.RegisterTerminal(this);
-        MinSize = new Vector2(820, 560);
-        SetSize = new Vector2(1040, 700);
+        MinSize = new Vector2(900, 620);
+        SetSize = new Vector2(1120, 760);
 
         var left = new BoxContainer
         {
@@ -129,9 +137,35 @@ public sealed partial class DHAircraftWeaponsWindow : DefaultWindow
         var scroll = new ScrollContainer { HScrollEnabled = false, VerticalExpand = true, MinWidth = 340 };
         scroll.AddChild(left);
 
+        var terrainTab = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            Name = Loc.GetString("dh-tacmap-tab-tactical"),
+            HorizontalExpand = true,
+            VerticalExpand = true,
+        };
+        terrainTab.AddChild(new Label { Text = Loc.GetString("dh-aircraft-ui-map-terrain-hint") });
+        terrainTab.AddChild(_map);
+
+        var opsTab = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            Name = Loc.GetString("dh-tacmap-tab-operation"),
+            HorizontalExpand = true,
+            VerticalExpand = true,
+        };
+        opsTab.AddChild(new Label { Text = Loc.GetString("dh-aircraft-ui-map-ops-hint") });
+        opsTab.AddChild(_opsMap);
+
+        var mapTabs = new TabContainer { HorizontalExpand = true, VerticalExpand = true, MinWidth = 440 };
+        mapTabs.AddChild(opsTab);
+        mapTabs.AddChild(terrainTab);
+
         var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8, Margin = new Thickness(6) };
         root.AddChild(scroll);
-        root.AddChild(_map);
+        root.AddChild(mapTabs);
         Contents.AddChild(root);
 
         _lower.OnPressed += _ => OnAltitude?.Invoke(-1);
@@ -211,6 +245,7 @@ public sealed partial class DHAircraftWeaponsWindow : DefaultWindow
             _map.SetState(map);
         _map.PathStart = state.PassStart;
         _map.PathEnd = state.PassEnd;
+        _opsMap.SetState(state.OperationMap);
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -349,7 +384,10 @@ public sealed partial class DHAircraftWeaponsWindow : DefaultWindow
             return Loc.GetString("dh-aircraft-weapons-hint-select");
 
         var inPass = _flight == DHAircraftState.Pass;
+        var inSpace = _flight == DHAircraftState.Space || (_state?.InSpace ?? false);
         var airborne = _flight is DHAircraftState.Airborne or DHAircraftState.Returning;
+        if (inSpace)
+            return Loc.GetString("dh-aircraft-fire-space-disabled");
         if (_selected.Exists(s => IsFreeFall(s.Kind)) && !inPass)
             return Loc.GetString("dh-aircraft-drop-not-pass");
         if (_selected.Exists(s => IsGuided(s.Kind)) && !airborne)

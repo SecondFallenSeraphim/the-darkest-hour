@@ -29,6 +29,7 @@ public sealed partial class DHEWConsoleBoundUserInterface : BoundUserInterface
         _window.OnAction += (action, point) => SendMessage(new DHEWActionMessage(action, point));
         _window.OnStopPoint += () => SendMessage(new DHEWStopPointMessage());
         _window.OnPassive += enabled => SendMessage(new DHEWPassiveMessage(enabled));
+        _window.OnJamTier += () => SendMessage(new DHEWJamTierMessage());
         _window.OnLevelSelected += map => SendMessage(new DHTacticalMapRequestMessage { Map = map });
 
         if (State is DHEWConsoleState state)

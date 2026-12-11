@@ -7,15 +7,24 @@ using Robust.Client.UserInterface.CustomControls;
 
 namespace Content.Client._DarkestHour.TacticalMap;
 
-/// <summary>Окно тактической карты (открывается из консоли и планшета наблюдения). Есть Z-уровни — выбор уровня.</summary>
+/// <summary>
+/// Окно тактической карты (консоль / планшет наблюдения).
+/// Вкладки: местность и «Карта операции» (сектора, мачты, покрытие авианосца).
+/// </summary>
 public sealed class DHTacticalMapWindow : DefaultWindow
 {
     private readonly DHTacticalMapControl _map = new() { HorizontalExpand = true, VerticalExpand = true };
+    private readonly DHOperationMapControl _operation = new() { HorizontalExpand = true, VerticalExpand = true };
     private readonly BoxContainer _levels = new()
     {
         Orientation = BoxContainer.LayoutOrientation.Horizontal,
         SeparationOverride = 4,
         Visible = false,
+    };
+    private readonly Label _operationLegend = new()
+    {
+        Text = Loc.GetString("dh-operation-map-header"),
+        HorizontalExpand = true,
     };
 
     private string _levelsKey = string.Empty;
@@ -30,16 +39,39 @@ public sealed class DHTacticalMapWindow : DefaultWindow
         MinSize = new Vector2(520, 520);
         SetSize = new Vector2(760, 800);
 
-        var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
+        var tabs = new TabContainer { HorizontalExpand = true, VerticalExpand = true };
+
+        var tacticalTab = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            Name = Loc.GetString("dh-tacmap-tab-tactical"),
+            HorizontalExpand = true,
+            VerticalExpand = true,
+        };
         var header = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
         header.AddChild(new Label { Text = Loc.GetString("dh-tacmap-legend"), HorizontalExpand = true });
         var reset = new Button { Text = Loc.GetString("dh-tacmap-reset") };
         reset.OnPressed += _ => _map.ResetView();
         header.AddChild(reset);
-        root.AddChild(header);
-        root.AddChild(_levels);
-        root.AddChild(_map);
-        Contents.AddChild(root);
+        tacticalTab.AddChild(header);
+        tacticalTab.AddChild(_levels);
+        tacticalTab.AddChild(_map);
+
+        var operationTab = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            Name = Loc.GetString("dh-tacmap-tab-operation"),
+            HorizontalExpand = true,
+            VerticalExpand = true,
+        };
+        operationTab.AddChild(_operationLegend);
+        operationTab.AddChild(_operation);
+
+        tabs.AddChild(tacticalTab);
+        tabs.AddChild(operationTab);
+        Contents.AddChild(tabs);
     }
 
     public NetEntity? SelectedMap => _map.SelectedMap();
@@ -47,6 +79,7 @@ public sealed class DHTacticalMapWindow : DefaultWindow
     public void UpdateState(DHOverwatchState state)
     {
         _map.SetState(state);
+        _operation.SetState(state.OperationMap);
         RebuildLevels(state);
     }
 

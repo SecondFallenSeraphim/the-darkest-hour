@@ -1,0 +1,118 @@
+# Siege sector «Military Base» (author 2026-12-10): Republic home sector.
+# Maps: Resources/Maps/_DarkestHour/Assault/Sectors/MilitaryBase/
+# Generator: Tools/_DarkestHour/planet_map/military_base_sector_build.py
+
+- type: entity
+  parent: MarkerBase
+  id: DHSectorMilitaryBase
+  name: Military Base sector
+  description: Anchor marker for the Republic military base sector (id MilitaryBase).
+  suffix: MilitaryBase
+  components:
+  - type: Sprite
+    sprite: Markers/cross.rsi
+    layers:
+    - state: green
+
+- type: entity
+  parent: WarpPoint
+  id: DHWarpPointMilitaryBase
+  suffix: Military Base
+  components:
+  - type: WarpPoint
+    location: dh-warp-military-base
+
+- type: entity
+  parent: DHControlPointBase
+  id: DHControlPointMilitaryBase
+  suffix: Military Base
+  components:
+  - type: DHControlPoint
+    pointId: military_base
+    pointsPerMinute: 5
+    pointName: dh-control-point-military-base
+    pointDescription: dh-control-point-military-base-desc
+    radius: 22
+
+
+# Republic station for this sector (same jobs as Terminus garrison).
+- type: entity
+  id: DHStationMilitaryBase
+  parent:
+  - BaseStation
+  - BaseStationJobsSpawning
+  - BaseStationRecords
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: DHPlanetBase
+    system: DHSystemREP27
+    body: P7
+    underground: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base_m1.yml
+    levels:
+      -2: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base_m2.yml
+      1: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base_p1.yml
+    levelLinks:
+      -2:
+        mapKey: level-m2
+        mapAboveKey: bunker
+      -1:
+        mapKey: bunker
+        mapAboveKey: surface
+        mapBelowKey: level-m2
+      0:
+        mapKey: surface
+        mapAboveKey: level-1
+        mapBelowKey: bunker
+      1:
+        mapKey: level-1
+        mapBelowKey: surface
+    mapped: true
+    groundTile: FloorAsteroidSand
+    groundTiles:
+    - FloorAsteroidSandBorderless
+    - FloorAsteroidSandRed
+    - FloorDesert
+    - FloorLowDesert
+    - FloorDirt
+    - FloorPlanetDirt
+    - FloorPlanetGrass
+    - FloorGrass
+  - type: DHAssaultFactionStation
+    faction: Republic
+
+- type: gameMap
+  id: DHMilitaryBase
+  mapName: Military Base
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base.yml
+  minPlayers: 0
+  stations:
+    MilitaryBase:
+      stationProto: DHStationMilitaryBase
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: "Military Base"
+      - type: DHAssaultMapBriefing
+        briefings:
+          Republic: dh-assault-briefing-military-base-republic
+          Empire: dh-assault-briefing-military-base-empire
+      - type: StationJobs
+        availableJobs:
+          DHGarrisonCommander: [ 1, 1 ]
+          DHGarrisonOfficer: [ 4, 4 ]
+          DHGarrisonArtilleryOfficer: [ 1, 1 ]
+          DHGarrisonRifleman: [ 14, 14 ]
+          DHGarrisonMachinegunner: [ 3, 3 ]
+          DHGarrisonSniper: [ 2, 2 ]
+          DHGarrisonFlamer: [ 2, 2 ]
+          DHGarrisonAAGunner: [ 3, 3 ]
+          DHGarrisonMedic: [ 4, 4 ]
+          DHGarrisonSapper: [ 3, 3 ]
+          DHGarrisonRadioTechnician: [ 1, 1 ]
+          DHGarrisonMortarCommander: [ 1, 1 ]
+          DHGarrisonMortarOperator: [ 4, 4 ]
+          DHGarrisonFieldArtillerist: [ 2, 2 ]
+          DHGarrisonTankCommander: [ 1, 1 ]
+          DHGarrisonTankCrew: [ 2, 2 ]
+          DHGarrisonAPCCommander: [ 1, 1 ]
+          DHGarrisonAPCCrew: [ 2, 2 ]

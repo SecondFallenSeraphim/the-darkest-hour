@@ -14,3 +14,4 @@ tiles-rmc-cement = бетон
 # Вода и скалы тайлами (большой Терминус)
 tiles-dh-sea-deep = глубокая вода
 tiles-dh-rock-mass = скальный массив
+tiles-dh-diggable-rock = копаемая порода

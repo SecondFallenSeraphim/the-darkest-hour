@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Content.Server.Administration;
 using Content.Shared._DarkestHour.Levels;
 using Content.Shared.Administration;
@@ -139,14 +138,14 @@ public sealed partial class DHZLoadCommand : LocalizedEntityCommands
 }
 
 /// <summary>
-/// Маппинг: сохранить все уровни стопки, кроме земли (её — savemap), по одному гриду: папка/level_N.yml.
-/// Печатает готовые блоки <c>levels</c> и <c>levelLinks</c> для прототипа базы.
+/// Legacy folder save: non-ground levels as <c>folder/level_N.yml</c>. Prefer plain <c>savemap</c>
+/// (saves ground + every linked Z-level / carrier deck beside the primary path).
 /// </summary>
 [AdminCommand(AdminFlags.Mapping)]
 public sealed partial class DHZSaveCommand : LocalizedEntityCommands
 {
     [Dependency] private DHZLevelSystem _z = default!;
-    [Dependency] private Robust.Shared.EntitySerialization.Systems.MapLoaderSystem _loader = default!;
+    [Dependency] private Content.Server._DarkestHour.Mapping.DHMapSaveSystem _save = default!;
 
     public override string Command => "dhzsave";
 
@@ -160,99 +159,9 @@ public sealed partial class DHZSaveCommand : LocalizedEntityCommands
             return;
         }
 
-        var folder = args[0].TrimEnd('/');
-        var snippet = new System.Text.StringBuilder("levels:\n");
-        var linkSnippet = new System.Text.StringBuilder("levelLinks:\n");
-        var savedMaps = new HashSet<EntityUid>();
-        _z.RebuildMapLinks(here.Stack);
-        var levels = _z.Levels(here.Stack);
-        foreach (var (levelMap, level) in levels)
-        {
-            if (level == 0)
-            {
-                savedMaps.Add(levelMap);
-                continue;
-            }
-
-            EntityUid? grid = null;
-            var count = 0;
-            var query = EntityManager.EntityQueryEnumerator<Robust.Shared.Map.Components.MapGridComponent, TransformComponent>();
-            while (query.MoveNext(out var uid, out _, out var xform))
-            {
-                if (xform.MapUid != levelMap || uid == levelMap)
-                    continue;
-
-                grid ??= uid;
-                count++;
-            }
-
-            if (grid == null)
-            {
-                shell.WriteLine(Loc.GetString("cmd-dhzsave-empty", ("level", level)));
-                continue;
-            }
-
-            if (count > 1)
-                shell.WriteLine(Loc.GetString("cmd-dhzsave-many", ("level", level), ("count", count)));
-
-            var path = $"{folder}/level_{level}.yml";
-            if (_loader.TrySaveGrid(grid.Value, new Robust.Shared.Utility.ResPath(path)))
-            {
-                shell.WriteLine(Loc.GetString("cmd-dhzsave-saved", ("level", level), ("path", path)));
-                snippet.Append($"  {level}: {path}\n");
-                if (!EntityManager.HasComponent<DHZAirLevelComponent>(levelMap))
-                    savedMaps.Add(levelMap);
-            }
-            else
-            {
-                shell.WriteError(Loc.GetString("cmd-dhzsave-failed", ("level", level)));
-            }
-        }
-
-        foreach (var (levelMap, level) in levels)
-        {
-            if (!savedMaps.Contains(levelMap) || EntityManager.HasComponent<DHZAirLevelComponent>(levelMap))
-                continue;
-
-            var aboveKey = FindSavedNeighbourKey(levelMap, 1, savedMaps);
-            var belowKey = FindSavedNeighbourKey(levelMap, -1, savedMaps);
-            linkSnippet.Append($"  {level}:\n    mapKey: {MapKey(level)}\n");
-            if (!string.IsNullOrEmpty(aboveKey))
-                linkSnippet.Append($"    mapAboveKey: {aboveKey}\n");
-            if (!string.IsNullOrEmpty(belowKey))
-                linkSnippet.Append($"    mapBelowKey: {belowKey}\n");
-        }
-
-        shell.WriteLine(snippet.ToString());
-        shell.WriteLine(Loc.GetString("cmd-dhzsave-links"));
-        shell.WriteLine(linkSnippet.ToString());
-
-        string FindSavedNeighbourKey(EntityUid mapUid, int direction, HashSet<EntityUid> saved)
-        {
-            var visited = new HashSet<EntityUid> { mapUid };
-            var current = mapUid;
-            while (_z.TryGetAdjacentMap(current, direction, out var adjacent) && visited.Add(adjacent))
-            {
-                if (EntityManager.HasComponent<DHZAirLevelComponent>(adjacent))
-                    return string.Empty;
-
-                current = adjacent;
-                if (saved.Contains(current) && _z.TryGetLevel(current, out var adjacentLevel))
-                    return MapKey(adjacentLevel.Level);
-            }
-
-            return string.Empty;
-        }
-
-        static string MapKey(int level)
-        {
-            return level switch
-            {
-                0 => "ground",
-                > 0 => $"level-{level}",
-                _ => $"underground-{-level}",
-            };
-        }
+        shell.WriteLine(Loc.GetString("cmd-dhzsave-prefer-savemap"));
+        _save.TrySaveStack(here.Stack, new Robust.Shared.Utility.ResPath(args[0].TrimEnd('/')), shell,
+            Content.Server._DarkestHour.Mapping.DHMapSaveSystem.LinkedPathStyle.LevelFolder);
     }
 }
 

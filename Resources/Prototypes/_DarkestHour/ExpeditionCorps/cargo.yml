@@ -1,45 +1,18 @@
-# Мини-карго ЭК ОНК (решение автора 2026-12-04): интендант на корвете заказывает с консоли корпуса — только каталог
-# DHExpeditionCorps, оплата — очки командования за каждый заказ. Доставка — ванильный телепад.
-
-- type: cargoMarket
-  id: DHExpeditionCorps
+# Снабжение ЭК ОНК (2026-12-11): DHSupply — запас ящиков и пополнение разделов за очки командования,
+# как у Империи/Республики. Консоль и лифт на карте сохраняют id DHEK* для совместимости карт.
+# Ящики ниже; каталог — DHSupplyExpedition в Supply/catalogs.yml.
 
 - type: entity
-  parent: ComputerCargoOrders
+  parent: DHComputerSupplyExpedition
   id: DHEKComputerCargoOrders
   name: corps supply console
-  description: The quartermaster's console of the Expeditionary Corps. Approved orders from the corps catalogue come up from the hold on the cargo elevator.
-  components:
-  - type: DHExpeditionSupplyConsole
-  - type: CargoOrderConsole
-    allowedGroups: [ DHExpeditionCorps ]
-    announcementChannel: DHExpeditionCorps
-  - type: AccessReader
-    access: [ [ DHExpeditionCorpsCommand ] ]
-  - type: ActiveRadio
-    channels:
-    - DHExpeditionCorps
+  description: The quartermaster's console of the Expeditionary Corps. Stocked crates and category restocks for command points; the cargo elevator delivers from the hold.
 
-# Грузовой лифт мини-карго (решение автора 2026-12-04): одобренные заказы поднимаются из трюма авианосца на платформу.
-# Механика — ванильный телепад (нужно питание); облик — лифт снабжения RMC.
 - type: entity
-  parent: CargoTelepad
+  parent: DHSupplyElevatorExpedition
   id: DHEKCargoLift
   name: corps cargo elevator
-  description: The supply elevator from the carrier's holds. Approved orders of the corps come up on its platform.
-  components:
-  - type: Sprite
-    sprite: Structures/cargo_telepad.rsi
-    drawdepth: LowFloors
-    layers:
-    - sprite: _RMC14/Effects/elevator.rsi
-      state: supply_elevator_raised
-    - state: offline
-      visible: false
-    - state: idle
-      map: [ "enum.CargoTelepadLayers.Beam" ]
-      shader: unshaded
-      visible: false
+  description: The supply elevator from the carrier's holds. Corps requisitions come up on its platform.
 
 # ---------------------------------------------------------------- ящики
 
@@ -211,102 +184,6 @@
 
 # ---------------------------------------------------------------- каталог
 
-- type: cargoProduct
-  id: DHEKRAS
-  icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi, state: uranium }
-  product: DHEKCrateRAS
-  cost: 600
-  category: dh-cargo-category-ek-ammo
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKRASDrums
-  icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi, state: uranium }
-  product: DHEKCrateRASDrums
-  cost: 700
-  category: dh-cargo-category-ek-ammo
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKCLN
-  icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi, state: base }
-  product: DHEKCrateCLN
-  cost: 400
-  category: dh-cargo-category-ek-ammo
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKNapalm
-  icon: { sprite: Structures/Storage/Crates/secure.rsi, state: icon }
-  product: DHEKCrateNapalm
-  cost: 500
-  category: dh-cargo-category-ek-ammo
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKDemolition
-  icon: { sprite: Objects/Weapons/Bombs/c4.rsi, state: icon }
-  product: DHEKCrateDemolition
-  cost: 900
-  category: dh-cargo-category-ek-ammo
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKMedical
-  icon: { sprite: Objects/Specific/Medical/firstaidkits.rsi, state: firstaid }
-  product: DHEKCrateMedical
-  cost: 700
-  category: dh-cargo-category-ek-medical
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKCBRN
-  icon: { sprite: _CMU14/Clothing/HAZOPS/cbrnarmor.rsi, state: icon }
-  product: DHEKCrateCBRN
-  cost: 800
-  category: dh-cargo-category-ek-gear
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKVests
-  icon: { sprite: _CMU14/Clothing/CCAF/armornopadss.rsi, state: icon }
-  product: DHEKCrateVests
-  cost: 900
-  category: dh-cargo-category-ek-gear
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKRifles
-  icon: { sprite: Structures/Storage/Crates/secure.rsi, state: icon }
-  product: DHEKCrateRifles
-  cost: 1200
-  category: dh-cargo-category-ek-gear
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKMB4
-  icon: { sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4.rsi, state: icon }
-  product: DHEKCrateMB4
-  cost: 3000
-  category: dh-cargo-category-ek-armor
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKMB4L
-  icon: { sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4l.rsi, state: icon }
-  product: DHEKCrateMB4L
-  cost: 2000
-  category: dh-cargo-category-ek-armor
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKMB4T
-  icon: { sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4t.rsi, state: icon }
-  product: DHEKCrateMB4T
-  cost: 4500
-  category: dh-cargo-category-ek-armor
-  group: DHExpeditionCorps
-
 # ---------------------------------------------------------------- каталог 2 (решение автора 2026-12-04: «сделай нормальное»)
 
 - type: entity
@@ -459,98 +336,17 @@
     - id: BoxMRE
       amount: 4
 
-- type: cargoProduct
-  id: DHEKHeavyAmmo
-  icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi, state: base }
-  product: DHEKCrateHeavyAmmo
-  cost: 700
-  category: dh-cargo-category-ek-ammo
-  group: DHExpeditionCorps
+# Брошюры бронетехники ОНК (исключение для ОБТ Колоний, 2026-12-11).
+- type: entity
+  parent: CrateGenericSteel
+  id: DHEKCrateAfvPamphlets
+  name: AFV training pamphlets crate
+  description: Armoured fighting vehicle brochures for Colonial MBT crews — enough to certify drivers and gunners — plus tank keys.
+  components:
+  - type: StorageFill
+    contents:
+    - id: DHSkillPamphletVehicles
+      amount: 4
+    - id: DHVehicleKeyTankExpedition
+      amount: 2
 
-- type: cargoProduct
-  id: DHEKMGAmmo
-  icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi, state: uranium }
-  product: DHEKCrateMGAmmo
-  cost: 600
-  category: dh-cargo-category-ek-ammo
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKPistolAmmo
-  icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/5.56x45mm.rsi, state: base }
-  product: DHEKCratePistolAmmo
-  cost: 250
-  category: dh-cargo-category-ek-ammo
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKGrenades
-  icon: { sprite: Objects/Weapons/Grenades/grenade.rsi, state: icon }
-  product: DHEKCrateGrenades
-  cost: 600
-  category: dh-cargo-category-ek-ammo
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKFuel
-  icon: { sprite: _RMC14/Objects/Weapons/Guns/Flamethrower/colony.rsi, state: base }
-  product: DHEKCrateFuel
-  cost: 400
-  category: dh-cargo-category-ek-ammo
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKAttachments
-  icon: { sprite: Structures/Storage/Crates/secure.rsi, state: icon }
-  product: DHEKCrateAttachments
-  cost: 600
-  category: dh-cargo-category-ek-gear
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKSurgery
-  icon: { sprite: Objects/Specific/Medical/firstaidkits.rsi, state: firstaid }
-  product: DHEKCrateSurgery
-  cost: 600
-  category: dh-cargo-category-ek-medical
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKCombatStims
-  icon: { sprite: Objects/Specific/Medical/medipen.rsi, state: pyrapen }
-  product: DHCrateCombatStims
-  cost: 900
-  category: dh-cargo-category-ek-medical
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKFortification
-  icon: { sprite: Structures/Storage/Crates/secure.rsi, state: icon }
-  product: DHEKCrateFortification
-  cost: 400
-  category: dh-cargo-category-ek-engineering
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKSteel
-  icon: { sprite: Objects/Materials/Sheets/metal.rsi, state: steel }
-  product: CrateMaterialSteel
-  cost: 400
-  category: dh-cargo-category-ek-engineering
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKField
-  icon: { sprite: Objects/Misc/flare.rsi, state: icon }
-  product: DHEKCrateField
-  cost: 250
-  category: dh-cargo-category-ek-gear
-  group: DHExpeditionCorps
-
-- type: cargoProduct
-  id: DHEKRations
-  icon: { sprite: Structures/Storage/Crates/secure.rsi, state: icon }
-  product: DHEKCrateRations
-  cost: 150
-  category: dh-cargo-category-ek-gear
-  group: DHExpeditionCorps

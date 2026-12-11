@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "Made for The Darkest Hour (Tools/_DarkestHour/squads/build_icons.py)",
+    "copyright": "Made for The Darkest Hour (Tools/_DarkestHour/squads/build_icons.py); CMU/RuCM-style squad HUD markers",
     "size": {
         "x": 8,
         "y": 8

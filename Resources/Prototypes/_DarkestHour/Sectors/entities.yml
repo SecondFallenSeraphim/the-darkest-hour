@@ -1,0 +1,55 @@
+# Сущности каркаса секторов. Tunnel stub id совпадает с #21 MilitaryBase.
+
+- type: Tag
+  id: DHSectorTunnelStub
+
+- type: entity
+  parent: MarkerBase
+  id: DHSectorTunnelStub
+  name: sector tunnel connector
+  description: Ten-tile-wide stub for inter-sector tunnels. Transit systems pair these by neighbor id.
+  suffix: stub
+  components:
+  - type: Transform
+    anchored: true
+  - type: DHSectorTunnelStub
+    neighbor: MilitaryBase
+    direction: S
+    width: 10
+  - type: Sprite
+    sprite: Markers/cross.rsi
+    layers:
+    - state: green
+  - type: Tag
+    tags: [ DHSectorTunnelStub ]
+  - type: Physics
+    bodyType: Static
+    canCollide: true
+  - type: Fixtures
+    fixtures:
+      tunnel:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-5,-5,5,5"
+        hard: false
+        mask:
+        - FullTileMask
+        - GhostImpassable
+        layer:
+        - MidImpassable
+
+- type: entity
+  parent: DHControlPointBase
+  id: DHSectorFlagpole
+  name: sector flagpole
+  description: The flagpole of a planetary sector. Plant your side's flag to claim the sector and its command points.
+  suffix: Sector
+  components:
+  - type: DHControlPoint
+    pointId: sector-stub
+    pointName: dh-sector-unnamed
+    pointsPerMinute: 3
+    captureBonus: 40
+    radius: 16
+  - type: DHSectorFlagpole
+    sector: MilitaryBase

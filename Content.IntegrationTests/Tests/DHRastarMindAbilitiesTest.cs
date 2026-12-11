@@ -379,4 +379,51 @@ public sealed class DHRastarMindAbilitiesTest : GameTest
             Assert.That(labels.Count(label => label.Type == PopupType.LargeCaution && label.Text.Contains(coreName)), Is.EqualTo(1));
         });
     }
+
+    [Test]
+    public async Task CasteUnlockAnnouncesToHive()
+    {
+        await Pair.CreateTestMap();
+        var coords = Pair.TestMap!.GridCoords;
+        var actions = Server.System<SharedActionsSystem>();
+        EntityUid mind = default;
+        EntityUid ally = default;
+        await Server.WaitAssertion(() =>
+        {
+            mind = SSpawnAtPosition("DHRastarMindPlayer", coords);
+            var minds = Server.System<MindSystem>();
+            var playerMind = minds.CreateMind(ServerSession!.UserId, "Unlock announce");
+            minds.TransferTo(playerMind, mind, ghostCheckOverride: true);
+            var biomass = SEntMan.GetComponent<DHRastarMindComponent>(mind);
+            biomass.Points = 400;
+            biomass.Regen = 0;
+            ally = SSpawnAtPosition("DHRastarHunter", coords);
+            SEntMan.RemoveComponent<HTNComponent>(ally);
+            var unlock = actions.GetActions(mind).Single(action =>
+                SEntMan.GetComponent<MetaDataComponent>(action.Owner).EntityPrototype?.ID == "DHActionRastarUnlockMenu");
+            actions.PerformAction(mind, unlock);
+        });
+        await Pair.RunTicksSync(15);
+        var netMind = SEntMan.GetNetEntity(mind);
+        await Client.WaitAssertion(() =>
+        {
+            var owner = CEntMan.GetEntity(netMind);
+            var interfaces = CEntMan.GetComponent<UserInterfaceComponent>(owner);
+            Assert.That(interfaces.ClientOpenInterfaces.TryGetValue(DHRastarUnlockMenuUiKey.Key, out var bui), Is.True);
+            bui!.SendMessage(new DHRastarUnlockSelectMessage(DHRastarUnlockChoice.Hunter));
+        });
+        await Pair.RunTicksSync(15);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<DHRastarMindComponent>(mind).Unlocks.HasFlag(DHRastarUnlockFlags.Hunter),
+                Is.True);
+        });
+        await Client.WaitAssertion(() =>
+        {
+            var labels = Client.System<Content.Client.Popups.PopupSystem>().WorldLabels;
+            Assert.That(labels.Any(label =>
+                label.Type == PopupType.LargeCaution &&
+                label.Text.Contains("Hunter", StringComparison.OrdinalIgnoreCase)), Is.True);
+        });
+    }
 }

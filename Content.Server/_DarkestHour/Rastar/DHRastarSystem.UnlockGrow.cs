@@ -19,10 +19,8 @@ public sealed partial class DHRastarSystem
         Subs.BuiEvents<DHRastarMindComponent>(DHRastarUnlockMenuUiKey.Key, subs =>
             subs.Event<DHRastarUnlockSelectMessage>(OnUnlockSelected));
         Subs.BuiEvents<DHRastarMindComponent>(DHRastarGrowBodyMenuUiKey.Key, subs =>
-        {
-            subs.Event<DHRastarGrowBodySelectMessage>(OnGrowBodySelected);
-            subs.Event<BoundUIClosedEvent>(OnGrowBodyMenuClosed);
-        });
+            subs.Event<DHRastarGrowBodySelectMessage>(OnGrowBodySelected));
+        // BoundUIClosedEvent on DHRastarMindComponent: single subscription in InitializeMind (UiKey dispatch).
     }
 
     private void EnsureUnlockGrowUis(Entity<DHRastarMindComponent> ent)
@@ -66,7 +64,8 @@ public sealed partial class DHRastarSystem
 
         ent.Comp.Unlocks |= flag;
         Dirty(ent);
-        Broadcast(Loc.GetString("dh-rastar-unlock-broadcast",
+        // Hive announce on caste / evolution unlock (Assault-style filtered announcement).
+        AnnounceHive(Loc.GetString(UnlockAnnounceKey(args.Choice),
             ("name", Loc.GetString($"dh-rastar-unlock-{args.Choice.ToString().ToLowerInvariant()}"))));
         _popup.PopupEntity(Loc.GetString("dh-rastar-unlock-done",
             ("name", Loc.GetString($"dh-rastar-unlock-{args.Choice.ToString().ToLowerInvariant()}")),
@@ -75,6 +74,14 @@ public sealed partial class DHRastarSystem
             new DHRastarUnlockMenuState(ent.Comp.Unlocks, ent.Comp.Points));
         UpdateEvolutionMenus();
     }
+
+    private static string UnlockAnnounceKey(DHRastarUnlockChoice choice) => choice switch
+    {
+        DHRastarUnlockChoice.Ram or DHRastarUnlockChoice.Hunter or DHRastarUnlockChoice.Sprayer
+            or DHRastarUnlockChoice.Sporebearer => "dh-rastar-unlock-caste-announce",
+        DHRastarUnlockChoice.Mature => "dh-rastar-unlock-form-announce",
+        _ => "dh-rastar-unlock-broadcast",
+    };
 
     private void OnGrowBodyMenu(Entity<DHRastarMindComponent> ent, ref DHRastarGrowBodyMenuActionEvent args)
     {
@@ -123,12 +130,6 @@ public sealed partial class DHRastarSystem
         }
 
         return null;
-    }
-
-    private void OnGrowBodyMenuClosed(Entity<DHRastarMindComponent> ent, ref BoundUIClosedEvent args)
-    {
-        if (args.Actor == ent.Owner)
-            _pendingGrowTargets.Remove(ent.Owner);
     }
 
     private void OnGrowBodySelected(Entity<DHRastarMindComponent> ent, ref DHRastarGrowBodySelectMessage args)

@@ -225,7 +225,7 @@ public sealed partial class DogtagsSystem : EntitySystem // DarkestHour: partial
     {
         name = Loc.GetString("rmc-dogtags-unknown");
         job = Loc.GetString("rmc-dogtags-unknown");
-        // TODO DarkestHour: real blood types (RMC also has none yet)
+        // DarkestHour CMU-polish: группа крови с ID; иначе O− как запасной (CM universal donor).
         bloodtype = "O-";
 
         if (!TryComp<IdCardComponent>(dogtag, out var id))
@@ -236,5 +236,8 @@ public sealed partial class DogtagsSystem : EntitySystem // DarkestHour: partial
 
         if (!string.IsNullOrEmpty(id.LocalizedJobTitle))
             job = id.LocalizedJobTitle;
+
+        if (!string.IsNullOrEmpty(id.BloodType))
+            bloodtype = id.BloodType;
     }
 }

@@ -29,12 +29,17 @@ dh-heavy-gun-report-intercepted = Shell intercepted by enemy air defence.
 dh-heavy-gun-report-impact = Shell landed at {$x}, {$y}.
 dh-heavy-gun-report-miss = Miss: the shell went past the ship.
 dh-heavy-gun-report-hit = Hit on the ship!
+dh-heavy-gun-report-hit-burn = Hit on the ship! Shield overload burned an emitter.
+dh-heavy-gun-report-shielded = Shell absorbed by the ship's energy shield.
+dh-heavy-gun-report-shielded-burn = Shell absorbed by the shield — emitter burned under overload.
 dh-heavy-gun-no-targets = No ships in orbit within reach.
 dh-heavy-gun-targets-found = Ships in orbit within reach: {$count}.
 dh-heavy-gun-not-on-surface = The computer is not on the surface of a world: anti-orbital guns fire only from the ground.
 dh-heavy-gun-no-bodies = No world with known surface coordinates within {$range} below.
 dh-heavy-gun-bodies-found = Choose the world and the coordinates on its surface.
+dh-heavy-gun-bodies-orbit = Orbit λ={$longitude}°, coverage arc {$arc}°. The aim point must lie in that arc.
 dh-heavy-gun-not-in-orbit = The ship is not in orbit of a world: naval artillery fires only from orbit.
+dh-heavy-gun-orbit-out-of-arc = Target is outside the carrier's orbital coverage arc. Change longitude with a maneuver.
 
 dh-heavy-gun-ui-title = Fire control
 dh-heavy-gun-ui-guns = Gun
@@ -91,6 +96,7 @@ dh-mortar-ui-aim = Lay the mortar
 dh-mortar-ui-marks = Laser marks in range
 dh-mortar-ui-mark = Mark {$code}: ({$x}, {$y}), {$distance} m
 dh-mortar-ui-no-marks = No laser marks nearby.
+dh-mortar-same-sector-only = Mortars only fire in their own sector — use a field gun for adjacent sectors.
 
 ## Infantry guns
 dh-field-gun-wrong-caliber = This gun takes {$caliber} mm shells.
@@ -114,6 +120,15 @@ dh-field-gun-ui-limits = Now {$current}° / {$elevation}°. Traverse ±{$travers
 dh-field-gun-ui-set = Lay the gun
 dh-field-gun-ui-mode-direct = Point-blank fire: the shell flies straight and hits the first thing in its way.
 dh-field-gun-ui-mode-indirect = Indirect fire: the shell arcs over obstacles and lands at the computed range.
+dh-field-gun-ui-mode-direct-sector = Point-blank into adjacent sector: shell map-hops through the tunnel link.
+dh-field-gun-ui-mode-indirect-sector = Indirect into adjacent sector: timed strike on the neighbor map (ImpactPoint).
+dh-field-gun-ui-sector = Target sector
+dh-field-gun-ui-sector-local = This sector
+dh-field-gun-ui-mark-sector = Mark {$code} ({$sector}): {$distance} m, traverse {$azimuth}°
+dh-field-gun-sector-not-adjacent = {$sector} is not adjacent — field guns only reach neighboring sectors.
+dh-field-gun-sector-no-graph = No sector graph loaded — fire stays on this map.
+dh-field-gun-sector-map-missing = Adjacent sector {$sector} has no map yet.
+dh-field-gun-sector-no-canister = Canister shot can't be fired into another sector.
 dh-field-gun-ui-range = Computed range for the loaded shell: {$range} m.
 dh-field-gun-ui-range-unknown = Load a shell to see its range.
 dh-field-gun-ui-fire = FIRE
@@ -161,3 +176,11 @@ dh-field-gun-ui-map-outside = The point is outside the traverse sector ({$azimut
 dh-field-gun-ui-map-load = Load a shell: range depends on it. Only the traverse is set.
 dh-field-gun-ui-map-range = {$distance} m — out of range (up to {$max} m).
 dh-field-gun-ui-map-solution = {$distance} m: traverse {$azimuth}°, elevation {$elevation}°.
+
+## System-map shell overlay (siege carrier)
+cmd-dhmapshell-desc = Spawns a predicted shell + trajectory on the system / jump / cruise map (test fire; no damage).
+cmd-dhmapshell-help = Usage: dhmapshell [seconds] (default 20, max 600). Requires an active Siege campaign orbit.
+cmd-dhmapshell-done = System-map shell #{$id} in flight for {$seconds}s ({$system}). Open rift nav or cruise map to see the trail.
+cmd-dhmapshell-no-campaign = No active Siege campaign orbit to aim from.
+cmd-dhmapshell-no-system = Campaign star system prototype is missing.
+cmd-dhmapshell-no-body = Campaign has no celestial body to aim at.

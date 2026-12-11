@@ -21,6 +21,14 @@
   sprite: /Textures/_DarkestHour/Tiles/terrain/rock_mass.png
   weather: false
 
+# Пол «целины» под землёй (P4b): копаемый грунт/порода на −1/−2, не путать с непроходимым DHFloorRockMass на поверхности.
+- type: tile
+  parent: BaseFloorPlanet
+  id: DHFloorDiggableRock
+  name: tiles-dh-diggable-rock
+  sprite: /Textures/_DarkestHour/Tiles/terrain/rock_mass.png
+  weather: false
+
 # Блок скалы: невидимое (рисует тайл DHFloorRockMass) непроходимое и непрозрачное препятствие прямоугольником на
 # много клеток. Размер задаёт генератор карты в Fixtures и Occluder каждой сущности; в прототипе — одна клетка.
 - type: entity

@@ -1,8 +1,8 @@
 - type: gameMapPool
   id: DefaultMapPool
   maps:
-  # DarkestHour: «Осада» — станции вырезаны, одна карта: военная база Республики на планете
-  - DHTerminus
+  # DarkestHour: «Осада» — станции вырезаны, одна карта: Military Base (Siege sector; Terminus retired from vote)
+  - DHMilitaryBase
   # «Восстание» — квартал Лост-Энджелса
   - DHLostAngels
   # «Сигнал бедствия» — колония Saltern

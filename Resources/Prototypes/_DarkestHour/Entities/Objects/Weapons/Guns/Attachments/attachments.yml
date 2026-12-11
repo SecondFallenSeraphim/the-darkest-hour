@@ -113,7 +113,7 @@
   parent: BaseItem
   id: DHAttachmentOptic2x
   name: "2x optic"
-  description: "A 2x sight. Look further while aiming with both hands."
+  description: "A 2x sight. Shoulder the gun to look a little further — light camera zoom-out plus a short cursor pull."
   components:
   - type: Sprite
     sprite: _DarkestHour/Objects/Weapons/Guns/Attachments/attachments.rsi
@@ -129,13 +129,15 @@
     component:
     - type: CursorOffsetRequiresWield
     - type: EyeCursorOffset
-      maxOffset: 1.5
+      maxOffset: 1.2
       pvsIncrease: 0.3
+    - type: DHWieldZoom
+      zoom: 1.2
 - type: entity
   parent: BaseItem
   id: DHAttachmentOptic4x
   name: "4x optic"
-  description: "A 4x sight. Look further while aiming with both hands; from an edge you can look 2 levels down."
+  description: "A 4x sight. Shoulder the gun to zoom the camera out and aim farther; from an edge you can look 2 levels down."
   components:
   - type: Sprite
     sprite: _DarkestHour/Objects/Weapons/Guns/Attachments/attachments.rsi
@@ -151,15 +153,17 @@
     component:
     - type: CursorOffsetRequiresWield
     - type: EyeCursorOffset
-      maxOffset: 4
-      pvsIncrease: 0.5
+      maxOffset: 2
+      pvsIncrease: 0.8
+    - type: DHWieldZoom
+      zoom: 1.8
     - type: DHZSight
       depth: 2
 - type: entity
   parent: BaseItem
   id: DHAttachmentOptic8x
   name: "8x optic"
-  description: "An 8x sight. Look much further while aiming with both hands; from an edge you can look 3 levels down."
+  description: "An 8x sight. Shoulder the gun for a strong camera zoom-out; from an edge you can look 3 levels down."
   components:
   - type: Sprite
     sprite: _DarkestHour/Objects/Weapons/Guns/Attachments/attachments.rsi
@@ -175,15 +179,17 @@
     component:
     - type: CursorOffsetRequiresWield
     - type: EyeCursorOffset
-      maxOffset: 6.5
-      pvsIncrease: 0.9
+      maxOffset: 2.5
+      pvsIncrease: 1.2
+    - type: DHWieldZoom
+      zoom: 2.25
     - type: DHZSight
       depth: 3
 - type: entity
   parent: BaseItem
   id: DHAttachmentOptic16x
   name: "16x optic"
-  description: "A 16x sniper sight. See very far while aiming with both hands; from a rooftop edge you can look all the way down."
+  description: "A 16x sniper sight. Shoulder the gun for a deep camera zoom-out; from a rooftop edge you can look all the way down."
   components:
   - type: Sprite
     sprite: _DarkestHour/Objects/Weapons/Guns/Attachments/attachments.rsi
@@ -199,8 +205,10 @@
     component:
     - type: CursorOffsetRequiresWield
     - type: EyeCursorOffset
-      maxOffset: 9
-      pvsIncrease: 1.4
+      maxOffset: 3
+      pvsIncrease: 1.8
+    - type: DHWieldZoom
+      zoom: 2.8
     - type: DHZSight
       depth: 8
 - type: entity

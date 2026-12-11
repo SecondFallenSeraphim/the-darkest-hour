@@ -10,6 +10,7 @@ namespace Content.Shared._DarkestHour.Clothing.ModularArmor;
 /// <summary>
 /// DarkestHour (решение автора 2026-11-01): вместо значка «контрабанда» при осмотре — значок класса брони у брони и
 /// класса бронепробития у патронов, снарядов и магазинов. Наведи на значок — подробности.
+/// CMU-polish: при осмотре — flavor/technical comment (как desc_lore у брони CM/RuCM).
 /// </summary>
 public sealed partial class DHArmorClassExamineSystem : EntitySystem
 {
@@ -29,10 +30,28 @@ public sealed partial class DHArmorClassExamineSystem : EntitySystem
         SubscribeLocalEvent<DHModularArmorComponent, GetVerbsEvent<ExamineVerb>>(OnSuitVerb);
         SubscribeLocalEvent<DHArmorLimbCoverComponent, GetVerbsEvent<ExamineVerb>>(OnCoverVerb);
 
+        // ExaminedEvent for suit/part/module lives in DHModularArmorSystem (one subscription per
+        // component+event). Keep only exo comment here — suit handlers already cover module/part text.
+        SubscribeLocalEvent<DHExoskeletonComponent, ExaminedEvent>(OnExoExamined);
+
         SubscribeLocalEvent<DHBallisticsComponent, GetVerbsEvent<ExamineVerb>>(OnProjectileVerb);
         SubscribeLocalEvent<CartridgeAmmoComponent, GetVerbsEvent<ExamineVerb>>(OnCartridgeVerb);
         SubscribeLocalEvent<BallisticAmmoProviderComponent, GetVerbsEvent<ExamineVerb>>(OnBallisticProviderVerb);
     }
+
+    #region CMU-style comments
+
+    private void OnExoExamined(Entity<DHExoskeletonComponent> ent, ref ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange)
+            return;
+
+        var key = "dh-armor-comment-exo-" + ent.Comp.Class.ToString().ToLowerInvariant();
+        if (Loc.TryGetString(key, out var comment))
+            args.PushMarkup(comment);
+    }
+
+    #endregion
 
     #region Броня
 

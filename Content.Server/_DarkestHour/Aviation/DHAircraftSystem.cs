@@ -64,7 +64,9 @@ public sealed partial class DHAircraftSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
+    [Dependency] private Content.Server._DarkestHour.Sectors.DHSectorSystem _sectors = default!;
     [Dependency] private DHTacticalMapSystem _tacmap = default!;
+    [Dependency] private DHOperationMapSystem _operationMap = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedToolSystem _tool = default!;
     [Dependency] private TransformSystem _transform = default!;
@@ -119,6 +121,8 @@ public sealed partial class DHAircraftSystem : EntitySystem
             subs.Event<DHAircraftStartPassMessage>(OnStartPass);
             subs.Event<DHAircraftFlaresMessage>(OnFlaresMessage);
             subs.Event<DHAircraftOpenWeaponsMessage>(OnOpenWeapons);
+            subs.Event<DHAircraftClimbMessage>(OnClimbMessage);
+            subs.Event<DHAircraftDescendMessage>(OnDescendMessage);
         });
 
         // Управление вооружением (решение автора 2026-11-13): подвески, цель, огонь, баллистический вычислитель.
@@ -1145,10 +1149,13 @@ public sealed partial class DHAircraftSystem : EntitySystem
             return "dh-aircraft-blocker-fuel";
         if (ent.Comp.Integrity < MinLaunchIntegrity)
             return "dh-aircraft-blocker-damage";
-        // Палубы авианосца — отдельные карты над картой корпуса: атмосфера — у карты корпуса.
-        if (!HasComp<DHPlanetAtmosphereMapComponent>(_carrierDecks.BaseMap(Transform(ent).MapUid)))
-            return "dh-aircraft-blocker-orbit";
-        return null;
+        // Палубы авианосца — отдельные карты над картой корпуса: атмосфера или (для тяжёлого) космос системы.
+        var baseMap = _carrierDecks.BaseMap(Transform(ent).MapUid);
+        if (HasComp<DHPlanetAtmosphereMapComponent>(baseMap))
+            return null;
+        if (ent.Comp.CanSpace && HasComp<DHStarSystemMapComponent>(baseMap))
+            return null;
+        return "dh-aircraft-blocker-orbit";
     }
 
     private void OnLaunchMessage(Entity<DHAircraftComponent> ent, ref DHAircraftLaunchMessage args)
@@ -1180,7 +1187,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
         if (!IsPilot(ent, args.Actor))
             return;
 
-        if (ent.Comp.State == DHAircraftState.Airborne)
+        if (ent.Comp.State is DHAircraftState.Airborne or DHAircraftState.Space)
         {
             if (ApproachPoint(ent) == null)
             {
@@ -1193,7 +1200,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
         }
         else if (ent.Comp.State == DHAircraftState.Returning)
         {
-            ent.Comp.State = DHAircraftState.Airborne;
+            ent.Comp.State = CruiseStateForMap(Transform(ent).MapUid);
             Notify(ent, Loc.GetString("dh-aircraft-return-cancelled"));
         }
 
@@ -1208,7 +1215,8 @@ public sealed partial class DHAircraftSystem : EntitySystem
 
         var aircraft = ent.Comp;
         var plane = ent;
-        if (aircraft.State is not (DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass))
+        if (aircraft.State is not (DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass
+                or DHAircraftState.Space))
         {
             Notify(plane, Loc.GetString("dh-aircraft-flares-ground"));
             return;
@@ -1246,7 +1254,8 @@ public sealed partial class DHAircraftSystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (aircraft.State is DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass)
+        if (aircraft.State is DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass
+            or DHAircraftState.Space)
             Crash((ent.Comp.Aircraft, aircraft), ejected: true);
         else
             StartExit((ent.Comp.Aircraft, aircraft), ent); // на палубе — просто вылезти (по таймеру)
@@ -1261,8 +1270,11 @@ public sealed partial class DHAircraftSystem : EntitySystem
 
         var fuel = GetFuel(ent, out var max);
         var blocker = LaunchBlocker(ent);
-        var airborne = ent.Comp.State is DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass;
+        var airborne = ent.Comp.State is DHAircraftState.Airborne or DHAircraftState.Returning or DHAircraftState.Pass
+            or DHAircraftState.Space;
         var passBlocker = PassBlocker(ent);
+        var climbBlocker = ClimbBlocker(ent);
+        var descendBlocker = DescendBlocker(ent);
         var xform = Transform(ent);
         var state = new DHAircraftBuiState
         {
@@ -1282,7 +1294,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
             LaunchBlocker = blocker,
             Position = airborne ? _transform.GetWorldPosition(xform) : null,
             HeadingDegrees = (float) ent.Comp.Heading.Degrees,
-            Map = MapState(),
+            Map = MapState(ent),
             PassStart = ent.Comp.PassStart,
             PassEnd = ent.Comp.PassEnd,
             CanPass = passBlocker == null,
@@ -1301,6 +1313,12 @@ public sealed partial class DHAircraftSystem : EntitySystem
             TargetInfantry = ent.Comp.TargetIsInfantry,
             LaunchRange = ent.Comp.LaunchRange,
             Signatures = new List<DHAircraftSignature>(ent.Comp.Signatures),
+            CanSpace = ent.Comp.CanSpace,
+            InSpace = IsSpaceborne(ent),
+            CanClimb = climbBlocker == null,
+            ClimbBlocker = climbBlocker,
+            CanDescend = descendBlocker == null,
+            DescendBlocker = descendBlocker,
         };
 
         // Оба окна читают одно состояние: каждое берёт своё.
@@ -1312,17 +1330,40 @@ public sealed partial class DHAircraftSystem : EntitySystem
 
     private void OnTerrainRequest(Entity<DHAircraftComponent> ent, ref DHTacticalMapRequestMessage args)
     {
-        if (_tacmap.GetSurfaceMap() is { } surface && TryComp<ActorComponent>(args.Actor, out var actor))
-            _tacmap.SendTerrain(surface, actor.PlayerSession);
+        var surface = SurfaceUnderCraft(ent) ?? _tacmap.GetSurfaceMap();
+        if (surface is { } map && TryComp<ActorComponent>(args.Actor, out var actor))
+            _tacmap.SendTerrain(map, actor.PlayerSession);
     }
 
-    private DHOverwatchState? MapState()
+    private DHOverwatchState? MapState(Entity<DHAircraftComponent>? craft = null)
     {
-        if (_tacmap.GetSurfaceMap() is not { } surface)
+        var surface = craft is { } ent
+            ? SurfaceUnderCraft(ent) ?? _tacmap.GetSurfaceMap()
+            : _tacmap.GetSurfaceMap();
+        if (surface is not { } map)
             return null;
 
         return new DHOverwatchState(DHAssaultFaction.Empire, new List<DHOverwatchEntry>(), new Dictionary<NetEntity, NetEntity>(),
-            GetNetEntity(surface), _tacmap.TerrainVersion(surface), _tacmap.Markers(DHAssaultFaction.Empire, surface));
+            GetNetEntity(map), _tacmap.TerrainVersion(map), _tacmap.Markers(DHAssaultFaction.Empire, map));
+    }
+
+    /// <summary>
+    /// Сектор под штурмовиком (когда есть <see cref="DHSectorMapComponent"/> на карте);
+    /// иначе центр ops-решётки — MilitaryBase (stub до atmo-per-cell).
+    /// </summary>
+    private string? ActiveSectorId(Entity<DHAircraftComponent> ent)
+    {
+        var map = Transform(ent).MapUid;
+        if (map != null && TryComp<DHSectorMapComponent>(map.Value, out var sector) &&
+            !string.IsNullOrEmpty(sector.Sector))
+            return sector.Sector;
+
+        // Атмосфера / hover над поверхностью: пока один слой — центральная ячейка.
+        if (map != null &&
+            (HasComp<DHPlanetAtmosphereMapComponent>(map.Value) || HasComp<DHPlanetSurfaceMapComponent>(map.Value)))
+            return DHSiegeOpsLattice.CenterSectorId;
+
+        return null;
     }
 
     #endregion
@@ -1363,6 +1404,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
                     break;
                 case DHAircraftState.Airborne:
                 case DHAircraftState.Returning:
+                case DHAircraftState.Space:
                     UpdateFlight(ent, frameTime, now);
                     break;
                 case DHAircraftState.Landing:
@@ -1401,8 +1443,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
         if (ent.Comp.Progress < 1f)
             return;
 
-        // Конец ВПП: самолёт уходит с палубы в слой атмосферы над полем боя (с полётной палубы — на карту самого
-        // авианосца, а не на карту уровня над ним).
+        // Конец ВПП: с полётной палубы — на карту корпуса (атмосфера или звёздная система).
         if (_carrierDecks.BaseMap(xform.MapUid) is not { } map)
             return;
 
@@ -1411,10 +1452,32 @@ public sealed partial class DHAircraftSystem : EntitySystem
         _transform.SetWorldRotation(ent, rotation);
         _physics.SetCanCollide(ent, false);
         ent.Comp.Heading = rotation;
-        ent.Comp.State = DHAircraftState.Airborne;
+        var intoSpace = HasComp<DHStarSystemMapComponent>(map);
+        ent.Comp.State = intoSpace ? DHAircraftState.Space : DHAircraftState.Airborne;
+        if (intoSpace && _celestial.TryGetSystem(map, out var system, out var origin))
+        {
+            ent.Comp.SpaceSystem = system.ID;
+            // Ближайшее посадочное тело — запасной ориентир для спуска.
+            DHCelestialBody? nearest = null;
+            var best = float.MaxValue;
+            foreach (var body in system.Bodies)
+            {
+                if (!body.Landable)
+                    continue;
+                var alt = Vector2.Distance(position - origin, body.Position) - body.Radius;
+                if (alt >= best)
+                    continue;
+                best = alt;
+                nearest = body;
+            }
+
+            if (nearest != null)
+                ent.Comp.SpaceBody = nearest.Id;
+        }
+
         Dirty(ent);
         SetControl(ent, true);
-        Notify(ent, Loc.GetString("dh-aircraft-airborne"));
+        Notify(ent, Loc.GetString(intoSpace ? "dh-aircraft-spaceborne" : "dh-aircraft-airborne"));
     }
 
     /// <summary>Кто стоит на ВПП перед разгоняющимся самолётом — сбит с ног и ранен.</summary>
@@ -1459,7 +1522,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
         {
             if (ApproachPoint(ent) is not { } approach)
             {
-                comp.State = DHAircraftState.Airborne;
+                comp.State = CruiseStateForMap(xform.MapUid);
                 Dirty(ent);
                 Notify(ent, Loc.GetString("dh-aircraft-no-carrier"), true);
                 return;
@@ -1496,6 +1559,11 @@ public sealed partial class DHAircraftSystem : EntitySystem
 
             speed = comp.MinSpeed + (comp.MaxSpeed - comp.MinSpeed) * comp.Speed;
         }
+
+        // В космосе намеренно медленнее (рассинхрон карт системы).
+        if (comp.State is DHAircraftState.Space ||
+            (comp.State == DHAircraftState.Returning && IsSpaceborne(comp, xform.MapUid)))
+            speed *= comp.SpaceSpeedFactor;
 
         if (desired is { } want)
         {
@@ -1570,7 +1638,9 @@ public sealed partial class DHAircraftSystem : EntitySystem
         var query = EntityQueryEnumerator<DHAircraftComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var comp, out var xform))
         {
-            if (comp.State is not (DHAircraftState.Airborne or DHAircraftState.Returning) || xform.MapUid != sky ||
+            if (comp.State is not (DHAircraftState.Airborne or DHAircraftState.Returning) ||
+                IsSpaceborne(comp, xform.MapUid) ||
+                xform.MapUid != sky ||
                 now < comp.FlaresUntil || Vector2.Distance(_transform.GetWorldPosition(xform), position) > range)
             {
                 continue;
@@ -1619,7 +1689,7 @@ public sealed partial class DHAircraftSystem : EntitySystem
         var pilot = Pilot(ent.Comp);
         // На бреющем самолёт над поверхностью на уровне воздуха — падает на поверхность под заходом.
         var surface = ent.Comp.PassSurface is { } passSurface && !TerminatingOrDeleted(passSurface) ? passSurface
-            : HasComp<DHPlanetSurfaceMapComponent>(xform.MapUid) ? xform.MapUid : SurfaceBelow(xform.MapUid);
+            : HasComp<DHPlanetSurfaceMapComponent>(xform.MapUid) ? xform.MapUid : SurfaceUnderCraft(ent);
         RemoveShadow(ent);
 
         if (pilot is { } p)
@@ -1663,25 +1733,29 @@ public sealed partial class DHAircraftSystem : EntitySystem
         _flareEffects.AirBurst(_transform.GetMapCoordinates(ent.Owner, xform));
 
         var surface = ent.Comp.PassSurface is { } passSurface && !TerminatingOrDeleted(passSurface) ? passSurface
-            : SurfaceBelow(xform.MapUid);
+            : SurfaceUnderCraft(ent);
         if (surface is { } map && map != xform.MapUid)
             _flareEffects.FallBelow(new MapCoordinates(_transform.GetWorldPosition(xform), Transform(map).MapID));
     }
 
-    /// <summary>Карта поверхности под слоем атмосферы (уровень земли).</summary>
-    private EntityUid? SurfaceBelow(EntityUid? sky)
+    /// <summary>
+    /// Карта поверхности под craft: сектор ops-zone ячейки атмосферы (Siege 3×3), иначе legacy system/body.
+    /// </summary>
+    private EntityUid? SurfaceBelow(EntityUid? sky, Vector2? worldPosition = null)
     {
-        if (!TryComp<DHPlanetAtmosphereMapComponent>(sky, out var atmosphere))
+        if (sky == null || TerminatingOrDeleted(sky.Value))
             return null;
 
-        var query = EntityQueryEnumerator<DHPlanetSurfaceMapComponent>();
-        while (query.MoveNext(out var uid, out var surface))
-        {
-            if (surface.System == atmosphere.System && surface.Body == atmosphere.Body)
-                return uid;
-        }
+        return _sectors.SurfaceUnder(sky, worldPosition) ?? _tacmap.GetSurfaceMap();
+    }
 
-        return null;
+    /// <summary>Поверхность под конкретным самолётом (атмосфера сектора или XY→ops-ячейка).</summary>
+    private EntityUid? SurfaceUnderCraft(EntityUid craft)
+    {
+        var xform = Transform(craft);
+        var map = _carrierDecks.BaseMap(xform.MapUid);
+        var world = _transform.GetWorldPosition(xform);
+        return SurfaceBelow(map, world);
     }
 
     #endregion

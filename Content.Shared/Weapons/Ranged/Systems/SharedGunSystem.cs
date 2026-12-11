@@ -362,10 +362,12 @@ public abstract partial class SharedGunSystem : EntitySystem
         fromCoordinates = originEv.Origin;
         var casingCoordinates = fromCoordinates;
 
-        // DarkestHour: стрелок смотрит на другой Z-уровень (с крыши вниз, из проёма вверх) — пуля вылетает там.
-        var levelEv = new Content.Shared._DarkestHour.Levels.DHCrossLevelShotEvent(fromCoordinates, toCoordinates.Value);
+        // DarkestHour: look через лестницу или aim-down через проём — пуля вылетает на целевом Z-уровне.
+        var shootTo = toCoordinates.Value;
+        var levelEv = new Content.Shared._DarkestHour.Levels.DHCrossLevelShotEvent(fromCoordinates, shootTo);
         RaiseLocalEvent(user, ref levelEv);
         fromCoordinates = levelEv.Origin;
+        shootTo = levelEv.Target;
 
         // Remove ammo
         // Spawn/eject casings at the weapon's actual level, not on the cross-level projectile destination.
@@ -427,7 +429,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         }
 
         // Shoot confirmed - sounds also played here in case it's invalid (e.g. cartridge already spent).
-        Shoot(gun, ev.Ammo, fromCoordinates, toCoordinates.Value, out var userImpulse, user, throwItems: attemptEv.ThrowItems);
+        Shoot(gun, ev.Ammo, fromCoordinates, shootTo, out var userImpulse, user, throwItems: attemptEv.ThrowItems);
         var shotEv = new GunShotEvent(user, ev.Ammo);
         RaiseLocalEvent(gun, ref shotEv);
 
@@ -438,7 +440,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         RaiseLocalEvent(user, ref shooterEv);
 
         if (shooterEv.Push)
-            CauseImpulse(fromCoordinates, toCoordinates.Value, (user, userPhysics));
+            CauseImpulse(fromCoordinates, shootTo, (user, userPhysics));
         return true;
     }
 

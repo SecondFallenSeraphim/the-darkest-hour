@@ -1,0 +1,246 @@
+# Двухуровневые двигатели авианосца Осады (S2): манёвр и марш.
+# Консоли + трастеры; орбитальный state — DHCarrierOrbitSystem. Не путать с DHComputerOrbit станции.
+
+# --- Манёвровые ---
+- type: entity
+  parent: BaseComputerAiAccess
+  id: DHComputerCarrierManeuver
+  name: carrier maneuver computer
+  description: Adjusts the carrier's continuous orbit longitude and fires a short evasion burn.
+  components:
+  - type: ComputerVisuals
+    stateScreen: helm
+    stateKeys: tech_key
+  - type: DHCarrierManeuverConsole
+  - type: ActivatableUI
+    key: enum.DHCarrierManeuverUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.DHCarrierManeuverUiKey.Key:
+        type: DHCarrierManeuverBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Computer
+    board: DHCarrierManeuverComputerCircuitboard
+  - type: ApcPowerReceiver
+    powerLoad: 200
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#6fa3d9"
+
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: DHCarrierManeuverComputerCircuitboard
+  name: carrier maneuver computer board
+  description: A computer printed circuit board for a carrier maneuver computer.
+  components:
+  - type: Sprite
+    state: cpu_engineering
+  - type: ComputerBoard
+    prototype: DHComputerCarrierManeuver
+
+- type: entity
+  parent: [ BaseStructureDynamic, ConstructibleMachine, BaseConstructibleMachineDestructible ]
+  id: DHCarrierManeuverThruster
+  name: carrier maneuver thruster
+  description: Attitude thruster for continuous orbit longitude and evasion burns. Separate power draw from cruise engines.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: false
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-1.45,1.45,0.45"
+        density: 1750
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Rotatable
+    rotateWhileAnchored: false
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Structures/Shuttles/thruster_large.rsi
+    offset: 0.5,-0.5
+    color: "#9ec4e8"
+    layers:
+    - state: base
+    - state: thrust_burn_unshaded
+      map: [ "burn" ]
+      shader: unshaded
+      visible: false
+      offset: 0, 2
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.DHCarrierEngineThrusterVisuals.Burning:
+        burn:
+          True: { visible: true }
+          False: { visible: false }
+  - type: ApcPowerReceiver
+    powerLoad: 3500
+  - type: ExtensionCableReceiver
+  - type: DHCarrierEngineThruster
+    class: Maneuver
+  - type: Machine
+    board: DHCarrierManeuverThrusterMachineCircuitboard
+  - type: Damageable
+    damageModifierSet: PlastitaniumMod
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:ChangeConstructionNodeBehavior
+        node: machineFrame
+  - type: StaticPrice
+    price: 2500
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: DHCarrierManeuverThrusterMachineCircuitboard
+  name: carrier maneuver thruster machine board
+  description: A machine printed circuit board for a carrier maneuver thruster.
+  components:
+  - type: Sprite
+    state: engineering
+  - type: MachineBoard
+    prototype: DHCarrierManeuverThruster
+    stackRequirements:
+      Manipulator: 4
+      Plasteel: 8
+      Steel: 8
+
+# --- Маршевые ---
+- type: entity
+  parent: BaseComputerAiAccess
+  id: DHComputerCarrierCruise
+  name: carrier cruise computer
+  description: Sets orbital angular rate, parks the carrier, and plots transit toward celestial bodies on the jump map.
+  components:
+  - type: ComputerVisuals
+    stateScreen: teleporters_station
+    stateKeys: telesci_key
+  - type: DHCarrierCruiseConsole
+  - type: ActivatableUI
+    key: enum.DHCarrierCruiseUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.DHCarrierCruiseUiKey.Key:
+        type: DHCarrierCruiseBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Computer
+    board: DHCarrierCruiseComputerCircuitboard
+  - type: ApcPowerReceiver
+    powerLoad: 250
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#d9a66f"
+
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: DHCarrierCruiseComputerCircuitboard
+  name: carrier cruise computer board
+  description: A computer printed circuit board for a carrier cruise computer.
+  components:
+  - type: Sprite
+    state: cpu_command
+  - type: ComputerBoard
+    prototype: DHComputerCarrierCruise
+
+- type: entity
+  parent: [ BaseStructureDynamic, ConstructibleMachine, BaseConstructibleMachineDestructible ]
+  id: DHCarrierCruiseThruster
+  name: carrier cruise thruster
+  description: Main drive thruster for orbital angular rate, parking and transit burns. Separate power draw from maneuver engines.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: false
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-1.45,1.45,0.45"
+        density: 1750
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Rotatable
+    rotateWhileAnchored: false
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Structures/Shuttles/thruster_large.rsi
+    offset: 0.5,-0.5
+    color: "#e0b888"
+    layers:
+    - state: base
+    - state: thrust_burn_unshaded
+      map: [ "burn" ]
+      shader: unshaded
+      visible: false
+      offset: 0, 2
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.DHCarrierEngineThrusterVisuals.Burning:
+        burn:
+          True: { visible: true }
+          False: { visible: false }
+  - type: ApcPowerReceiver
+    powerLoad: 6000
+  - type: ExtensionCableReceiver
+  - type: DHCarrierEngineThruster
+    class: Cruise
+  - type: Machine
+    board: DHCarrierCruiseThrusterMachineCircuitboard
+  - type: Damageable
+    damageModifierSet: PlastitaniumMod
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:ChangeConstructionNodeBehavior
+        node: machineFrame
+  - type: StaticPrice
+    price: 3500
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: DHCarrierCruiseThrusterMachineCircuitboard
+  name: carrier cruise thruster machine board
+  description: A machine printed circuit board for a carrier cruise thruster.
+  components:
+  - type: Sprite
+    state: engineering
+  - type: MachineBoard
+    prototype: DHCarrierCruiseThruster
+    stackRequirements:
+      Manipulator: 6
+      Plasteel: 12
+      Steel: 12

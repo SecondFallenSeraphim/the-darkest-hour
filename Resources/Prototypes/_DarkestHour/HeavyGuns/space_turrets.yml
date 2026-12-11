@@ -1,0 +1,378 @@
+# Космические турели авианосца (Siege S3, решение автора 2026-12-10).
+# Medium: спарка 570 мм, 2 снаряда/залп. Light: тройник 300 мм, 3 снаряда/залп.
+# Экстерьер: custom RSI спарки/тройника (4 dir, visualizer крутит слой по Traverse).
+
+- type: entity
+  parent: BaseStructure
+  id: DHSpaceTurretBase
+  abstract: true
+  components:
+  - type: Transform
+    anchored: true
+    noRot: false
+  - type: InteractionOutline
+  - type: Clickable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 2000
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.7,-0.7,0.7,0.7"
+        density: 800
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+        - BulletImpassable
+  - type: Sprite
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_medium.rsi
+    noRot: true
+    drawdepth: Overdoors
+    layers:
+    - state: turret
+      map: [ "turret" ]
+  - type: Appearance
+
+- type: entity
+  parent: DHSpaceTurretBase
+  id: DHSpaceTurretMedium
+  name: IG-570 twin space turret
+  description: A crewed twin 570 mm orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends two shells.
+  components:
+  - type: DHSpaceTurret
+    caliber: 570
+    barrels: 2
+    shellsPerSalvo: 2
+    interior: DHInteriorSpaceTurretMedium
+    reloadTime: 55
+    flightTime: 12
+    spread: 3
+    autoSlewRate: 3.5
+
+- type: entity
+  parent: DHSpaceTurretBase
+  id: DHSpaceTurretLight
+  name: IG-300 triple space turret
+  description: A crewed triple 300 mm orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends three shells.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_light.rsi
+    noRot: true
+    drawdepth: Overdoors
+    layers:
+    - state: turret
+      map: [ "turret" ]
+  - type: DHSpaceTurret
+    caliber: 300
+    barrels: 3
+    shellsPerSalvo: 3
+    interior: DHInteriorSpaceTurretLight
+    reloadTime: 40
+    flightTime: 10
+    spread: 4
+    autoSlewRate: 5
+
+# --- интерьер: два люка (корпус / космос), кресло, FCC, TCC, ящик БК ---
+
+- type: entity
+  id: DHSpaceTurretHatch
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/apc.rsi
+    state: exit_door
+    drawdepth: WallTops
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: DHSpaceTurretHatch
+
+- type: entity
+  parent: DHSpaceTurretHatch
+  id: DHSpaceTurretHatchHull
+  name: hatch to ship interior
+  description: Ladder hatch back down into the pressurized hull.
+  components:
+  - type: DHSpaceTurretHatch
+    destination: Hull
+
+- type: entity
+  parent: DHSpaceTurretHatch
+  id: DHSpaceTurretHatchExterior
+  name: hatch to exterior
+  description: Ladder hatch out onto the vacuum roof beside the turret.
+  components:
+  - type: DHSpaceTurretHatch
+    destination: Exterior
+
+- type: entity
+  parent: DHInteriorSeatBase
+  id: DHSpaceTurretSeat
+  name: turret seat
+  description: The gunner's seat in a space turret. Sit down to work the fire-control and turret-control computers.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/general.rsi
+    state: armor_chair
+  - type: DHVehicleSeat
+
+- type: entity
+  parent: BaseStructure
+  id: DHSpaceTurretAmmoCrate
+  name: space turret ammunition crate
+  description: Ready shells for this turret. Load matching calibre heavy shells into it; each salvo drains several at once.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/ammo/vehicles.rsi
+    state: ltbcannon_0
+    drawdepth: Objects
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: ContainerContainer
+    containers:
+      space-turret-ammo: !type:Container
+  - type: DHSpaceTurretAmmoCrate
+    maxShells: 24
+
+- type: entity
+  parent: BaseComputer
+  id: DHComputerSpaceTurretFcc
+  name: space turret fire-control computer
+  description: Calculates bearing and elevation for planetary or local surface coordinates. Auto mode slews the turret slowly and safely; manual fire is faster but a miss can strike a neighbouring sector or space.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ComputerVisuals
+    stateScreen: explosive
+    stateKeys: syndie_key
+  - type: DHSpaceTurretFcc
+  - type: ActivatableUI
+    key: enum.DHSpaceTurretFccUiKey.Key
+  - type: DHRequiresSkill
+    skills:
+      DHSkillArtillery: 1
+  - type: UserInterface
+    interfaces:
+      enum.DHSpaceTurretFccUiKey.Key:
+        type: DHSpaceTurretFccBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Computer
+    board: DHNavalArtilleryComputerCircuitboard
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#e8b04a"
+
+- type: entity
+  parent: BaseComputer
+  id: DHComputerSpaceTurretTcc
+  name: space turret control computer
+  description: Enter traverse and elevation in degrees. The turret physically rotates to match. Vision slits show the outside like a tank or APC.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ComputerVisuals
+    stateScreen: helm
+    stateKeys: syndie_key
+  - type: DHSpaceTurretTcc
+  - type: ActivatableUI
+    key: enum.DHSpaceTurretTccUiKey.Key
+  - type: DHRequiresSkill
+    skills:
+      DHSkillArtillery: 1
+  - type: UserInterface
+    interfaces:
+      enum.DHSpaceTurretTccUiKey.Key:
+        type: DHSpaceTurretTccBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Computer
+    board: DHNavalArtilleryComputerCircuitboard
+  - type: ApcPowerReceiver
+    needsPower: false
+    powerLoad: 0
+  - type: PointLight
+    radius: 1.5
+    energy: 1.4
+    color: "#7fae46"
+
+# Планировки отсека (коробка). Medium и light отличаются предзагруженными снарядами в entities — нет;
+# снаряды кладут вручную / лежат на палубе у башни.
+
+- type: dhVehicleInterior
+  id: DHInteriorSpaceTurretMedium
+  size: 7,6
+  entry: 1,1
+  floor: FloorSteel
+  wall: WallPlastitaniumIndestructible
+  light: "#9aa3b0"
+  entities:
+  - { proto: DHSpaceTurretHatchHull, pos: "1,0", onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: "5,0", onWall: true }
+  - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
+  - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
+  - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
+  - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
+  - { proto: ExtinguisherCabinetFilled, pos: "5,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "3,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "4,5", onWall: true }
+
+- type: dhVehicleInterior
+  id: DHInteriorSpaceTurretLight
+  size: 7,6
+  entry: 1,1
+  floor: FloorSteel
+  wall: WallPlastitaniumIndestructible
+  light: "#a0a8b4"
+  entities:
+  - { proto: DHSpaceTurretHatchHull, pos: "1,0", onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: "5,0", onWall: true }
+  - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
+  - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
+  - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
+  - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
+  - { proto: ExtinguisherCabinetFilled, pos: "5,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "3,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "4,5", onWall: true }
+
+# --- Республика: ПКОшные калибры 400 / 700 (аналоги IG-300 / IG-570 для корабль-корабль) ---
+
+- type: entity
+  parent: DHSpaceTurretBase
+  id: DHSpaceTurretRepublicHeavy
+  name: RAO-700 twin space turret
+  description: A crewed twin 700 mm Republican anti-orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends two shells. Calibre matches planetary ПКО / ship-strike guns.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_republic_heavy.rsi
+    noRot: true
+    drawdepth: Overdoors
+    layers:
+    - state: turret
+      map: [ "turret" ]
+  - type: DHSpaceTurret
+    caliber: 700
+    barrels: 2
+    shellsPerSalvo: 2
+    interior: DHInteriorSpaceTurretRepublicHeavy
+    reloadTime: 60
+    flightTime: 14
+    spread: 2.5
+    autoSlewRate: 3
+    hitChance: 0.7
+    hullDamage: 12
+
+- type: entity
+  parent: DHSpaceTurretBase
+  id: DHSpaceTurretRepublicLight
+  name: RAO-400 triple space turret
+  description: A crewed triple 400 mm Republican anti-orbital turret (IG-300 silhouette, Republic olive). Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends three shells. Calibre matches planetary ПКО / ship-strike guns.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_republic_light.rsi
+    noRot: true
+    drawdepth: Overdoors
+    layers:
+    - state: turret
+      map: [ "turret" ]
+  - type: DHSpaceTurret
+    caliber: 400
+    barrels: 3
+    shellsPerSalvo: 3
+    interior: DHInteriorSpaceTurretRepublicLight
+    reloadTime: 45
+    flightTime: 11
+    spread: 3.5
+    autoSlewRate: 4.5
+    hitChance: 0.65
+    hullDamage: 9
+
+- type: dhVehicleInterior
+  id: DHInteriorSpaceTurretRepublicHeavy
+  size: 7,6
+  entry: 1,1
+  floor: FloorSteel
+  wall: WallPlastitaniumIndestructible
+  light: "#8a9a7a"
+  entities:
+  - { proto: DHSpaceTurretHatchHull, pos: "1,0", onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: "5,0", onWall: true }
+  - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
+  - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
+  - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
+  - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
+  - { proto: ExtinguisherCabinetFilled, pos: "5,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "3,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "4,5", onWall: true }
+
+- type: dhVehicleInterior
+  id: DHInteriorSpaceTurretRepublicLight
+  size: 7,6
+  entry: 1,1
+  floor: FloorSteel
+  wall: WallPlastitaniumIndestructible
+  light: "#8fa08a"
+  entities:
+  - { proto: DHSpaceTurretHatchHull, pos: "1,0", onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: "5,0", onWall: true }
+  - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
+  - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
+  - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
+  - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
+  - { proto: ExtinguisherCabinetFilled, pos: "5,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "3,5", onWall: true }
+  - { proto: DHInteriorViewport, pos: "4,5", onWall: true }

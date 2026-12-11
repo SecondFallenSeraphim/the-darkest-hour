@@ -12,6 +12,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Utility;
 
 namespace Content.Server._DarkestHour.Rastar;
@@ -72,7 +73,7 @@ public sealed partial class DHRastarSystem
                 continue;
 
             var tile = origin + new Vector2i(x, y);
-            var mix = _atmosphere.GetTileMixture(grid, null, tile, excite: true);
+            var mix = _atmosphere.GetTileMixture(grid.Owner, null, tile, excite: true);
             if (mix == null || mix.Immutable)
                 continue;
 
@@ -88,12 +89,22 @@ public sealed partial class DHRastarSystem
 
         _sporeTargets.Clear();
         _lookup.GetEntitiesInRange(coords, radius, _sporeTargets);
+        // DarkestHour infection balance P1: no hard 15% floor; softer curve vs moles.
         foreach (var target in _sporeTargets)
-            Expose(target, chance: Math.Clamp(moles * 0.04f, 0.15f, 0.7f));
+            Expose(target, chance: Math.Clamp(moles * 0.025f, 0f, 0.35f));
     }
+
+    /// <summary>Период тика газового заражения (было каждую секунду — слишком быстро).</summary>
+    private static readonly TimeSpan SporeExposureTick = TimeSpan.FromSeconds(2);
+    private TimeSpan _nextSporeExposure;
 
     private void UpdateSporeGasExposure()
     {
+        var now = _timing.CurTime;
+        if (now < _nextSporeExposure)
+            return;
+        _nextSporeExposure = now + SporeExposureTick;
+
         var query = EntityQueryEnumerator<HumanoidProfileComponent, MobStateComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var mob, out var xform))
         {
@@ -105,10 +116,11 @@ public sealed partial class DHRastarSystem
                 continue;
 
             var moles = mix.GetMoles(Gas.RastarSpores);
-            if (moles < 0.4f)
+            // P1: higher threshold; weaker per-tick chance (every 2s).
+            if (moles < 1.2f)
                 continue;
 
-            Expose(uid, chance: Math.Clamp(moles * 0.06f, 0.05f, 0.45f));
+            Expose(uid, chance: Math.Clamp(moles * 0.015f, 0.01f, 0.12f));
         }
     }
 
@@ -120,7 +132,7 @@ public sealed partial class DHRastarSystem
             if (xform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var gridComp))
                 continue;
 
-            var grid = (gridUid, gridComp);
+            Entity<MapGridComponent> grid = (gridUid, gridComp);
             var tile = _map.TileIndicesFor(gridUid, gridComp, xform.Coordinates);
             var boosted = FedBoosted(xform);
             // Без буста — ~50% шанс на соседнюю стену за тик; с Nourish/Boost — всегда.

@@ -1,0 +1,49 @@
+# Топливо техники (осада п. 10 / P2b): канистры и ящик снабжения. Заправка — как у авиации
+# (verb «Заправить из бака рядом» у WeldingFuelTank / канистры / грузовика-носителя, либо клик канистрой по машине).
+
+- type: entity
+  parent: BaseItem
+  id: DHVehicleFuelTank
+  name: vehicle fuel can
+  description: A 200-unit can of welding fuel for tanks, APCs and trucks. Click a vehicle to pour it in, or leave it next to the vehicle and use Refuel.
+  components:
+  - type: Sprite
+    sprite: Objects/Materials/Scrap/generator.rsi
+    state: uranium_generator_fuel_tank
+  - type: Item
+    size: Large
+    sprite: Objects/Materials/Scrap/generator.rsi
+    heldPrefix: fuel
+  - type: Solution
+    id: tank
+    solution:
+      maxVol: 200
+      reagents:
+      - ReagentId: WeldingFuel
+        Quantity: 200
+  - type: ExaminableSolution
+    solution: tank
+    exactVolume: true
+  - type: DrainableSolution
+    solution: tank
+  - type: RefillableSolution
+    solution: tank
+  - type: ReagentTank
+    tankType: Fuel
+    transferAmount: 50
+  - type: DHVehicleFuelTank
+  - type: StaticPrice
+    price: 120
+
+- type: entity
+  parent: CrateEngineering
+  id: DHCrateVehicleFuel
+  name: vehicle fuel crate
+  description: Four vehicle fuel cans for tanks, APCs and supply trucks.
+  components:
+  - type: DHParadroppable
+    requiredParachutes: 1
+  - type: StorageFill
+    contents:
+    - id: DHVehicleFuelTank
+      amount: 4

@@ -162,20 +162,25 @@ public sealed partial class DHDistressRuleComponent : Component
     [ViewVariables]
     public DHDistressOutcome Outcome;
 
+    /// <summary>Spreading: nodes (не ядро). Баланс 2026-12-10: 3 (было 2).</summary>
     [DataField]
-    public int SpreadNodes = 2;
+    public int SpreadNodes = 3;
 
+    /// <summary>Spreading: клетки покрова. Баланс 2026-12-10: 140 (было 70).</summary>
     [DataField]
-    public int SpreadCover = 70;
+    public int SpreadCover = 140;
 
+    /// <summary>Critical: nodes. Баланс 2026-12-10: 5 (было 4).</summary>
     [DataField]
-    public int CriticalNodes = 4;
+    public int CriticalNodes = 5;
 
+    /// <summary>Critical: покров. Баланс 2026-12-10: 280 (было 160).</summary>
     [DataField]
-    public int CriticalCover = 160;
+    public int CriticalCover = 280;
 
+    /// <summary>Задержка подъёма стадии. Баланс 2026-12-10: 4 мин (было 90с).</summary>
     [DataField]
-    public TimeSpan SpreadRiseDelay = TimeSpan.FromSeconds(90);
+    public TimeSpan SpreadRiseDelay = TimeSpan.FromMinutes(4);
 
     [DataField]
     public TimeSpan SpreadFallDelay = TimeSpan.FromMinutes(3);

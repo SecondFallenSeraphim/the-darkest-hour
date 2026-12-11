@@ -76,6 +76,8 @@ public sealed partial class DHLandingSystem
     private static readonly SoundSpecifier LandSound = new SoundPathSpecifier("/Audio/Effects/thudswoosh.ogg");
 
     private readonly Dictionary<(string System, string Body), EntityUid> _atmospheres = new();
+    /// <summary>Слои атмосферы по id сектора ops-zone (Siege 3×3).</summary>
+    private readonly Dictionary<string, EntityUid> _sectorAtmospheres = new();
     private TimeSpan _nextFallCheck;
 
     private void InitializeAtmosphere()
@@ -86,16 +88,37 @@ public sealed partial class DHLandingSystem
 
     #region Слой атмосферы
 
-    /// <summary>Карта слоя атмосферы тела (если уже есть).</summary>
+    /// <summary>Карта слоя атмосферы тела (если уже есть). Без сектора — общий слой.</summary>
     public EntityUid? GetAtmosphere(string system, string body)
     {
         return _atmospheres.TryGetValue((system, body), out var map) && !TerminatingOrDeleted(map) ? map : null;
+    }
+
+    /// <summary>Атмосфера сектора ops-zone (если уже есть).</summary>
+    public EntityUid? GetAtmosphereForSector(string sector)
+    {
+        return _sectorAtmospheres.TryGetValue(sector, out var map) && !TerminatingOrDeleted(map) ? map : null;
     }
 
     /// <summary>Карта слоя атмосферы тела по id системы и тела (создаётся при необходимости).</summary>
     public EntityUid? EnsureAtmosphere(string system, string body)
     {
         return TryGetBody(system, body, out var proto, out var found) ? GetOrCreateAtmosphere(proto, found) : null;
+    }
+
+    /// <summary>
+    /// Атмосфера ячейки ops-zone: отдельная карта с тем же XY, что у поверхности сектора.
+    /// Crash/hover/pass резолвят поверхность через <see cref="GetSurfaceUnder"/>.
+    /// </summary>
+    public EntityUid? EnsureAtmosphereForSector(string system, string body, string sector)
+    {
+        if (GetAtmosphereForSector(sector) is { } existing)
+            return existing;
+
+        if (!TryGetBody(system, body, out var proto, out var found))
+            return null;
+
+        return GetOrCreateAtmosphere(proto, found, sector);
     }
 
     /// <summary>Тряска у всех на борту грида.</summary>
@@ -108,13 +131,20 @@ public sealed partial class DHLandingSystem
     private static readonly Color AtmosphereLight = Color.FromHex("#d6dbe4");
 
     /// <summary>Карта слоя атмосферы тела: небо, воздух тела, без тяготения (вне корабля — свободное падение).</summary>
-    private EntityUid? GetOrCreateAtmosphere(DHStarSystemPrototype system, DHCelestialBody body)
+    private EntityUid? GetOrCreateAtmosphere(DHStarSystemPrototype system, DHCelestialBody body, string? sector = null)
     {
-        if (GetAtmosphere(system.ID, body.Id) is { } existing)
+        if (sector != null && GetAtmosphereForSector(sector) is { } sectorExisting)
+            return sectorExisting;
+
+        if (sector == null && GetAtmosphere(system.ID, body.Id) is { } existing)
             return existing;
 
         var mapUid = _map.CreateMap(out _);
-        _meta.SetEntityName(mapUid, Loc.GetString("dh-landing-atmosphere-map", ("body", Loc.GetString(body.Name))));
+        var bodyName = Loc.GetString(body.Name);
+        _meta.SetEntityName(mapUid,
+            sector != null
+                ? Loc.GetString("dh-landing-atmosphere-map-sector", ("body", bodyName), ("sector", sector))
+                : Loc.GetString("dh-landing-atmosphere-map", ("body", bodyName)));
 
         var parallax = EnsureComp<ParallaxComponent>(mapUid);
         parallax.Parallax = body.Sky ?? DefaultSky;
@@ -143,9 +173,14 @@ public sealed partial class DHLandingSystem
         var atmosphere = EnsureComp<DHPlanetAtmosphereMapComponent>(mapUid);
         atmosphere.System = system.ID;
         atmosphere.Body = body.Id;
+        atmosphere.Sector = sector;
         Dirty(mapUid, atmosphere);
 
-        _atmospheres[(system.ID, body.Id)] = mapUid;
+        if (sector != null)
+            _sectorAtmospheres[sector] = mapUid;
+        else
+            _atmospheres[(system.ID, body.Id)] = mapUid;
+
         return mapUid;
     }
 

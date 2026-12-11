@@ -17,12 +17,14 @@ public sealed partial class DHTerrainTileSystem : EntitySystem
 
     public const string DeepWaterTile = "DHFloorSeaDeep";
     public const string RockTile = "DHFloorRockMass";
+    public const string DiggableRockTile = "DHFloorDiggableRock";
 
     /// <summary>Глубина погружения на тайловой глубокой воде (как у <c>DHWaterDeep</c>).</summary>
     public const float DeepWaterDepth = 18f;
 
     private int? _deepWaterId;
     private int? _rockId;
+    private int? _diggableRockId;
 
     private int TileId(ref int? cache, string name)
     {
@@ -50,6 +52,11 @@ public sealed partial class DHTerrainTileSystem : EntitySystem
     public bool IsRock(EntityUid grid, MapGridComponent gridComp, Vector2i indices)
     {
         return _map.TryGetTileRef(grid, gridComp, indices, out var tile) && IsRock(tile.Tile);
+    }
+
+    public bool IsDiggableRockFloor(Tile tile)
+    {
+        return !tile.IsEmpty && tile.TypeId == TileId(ref _diggableRockId, DiggableRockTile);
     }
 
     /// <summary>Тайловая глубина или скала — встать здесь нельзя.</summary>
