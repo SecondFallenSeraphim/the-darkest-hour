@@ -203,6 +203,25 @@ public sealed partial class DHDropshipComponent : Component
     [DataField]
     public float TurnRate = 40f;
 
+    /// <summary>
+    /// Инерция ручного круиза Midway (и автопилота на том же шаге): скорость набирается к курсу WASD / waypoint
+    /// и выбегает при отпускании (<see cref="Content.Shared._DarkestHour.Aviation.DHAviationInertia"/>).
+    /// </summary>
+    [ViewVariables]
+    public Vector2 Velocity;
+
+    /// <summary>Разгон к крейсерской / атмосферной скорости, клеток/с².</summary>
+    [DataField]
+    public float Acceleration = 12f;
+
+    /// <summary>Выбег при отпускании газа в воздухе над полем боя, клеток/с².</summary>
+    [DataField]
+    public float CoastDeceleration = 4.5f;
+
+    /// <summary>Выбег в слое атмосферы (медленнее круиз — сильнее «вязкость»).</summary>
+    [DataField]
+    public float AtmosphereCoastDeceleration = 6f;
+
     /// <summary>Ручная смена уровня — не чаще.</summary>
     [DataField]
     public TimeSpan ManualLevelCooldown = TimeSpan.FromSeconds(1.5);

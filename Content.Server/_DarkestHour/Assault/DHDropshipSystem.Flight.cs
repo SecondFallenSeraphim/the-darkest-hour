@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._DarkestHour.Assault;
+using Content.Shared._DarkestHour.Aviation;
 using Content.Shared._DarkestHour.Shuttles.Rift;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -216,13 +217,15 @@ public sealed partial class DHDropshipSystem
         }
     }
 
-    /// <summary>Полёт на уровне воздуха: автопилот к точке курса или ручное управление пилота.</summary>
+    /// <summary>
+    /// Полёт на уровне воздуха: автопилот к точке курса или ручное управление пилота.
+    /// Скорость набирается и выбегает через <see cref="DHAviationInertia"/> (инерция / coasting).
+    /// </summary>
     private void Cruise(Entity<DHDropshipComponent> ship, float frameTime, float speed)
     {
         var comp = ship.Comp;
         var position = ShipCenter(ship);
         Vector2? direction = null;
-        var step = speed * frameTime;
 
         if (comp.Manual)
         {
@@ -261,28 +264,38 @@ public sealed partial class DHDropshipSystem
         {
             var toWaypoint = waypoint - position;
             var distance = toWaypoint.Length();
-            if (distance <= step)
+            var arrive = MathF.Max(speed * frameTime, 0.35f);
+            if (distance <= arrive && comp.Velocity.Length() <= speed * 0.35f)
             {
                 MoveShip(ship, toWaypoint);
+                comp.Velocity = Vector2.Zero;
                 ReachWaypoint(ship);
                 return;
             }
 
-            direction = toWaypoint / distance;
+            direction = toWaypoint / MathF.Max(distance, 1e-4f);
         }
 
-        if (direction is { } dir)
+        var coast = comp.Flight == DHDropshipFlight.Atmosphere
+            ? comp.AtmosphereCoastDeceleration
+            : comp.CoastDeceleration;
+        comp.Velocity = DHAviationInertia.Integrate(comp.Velocity, direction, speed, comp.Acceleration, coast,
+            frameTime);
+
+        var step = comp.Velocity * frameTime;
+        if (step.LengthSquared() < 1e-10f)
+            return;
+
+        // Ниже высоты полёта руками — в здания и крыши не влететь.
+        if (comp.Manual && comp.Flight == DHDropshipFlight.Cruise && comp.Level < comp.CruiseLevel &&
+            comp.Surface is { } surface && LevelMap(surface, comp.Level) is { } here &&
+            !Clear(ship, here, step))
         {
-            // Ниже высоты полёта руками — в здания и крыши не влететь.
-            if (comp.Manual && comp.Flight == DHDropshipFlight.Cruise && comp.Level < comp.CruiseLevel &&
-                comp.Surface is { } surface && LevelMap(surface, comp.Level) is { } here &&
-                !Clear(ship, here, dir * step))
-            {
-                return;
-            }
-
-            MoveShip(ship, dir * step);
+            comp.Velocity = Vector2.Zero;
+            return;
         }
+
+        MoveShip(ship, step);
     }
 
     private void MoveShip(Entity<DHDropshipComponent> ship, Vector2 delta)
@@ -295,6 +308,7 @@ public sealed partial class DHDropshipSystem
     /// <summary>Поставить кабину центром в точку (и ярусы вслед за ней).</summary>
     private void PlaceShip(Entity<DHDropshipComponent> ship, EntityCoordinates center)
     {
+        ship.Comp.Velocity = Vector2.Zero;
         _landing.PlaceShuttle(ship, center);
         SyncDecks(ship);
     }
@@ -544,6 +558,7 @@ public sealed partial class DHDropshipSystem
         comp.Entry = null;
         comp.Level = -1;
         comp.Manual = false;
+        comp.Velocity = Vector2.Zero;
     }
 
     #endregion
