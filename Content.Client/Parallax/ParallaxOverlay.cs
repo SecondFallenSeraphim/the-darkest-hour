@@ -1,6 +1,8 @@
 using System.Numerics;
+using Content.Client._DarkestHour.Levels;
 using Content.Client.Parallax.Managers;
 using Content.Shared.CCVar;
+using Content.Shared.Parallax;
 using Content.Shared.Parallax.Biomes;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -37,11 +39,18 @@ public sealed partial class ParallaxOverlay : Overlay
         if (args.MapId == MapId.Nullspace || _entManager.HasComponent<BiomeComponent>(_mapSystem.GetMapOrInvalid(args.MapId)))
             return false;
 
-        // DarkestHour: этажи и подземные Z-уровни — без космоса: сквозь пустоту видны нижние уровни.
-        if (_entManager.TryGetComponent<Content.Shared._DarkestHour.Levels.DHZLevelComponent>(
-                _mapSystem.GetMapOrInvalid(args.MapId), out var zLevel) && zLevel.Level != 0)
+        // DarkestHour: на +Z/−Z без своего ParallaxComponent космос не рисуем — сквозь пустоту видны нижние
+        // уровни. Карты с явным параллаксом (палубы в космосе/атмосфере, крыши с DHSky) рисуют фон везде, не
+        // только на L0; при композитинге look-through основной проход глушится (см. SuppressUpperParallax).
+        var mapUid = _mapSystem.GetMapOrInvalid(args.MapId);
+        if (_entManager.TryGetComponent<Content.Shared._DarkestHour.Levels.DHZLevelComponent>(mapUid, out var zLevel) &&
+            zLevel.Level != 0)
         {
-            return false;
+            if (!_entManager.HasComponent<ParallaxComponent>(mapUid))
+                return false;
+
+            if (_entManager.System<DHZLevelRenderSystem>().SuppressUpperParallax)
+                return false;
         }
 
         return true;
