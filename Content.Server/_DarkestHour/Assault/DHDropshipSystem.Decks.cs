@@ -365,6 +365,7 @@ public sealed partial class DHDropshipSystem
 
                 // Raised cabin edging: visible while that row is still stowed. Lowered plates/bulkheads: visible once their row is down.
                 var shown = segment.Raised ? segment.Stage >= stage : segment.Stage < stage;
+                var wasShown = segment.Raised ? segment.Stage >= previous : segment.Stage < previous;
                 _appearance.SetData(child, DHDropshipRampVisuals.Lowered, shown);
                 if (segment.Solid && TryComp<PhysicsComponent>(child, out var physics))
                     _physics.SetCanCollide(child, shown, body: physics);
@@ -373,7 +374,29 @@ public sealed partial class DHDropshipSystem
                 // Crush only underside non-solid plates (not cabin mirrors, not bulkheads).
                 if (!segment.Raised && shown && segment.Stage >= previous && !segment.Solid && g == comp.Underside)
                     CrushUnderRamp(ship, child);
+
+                // Raising: people still standing on an underside ramp row are lifted into the cabin
+                // at the same XY before that plate/bulkhead disappears.
+                if (!segment.Raised && wasShown && !shown && !segment.Solid && g == comp.Underside)
+                    LiftRampOccupants(ship, child);
             }
+        }
+    }
+
+    /// <summary>
+    /// Move mobs on an underside ramp plate into the cabin (same world XY) when that row raises.
+    /// </summary>
+    private void LiftRampOccupants(Entity<DHDropshipComponent> ship, EntityUid segment)
+    {
+        var cabinMap = Transform(ship).MapID;
+        var coords = _transform.GetMapCoordinates(segment);
+        foreach (var victim in _lookup.GetEntitiesInRange<MobStateComponent>(coords, 0.55f, LookupFlags.Dynamic))
+        {
+            if (Transform(victim).MapID == cabinMap)
+                continue;
+
+            _zTransit.MoveTo(victim.Owner, new MapCoordinates(coords.Position, cabinMap));
+            _rampCooldown[victim.Owner] = _timing.CurTime + RampCooldown;
         }
     }
 
