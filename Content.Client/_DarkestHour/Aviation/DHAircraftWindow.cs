@@ -25,6 +25,8 @@ public sealed class DHAircraftWindow : DefaultWindow
     public event Action<int>? OnAltitude;
     public event Action? OnFlares;
     public event Action? OnWeapons;
+    public event Action? OnClimb;
+    public event Action? OnDescend;
 
     private readonly Label _status = new();
     private readonly Label _fuel = new();
@@ -42,6 +44,9 @@ public sealed class DHAircraftWindow : DefaultWindow
     private readonly Button _fireFlares = new();
     private readonly Button _weaponsButton = new();
     private readonly Label _weapons = new();
+    private readonly Button _climb = new();
+    private readonly Button _descend = new();
+    private readonly Label _spaceBlocker = new() { FontColorOverride = Color.FromHex("#e8a24a") };
     private readonly Label _passInfo = new();
     private readonly Label _altitude = new() { MinWidth = 150 };
     private readonly Button _lower = new() { Text = "▼" };
@@ -89,6 +94,12 @@ public sealed class DHAircraftWindow : DefaultWindow
         weapons.AddChild(_weapons);
         root.AddChild(weapons);
 
+        var space = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
+        space.AddChild(_climb);
+        space.AddChild(_descend);
+        root.AddChild(space);
+        root.AddChild(_spaceBlocker);
+
         var altitude = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
         altitude.AddChild(_altitude);
         altitude.AddChild(_lower);
@@ -115,6 +126,8 @@ public sealed class DHAircraftWindow : DefaultWindow
         _clearPass.OnPressed += _ => OnClearPass?.Invoke();
         _fireFlares.OnPressed += _ => OnFlares?.Invoke();
         _weaponsButton.OnPressed += _ => OnWeapons?.Invoke();
+        _climb.OnPressed += _ => OnClimb?.Invoke();
+        _descend.OnPressed += _ => OnDescend?.Invoke();
         _map.OnWorldClick += point => OnPassPoint?.Invoke(point);
     }
 
@@ -122,7 +135,8 @@ public sealed class DHAircraftWindow : DefaultWindow
     {
         _state = state;
         var airborne = state.State is DHAircraftState.Airborne or DHAircraftState.Returning;
-        var flying = airborne || state.State == DHAircraftState.Pass;
+        var inSpace = state.InSpace || state.State == DHAircraftState.Space;
+        var flying = airborne || inSpace || state.State == DHAircraftState.Pass;
 
         _status.Text = Loc.GetString("dh-aircraft-ui-status", ("state", Loc.GetString("dh-aircraft-state-" + state.State.ToString().ToLowerInvariant())));
         _fuel.Text = Loc.GetString("dh-aircraft-ui-fuel", ("fuel", (int) state.Fuel), ("max", (int) state.FuelMax), ("takeoff", (int) state.TakeoffFuel));
@@ -133,9 +147,17 @@ public sealed class DHAircraftWindow : DefaultWindow
             ("flares", state.Flares), ("max", state.MaxFlares));
         _fireFlares.Text = Loc.GetString("dh-aircraft-ui-fire-flares");
         _fireFlares.Disabled = !flying || !dispenser || state.Flares <= 0;
-        _position.Text = state.Position is { } p
-            ? Loc.GetString("dh-aircraft-ui-position", ("x", (int) p.X), ("y", (int) p.Y), ("heading", (int) ((360 - state.HeadingDegrees % 360 + 360) % 360)))
-            : Loc.GetString("dh-aircraft-ui-position-deck");
+        if (state.Position is { } p)
+        {
+            var heading = (int) ((360 - state.HeadingDegrees % 360 + 360) % 360);
+            _position.Text = Loc.GetString(inSpace ? "dh-aircraft-ui-position-space" : "dh-aircraft-ui-position",
+                ("x", (int) p.X), ("y", (int) p.Y), ("heading", heading));
+        }
+        else
+        {
+            _position.Text = Loc.GetString("dh-aircraft-ui-position-deck");
+        }
+
         _speedLabel.Text = Loc.GetString("dh-aircraft-ui-speed", ("speed", (int) MathF.Round(state.Speed * 100)));
 
         _hook.Text = Loc.GetString(state.Hooked ? "dh-aircraft-ui-unhook" : "dh-aircraft-ui-hook");
@@ -143,11 +165,30 @@ public sealed class DHAircraftWindow : DefaultWindow
         _launch.Text = Loc.GetString("dh-aircraft-ui-launch");
         _launch.Disabled = !state.CanLaunch;
         _return.Text = Loc.GetString(state.State == DHAircraftState.Returning ? "dh-aircraft-ui-return-cancel" : "dh-aircraft-ui-return");
-        _return.Disabled = !airborne;
+        _return.Disabled = !(airborne || inSpace);
         _control.Text = Loc.GetString(state.Control ? "dh-aircraft-ui-control-off" : "dh-aircraft-ui-control-on");
-        _control.Disabled = !airborne;
+        _control.Disabled = !(airborne || inSpace);
 
         _blocker.Text = state.State == DHAircraftState.Parked && state.LaunchBlocker is { } blocker ? Loc.GetString(blocker) : string.Empty;
+
+        var showSpace = state.CanSpace;
+        _climb.Visible = showSpace;
+        _descend.Visible = showSpace;
+        _spaceBlocker.Visible = showSpace;
+        _climb.Text = Loc.GetString("dh-aircraft-ui-climb");
+        _descend.Text = Loc.GetString("dh-aircraft-ui-descend");
+        _climb.Disabled = !state.CanClimb;
+        _descend.Disabled = !state.CanDescend;
+        if (!showSpace)
+            _spaceBlocker.Text = string.Empty;
+        else if (inSpace && state.DescendBlocker is { } descendBlocker)
+            _spaceBlocker.Text = Loc.GetString(descendBlocker);
+        else if (airborne && state.ClimbBlocker is { } climbBlocker)
+            _spaceBlocker.Text = Loc.GetString(climbBlocker);
+        else if (inSpace)
+            _spaceBlocker.Text = Loc.GetString("dh-aircraft-ui-space-hint");
+        else
+            _spaceBlocker.Text = string.Empty;
 
         var inPass = state.State == DHAircraftState.Pass;
         var loaded = state.Hardpoints.FindAll(h => h != DHAircraftMunition.None).Count;

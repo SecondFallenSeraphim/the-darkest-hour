@@ -36,11 +36,15 @@ public sealed partial class DHAircraftSystem
     /// </summary>
     public static readonly TimeSpan AirDefenceFlight = TimeSpan.FromSeconds(4);
 
-    /// <summary>Пуск ПВО по самолёту: ракета придёт через <see cref="AirDefenceFlight"/>.</summary>
+    /// <summary>Пуск ПВО по самолёту: ракета придёт через <see cref="AirDefenceFlight"/>. В космосе — нет.</summary>
     public void LaunchAirDefence(EntityUid aircraft, float hitChance, float damage, bool requirePass,
         float decoyChance = 0.85f)
     {
         if (!TryComp<DHAircraftComponent>(aircraft, out var comp))
+            return;
+
+        // Космос: вне досягаемости всей ПВО и ПКО (предпочтение 2026-12-11).
+        if (IsSpaceborne((aircraft, comp)))
             return;
 
         _manpads.Add(new PendingManpads
@@ -182,8 +186,10 @@ public sealed partial class DHAircraftSystem
             var plane = (missile.Aircraft, comp);
 
             // ПЗРК: ушёл с бреющего — ракета не догнала. Сел или разбился — тоже мимо.
-            if (missile.RequirePass ? comp.State != DHAircraftState.Pass
-                    : comp.State is not (DHAircraftState.Pass or DHAircraftState.Airborne or DHAircraftState.Returning))
+            if (IsSpaceborne((missile.Aircraft, comp)) ||
+                (missile.RequirePass
+                    ? comp.State != DHAircraftState.Pass
+                    : comp.State is not (DHAircraftState.Pass or DHAircraftState.Airborne or DHAircraftState.Returning)))
             {
                 continue;
             }

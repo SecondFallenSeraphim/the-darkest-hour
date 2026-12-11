@@ -236,6 +236,40 @@ public sealed partial class DHAircraftComponent : Component
     [DataField, AutoNetworkedField]
     public bool CanPass = true;
 
+    /// <summary>
+    /// Космический полёт (тяжёлый истребитель, 2026-12-11): взлёт с авианосца в космосе, набор из атмосферы и
+    /// спуск обратно. В космосе оружие выключено; ПВО и ПКО до него не достают.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool CanSpace;
+
+    /// <summary>Топливо на набор высоты атмосфера → космос.</summary>
+    [DataField]
+    public float SpaceClimbFuel = 40f;
+
+    /// <summary>Топливо на спуск космос → атмосфера.</summary>
+    [DataField]
+    public float SpaceDescendFuel = 20f;
+
+    /// <summary>Множитель скорости в космосе (медленнее атмосферы — меньше рассинхрон).</summary>
+    [DataField]
+    public float SpaceSpeedFactor = 0.55f;
+
+    /// <summary>Дальность спуска к телу с орбиты, м над поверхностью (как у консоли посадки).</summary>
+    [DataField]
+    public float SpaceDescendRange = 3000f;
+
+    /// <summary>Система/тело, с которых ушли в космос (для возврата в атмосферу).</summary>
+    [ViewVariables]
+    public string? SpaceSystem;
+
+    [ViewVariables]
+    public string? SpaceBody;
+
+    /// <summary>Координаты в слое атмосферы в момент набора (куда стремимся при спуске).</summary>
+    [ViewVariables]
+    public Vector2? SpaceAtmospherePoint;
+
     /// <summary>Какие боеприпасы встают на подвески этой машины (пусто — любые).</summary>
     [DataField]
     public List<DHAircraftMunition> AllowedMunitions = new();
@@ -432,6 +466,9 @@ public enum DHAircraftState : byte
 
     /// <summary>Бреющий заход над полем боя по линии захода.</summary>
     Pass,
+
+    /// <summary>В вакууме звёздной системы (тяжёлый истребитель): без оружия, вне досягаемости ПВО/ПКО.</summary>
+    Space,
 }
 
 /// <summary>Высота бреющего (вместо Z-уровней: +2, +3, +4 над землёй).</summary>
@@ -748,6 +785,17 @@ public sealed class DHAircraftBuiState : BoundUserInterfaceState
 
     public float LaunchRange;
     public List<DHAircraftSignature> Signatures = new();
+
+    /// <summary>Тяжёлый истребитель умеет космос (кнопки набора/спуска).</summary>
+    public bool CanSpace;
+
+    /// <summary>Сейчас в вакууме (Space или Returning на карте системы).</summary>
+    public bool InSpace;
+
+    public bool CanClimb;
+    public string? ClimbBlocker;
+    public bool CanDescend;
+    public string? DescendBlocker;
 }
 
 [Serializable, NetSerializable]
@@ -835,6 +883,14 @@ public sealed class DHAircraftOpenWeaponsMessage : BoundUserInterfaceMessage;
 /// <summary>Отстрелить ЛТЦ (кнопка интерфейса полёта).</summary>
 [Serializable, NetSerializable]
 public sealed class DHAircraftFlaresMessage : BoundUserInterfaceMessage;
+
+/// <summary>Набор из атмосферы в космос (тяжёлый истребитель).</summary>
+[Serializable, NetSerializable]
+public sealed class DHAircraftClimbMessage : BoundUserInterfaceMessage;
+
+/// <summary>Спуск из космоса в атмосферу (тяжёлый истребитель).</summary>
+[Serializable, NetSerializable]
+public sealed class DHAircraftDescendMessage : BoundUserInterfaceMessage;
 
 /// <summary>
 /// Самолёт в воздухе, его кресло, фонарь и пилот (ставит и снимает сервер по состоянию самолёта). Взрывы, поджог и

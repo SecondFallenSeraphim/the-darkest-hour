@@ -25,7 +25,9 @@ public sealed partial class DHAircraftSystem
 
     private static bool IsAirborne(DHAircraftComponent comp)
     {
-        return comp.State is DHAircraftState.Airborne or DHAircraftState.Pass or DHAircraftState.Returning;
+        // Космос тоже «в воздухе»: кабина герметична, взрывы с земли не достают; сбить можно только не в Space.
+        return comp.State is DHAircraftState.Airborne or DHAircraftState.Pass or DHAircraftState.Returning
+            or DHAircraftState.Space;
     }
 
     /// <summary>Расставить и снять метки «в воздухе» по состоянию самолётов (каждый тик: самолётов единицы).</summary>
