@@ -25,9 +25,9 @@ python3 Tools/_DarkestHour/planet_map/ops_zone_overview.py --out /tmp/ops-zone
 | Sector | Ops cell | Z count | Z indices | Notes |
 | --- | --- | ---: | --- | --- |
 | OilRig | (0,0) | 4 | −1…+2 | plant / deck / bridge / helideck |
-| CoastDam | (1,0) | 1 | 0 | shallows + shoreline edges |
+| CoastDam | (1,0) | 2 | 0…+1 | shallows + shoreline; dam roof +1 |
 | FieldVillage | (2,0) | 3 | 0…+2 | country roads; roofs always |
-| Forest | (0,1) | 1+2 | 0; −1/−2 | **no roads**; abandoned mine |
+| Forest | (0,1) | 1+3 | 0…+1; −1/−2 | **no roads**; cabin/mine roofs +1; abandoned mine |
 | MilitaryBase | (1,1) | 4 | −2…+1 | hub |
 | Spaceport | (2,1) | 5 | −1…+3 | fuel … cupola |
 | Mountains | (0,2) | 5 | −2…+2 | trails only; caves |

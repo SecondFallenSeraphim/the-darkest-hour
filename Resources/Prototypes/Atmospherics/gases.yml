@@ -142,9 +142,9 @@
   heatCapacityRatio: 1.4
   molarMass: 30
   gasOverlaySprite:
-    sprite: /Textures/Effects/atmospherics.rsi
-    state: frezon
+    sprite: /Textures/_DarkestHour/Effects/rastar_spores.rsi
+    state: rastar_spores
   gasMolesVisible: 0.8
-  color: '#6a8f3a'
+  color: '#c8b84a'
   reagent: DHRastarSpores
   pricePerMole: 0

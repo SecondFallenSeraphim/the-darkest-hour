@@ -55,13 +55,14 @@ public sealed partial class DHCarrierOrbitSystem : EntitySystem
         if (body != null)
             campaign.Body = body;
 
-        // Sectors оставляем пустыми: tacmap Operation map строит stub-граф; орбита здесь живая.
+        // Sectors могут быть пустыми до sector-graph load; пояса всё равно каноничны через OpsZone.
         if (campaign.Orbit.CoverageHalfAngle <= 0f)
-            campaign.Orbit.CoverageHalfAngle = MathF.PI / 2f;
+            campaign.Orbit.CoverageHalfAngle = DHCarrierOpsZone.OpsArcHalfWidth;
 
-        if (string.IsNullOrEmpty(campaign.Orbit.OverSector))
-            campaign.Orbit.OverSector = "terminus";
+        if (campaign.Sectors.Count > 0)
+            DHCarrierOpsZone.ApplyBelts(campaign.Sectors, Loc.GetString);
 
+        RefreshOverSector(campaign);
         return (rule, campaign);
     }
 
@@ -185,18 +186,21 @@ public sealed partial class DHCarrierOrbitSystem : EntitySystem
             return;
         }
 
-        if (campaign.Sectors.Count > 0)
-        {
-            orbit.OverSector = DHCarrierOrbitMath.SectorAt(campaign.Sectors, orbit.OrbitAngle)
-                               ?? campaign.Sectors[0].Id;
-        }
-        else if (string.IsNullOrEmpty(orbit.OverSector))
-        {
-            orbit.OverSector = "terminus";
-        }
+        // Канон: λ → пояс 3×3 или OutsideOps (null). Не падать на sectors[0].
+        orbit.OverSector = DHCarrierOpsZone.SectorAtLongitude(orbit.OrbitAngle);
 
-        if (orbit.Mode == DHCarrierOrbitMode.HighOrbit && orbit.OverSector != null)
-            orbit.Mode = DHCarrierOrbitMode.SectorStation;
+        if (orbit.Mode is DHCarrierOrbitMode.AtmosphereHover)
+            return;
+
+        if (orbit.OverSector != null)
+        {
+            if (orbit.Mode == DHCarrierOrbitMode.HighOrbit)
+                orbit.Mode = DHCarrierOrbitMode.SectorStation;
+        }
+        else if (orbit.Mode == DHCarrierOrbitMode.SectorStation)
+        {
+            orbit.Mode = DHCarrierOrbitMode.HighOrbit;
+        }
     }
 
     /// <summary>Оверлей орбиты для карты разрыва.</summary>
@@ -232,6 +236,13 @@ public sealed partial class DHCarrierOrbitSystem : EntitySystem
             ? MetaData(namedHull).EntityName
             : Loc.GetString("dh-assault-carrier-name");
 
+        var rateDeg = DHCarrierOverflight.ToDegreesPerSec(orbit.AngularRate);
+        string? pathText = null;
+        if (orbit.Mode is not (DHCarrierOrbitMode.Transit or DHCarrierOrbitMode.ParkedExternal))
+        {
+            pathText = DHCarrierOverflight.FormatPath(orbit.AngularRate, DHCarrierOverflight.LocalizeSectorId);
+        }
+
         return new DHRiftNavOrbitOverlay(
             body.Id,
             body.Position,
@@ -239,6 +250,9 @@ public sealed partial class DHCarrierOrbitSystem : EntitySystem
             DHCarrierOrbitMath.ToDegrees(orbit.OrbitAngle),
             name,
             marker,
-            path);
+            path,
+            orbit.OverSector,
+            rateDeg,
+            pathText);
     }
 }

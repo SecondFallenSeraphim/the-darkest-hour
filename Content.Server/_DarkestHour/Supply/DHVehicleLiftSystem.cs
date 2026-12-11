@@ -75,6 +75,20 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
         }
 
         ent.Comp.Stored.Clear();
+
+        foreach (var rider in ent.Comp.Riders)
+        {
+            QueueDel(rider);
+        }
+
+        ent.Comp.Riders.Clear();
+    }
+
+    /// <summary>People and loose items ride the platform into the hold (and back up on raise).</summary>
+    private bool IsRider(EntityUid uid)
+    {
+        return HasComp<MobStateComponent>(uid) ||
+               (HasComp<ItemComponent>(uid) && !Transform(uid).Anchored);
     }
 
     private void SetMode(Entity<DHVehicleLiftComponent> ent, DHSupplyElevatorMode mode)
@@ -216,7 +230,12 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
                 .ToList();
 
             if (lift.Comp.Mode == DHSupplyElevatorMode.Raised)
-                state.OnPlatform = OnPlatform(lift).Where(Liftable).Select(uid => Name(uid)).ToList();
+                state.OnPlatform = OnPlatform(lift)
+                    .Where(uid => Liftable(uid) || IsRider(uid))
+                    .Select(uid => Name(uid))
+                    .ToList();
+
+            state.Riders = lift.Comp.Riders.Count(Exists);
         }
 
         _ui.SetUiState(ent.Owner, DHVehicleLiftUiKey.Key, state);
@@ -347,7 +366,23 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
             return;
         }
 
-        if (!TryGetEntity(args.Cargo, out var cargo) || !lift.Comp.Stored.Contains(cargo.Value))
+        // Empty raise: bring riders back up when the hold has no selected cargo.
+        // Keep TryGetEntity in the if so cargo is definitely assigned on the cargo path (CS0165).
+        if (args.Cargo == NetEntity.Invalid || !TryGetEntity(args.Cargo, out var cargo))
+        {
+            if (!lift.Comp.Riders.Any(Exists))
+                return;
+
+            lift.Comp.Cargo = null;
+            lift.Comp.UnpackCargo = false;
+            lift.Comp.DoneAt = _timing.CurTime + lift.Comp.RaiseTime;
+            SetMode(lift, DHSupplyElevatorMode.Raising);
+            _audio.PlayPvs(lift.Comp.RaisingSound, lift);
+            UpdateAllConsoles();
+            return;
+        }
+
+        if (!lift.Comp.Stored.Contains(cargo.Value))
             return;
 
         // Техника, закрытая древом командования (самолёты и т.п. — ветка equipment).
@@ -394,20 +429,14 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
 
         foreach (var uid in OnPlatform(lift))
         {
-            if (HasComp<MobStateComponent>(uid))
-            {
-                _popup.PopupEntity(Loc.GetString("dh-vehicle-lift-people"), ent, args.Actor);
-                return;
-            }
-
             if (Liftable(uid) && Crewed(uid))
             {
                 _popup.PopupEntity(Loc.GetString("dh-vehicle-lift-crewed", ("vehicle", uid)), ent, args.Actor);
                 return;
             }
 
-            // Погрузчик и прочее крупное, что в трюм не берут, — убрать с платформы.
-            if (!Liftable(uid) && !Transform(uid).Anchored && !HasComp<ItemComponent>(uid))
+            // People and loose items ride down; other large junk must be cleared.
+            if (!Liftable(uid) && !IsRider(uid) && !Transform(uid).Anchored)
             {
                 _popup.PopupEntity(Loc.GetString("dh-vehicle-lift-clear", ("thing", uid)), ent, args.Actor);
                 return;
@@ -438,10 +467,10 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
             if (lift.Mode == DHSupplyElevatorMode.Raising)
             {
                 SetMode(ent, DHSupplyElevatorMode.Raised);
+                var xform = Transform(uid);
+                var coordinates = new EntityCoordinates(xform.ParentUid, xform.LocalPosition);
                 if (lift.Cargo is { } cargo && Exists(cargo))
                 {
-                    var xform = Transform(uid);
-                    var coordinates = new EntityCoordinates(xform.ParentUid, xform.LocalPosition);
                     if (lift.UnpackCargo && HasComp<DHDropPalletComponent>(cargo))
                     {
                         var vehicle = _vehicles.SpawnFromPallet(cargo, coordinates, lift.Faction); // с выбранными модулями
@@ -455,12 +484,24 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
                     }
                 }
 
+                // Riders return with the platform (same pad coords, slight offset so they don't stack).
+                var riders = lift.Riders.Where(Exists).ToList();
+                lift.Riders.Clear();
+                for (var i = 0; i < riders.Count; i++)
+                {
+                    var rider = riders[i];
+                    var offset = new Vector2((i % 3) - 1, (i / 3) - 1) * 0.35f;
+                    _transform.SetCoordinates(rider,
+                        new EntityCoordinates(xform.ParentUid, xform.LocalPosition + offset));
+                    _transform.SetLocalRotation(rider, xform.LocalRotation);
+                }
+
                 lift.Cargo = null;
                 lift.UnpackCargo = false;
             }
             else if (lift.Mode == DHSupplyElevatorMode.Lowering)
             {
-                // Поддоны, техника и орудия уходят в трюм; мелочь на платформе (мусор, парашюты) — вниз насовсем.
+                // Vehicles/pallets → hold; people and loose items ride down as Riders.
                 foreach (var thing in OnPlatform(ent).ToList())
                 {
                     if (Liftable(thing))
@@ -472,9 +513,10 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
                         _transform.DetachEntity(thing, thingXform);
                         lift.Stored.Add(thing);
                     }
-                    else if (HasComp<ItemComponent>(thing) && !Transform(thing).Anchored)
+                    else if (IsRider(thing))
                     {
-                        QueueDel(thing);
+                        _transform.DetachEntity(thing, Transform(thing));
+                        lift.Riders.Add(thing);
                     }
                 }
 

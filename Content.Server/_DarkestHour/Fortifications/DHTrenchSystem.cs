@@ -41,7 +41,7 @@ public sealed partial class DHTrenchSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<DHEntrenchingToolComponent, AfterInteractEvent>(OnShovelAfterInteract);
+        // AfterInteract on DHEntrenchingToolComponent is owned by DHDigSystem (shaft + trench routing).
         SubscribeLocalEvent<ShovelComponent, DHTrenchDigDoAfterEvent>(OnDigDoAfter);
         SubscribeLocalEvent<DHTrenchComponent, InteractUsingEvent>(OnTrenchInteractUsing);
         SubscribeLocalEvent<DHTrenchComponent, DHTrenchFillDoAfterEvent>(OnFillDoAfter);
@@ -52,23 +52,20 @@ public sealed partial class DHTrenchSystem : EntitySystem
 
     #region Копать и засыпать
 
-    private void OnShovelAfterInteract(Entity<DHEntrenchingToolComponent> ent, ref AfterInteractEvent args)
+    /// <summary>Start surface trench dig from the shared entrenching-tool AfterInteract owner (DHDigSystem).</summary>
+    public bool TryStartTrenchDig(EntityUid tool, EntityUid user, EntityCoordinates clickLocation)
     {
-        if (args.Handled || !args.CanReach || args.Target != null)
-            return;
+        if (!CanDig(clickLocation, user, out var tileCenter))
+            return false;
 
-        var coordinates = args.ClickLocation;
-        if (!CanDig(coordinates, args.User, out var tileCenter))
-            return;
-
-        args.Handled = true;
-        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, DigTime,
-            new DHTrenchDigDoAfterEvent(GetNetCoordinates(tileCenter)), ent, used: ent)
+        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, DigTime,
+            new DHTrenchDigDoAfterEvent(GetNetCoordinates(tileCenter)), tool, used: tool)
         {
             BreakOnMove = true,
             NeedHand = true,
         });
         _audio.PlayPvs(DigSound, tileCenter);
+        return true;
     }
 
     /// <summary>Клетка голой земли, без окопа и без стен/мебели.</summary>

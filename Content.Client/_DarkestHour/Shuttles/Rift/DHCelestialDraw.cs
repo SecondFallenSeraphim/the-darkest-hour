@@ -70,6 +70,35 @@ public static class DHCelestialDraw
         handle.DrawPrimitives(DrawPrimitiveTopology.LineStrip, buffer, outline);
     }
 
+    /// <summary>Пунктирное кольцо орбиты авианосца (карта системы / cruise).</summary>
+    public static void DashedCircle(DrawingHandleScreen handle, Vector2 center, float radius, Vector2 viewSize,
+        Color color, List<Vector2> buffer, float dashRadians = 0.12f, float gapRadians = 0.08f)
+    {
+        if (radius < 0.5f)
+            return;
+
+        var mid = viewSize / 2f;
+        var viewRadius = viewSize.Length() / 2f;
+        if ((mid - center).Length() - radius > viewRadius)
+            return;
+
+        var angle = 0f;
+        while (angle < MathF.Tau)
+        {
+            var dashEnd = MathF.Min(angle + dashRadians, MathF.Tau);
+            buffer.Clear();
+            var steps = Math.Max(2, (int) ((dashEnd - angle) / 0.04f));
+            for (var i = 0; i <= steps; i++)
+            {
+                var a = angle + (dashEnd - angle) * i / steps;
+                buffer.Add(center + new Vector2(MathF.Cos(a), MathF.Sin(a)) * radius);
+            }
+
+            handle.DrawPrimitives(DrawPrimitiveTopology.LineStrip, buffer, color);
+            angle = dashEnd + gapRadians;
+        }
+    }
+
     /// <summary>Пунктирная ломаная в пикселях контрола (траектории снарядов на карте системы).</summary>
     public static void DashedPolyline(DrawingHandleScreen handle, IReadOnlyList<Vector2> points, Color color,
         float dashPixels = 8f, float gapPixels = 6f)

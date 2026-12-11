@@ -78,6 +78,8 @@ public sealed partial class DHOperationMapSystem : EntitySystem
         }
 
         var orbit = InferOrbitStub();
+        DHCarrierOpsZone.ApplyBelts(sectors, Loc.GetString);
+        orbit.OverSector = DHCarrierOpsZone.SectorAtLongitude(orbit.OrbitAngle);
 
         return new DHOperationMapState
         {
@@ -128,13 +130,16 @@ public sealed partial class DHOperationMapSystem : EntitySystem
 
     private DHCarrierOrbitState InferOrbitStub()
     {
+        // Stub demo rate ≈ 0.08 rad/s ≈ 4.58 °/s (UI preview only; live orbit starts at 0).
+        const float stubRateRad = 0.08f;
         var orbit = new DHCarrierOrbitState
         {
             Mode = DHCarrierOrbitMode.HighOrbit,
-            OverSector = DHSiegeOpsLattice.CenterSectorId,
-            CoverageHalfAngle = 0.7f,
-            OrbitAngle = OrbitAngleFromTime(),
+            CoverageHalfAngle = DHCarrierOpsZone.OpsArcHalfWidth,
+            OrbitAngle = OrbitAngleFromTime(stubRateRad),
+            AngularRate = stubRateRad,
         };
+        orbit.OverSector = DHCarrierOpsZone.SectorAtLongitude(orbit.OrbitAngle);
 
         var carriers = EntityQueryEnumerator<DHAssaultCarrierComponent, TransformComponent>();
         while (carriers.MoveNext(out var uid, out var carrier, out var xform))
@@ -143,6 +148,7 @@ public sealed partial class DHOperationMapSystem : EntitySystem
             {
                 orbit.Mode = DHCarrierOrbitMode.ParkedExternal;
                 orbit.OverSector = null;
+                orbit.AngularRate = 0f;
                 break;
             }
 
@@ -151,14 +157,14 @@ public sealed partial class DHOperationMapSystem : EntitySystem
                 if (HasComp<DHPlanetAtmosphereMapComponent>(map) || HasComp<DHPlanetSurfaceMapComponent>(map))
                 {
                     orbit.Mode = DHCarrierOrbitMode.AtmosphereHover;
-                    orbit.OverSector = DHSiegeOpsLattice.CenterSectorId;
                     orbit.CoverageHalfAngle = 0.9f;
                 }
                 else
                 {
-                    orbit.Mode = DHCarrierOrbitMode.HighOrbit;
-                    orbit.CoverageHalfAngle = MathF.PI;
-                    orbit.OverSector = DHSiegeOpsLattice.CenterSectorId;
+                    orbit.Mode = orbit.OverSector != null
+                        ? DHCarrierOrbitMode.SectorStation
+                        : DHCarrierOrbitMode.HighOrbit;
+                    orbit.CoverageHalfAngle = DHCarrierOpsZone.OpsArcHalfWidth;
                 }
             }
 
@@ -169,10 +175,10 @@ public sealed partial class DHOperationMapSystem : EntitySystem
         return orbit;
     }
 
-    private float OrbitAngleFromTime()
+    private float OrbitAngleFromTime(float rateRadPerSec)
     {
         var t = (float) _timing.CurTime.TotalSeconds;
-        return t * 0.08f % MathF.Tau;
+        return DHCarrierOrbitMath.Normalize(t * rateRadPerSec);
     }
 
     private static DHPlanetSectorEntry CloneSector(DHPlanetSectorEntry src)

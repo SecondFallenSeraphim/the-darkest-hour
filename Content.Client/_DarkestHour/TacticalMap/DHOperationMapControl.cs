@@ -24,6 +24,9 @@ public sealed class DHOperationMapControl : Control
     private static readonly Color EdgeColor = Color.FromHex("#5a6a78");
     private static readonly Color CoveredFill = Color.FromHex("#6fc3ff").WithAlpha(0.18f);
     private static readonly Color ActiveFill = Color.FromHex("#ffe066").WithAlpha(0.22f);
+    private static readonly Color OverflyFill = Color.FromHex("#ffe066").WithAlpha(0.35f);
+    private static readonly Color OpsBeltColor = Color.FromHex("#6fc3ff").WithAlpha(0.55f);
+    private static readonly Color OpsBeltActive = Color.FromHex("#ffe066").WithAlpha(0.95f);
     private static readonly Color GridLine = Color.FromHex("#2a333c");
 
     private readonly Font _font;
@@ -64,7 +67,7 @@ public sealed class DHOperationMapControl : Control
             DrawFreeGraph(handle, _state);
 
         DrawLegend(handle, Large);
-        handle.DrawString(_fontSmall, new Vector2(10, PixelSize.Y - 18), _state.StatusText, NeutralColor);
+        // Status + overflight HUD share the bottom strip (drawn in DrawOverflightHud).
     }
 
     private static bool UseLattice(DHOperationMapState state)
@@ -83,9 +86,10 @@ public sealed class DHOperationMapControl : Control
     {
         var margin = Large ? 56f : 48f;
         var legendPad = Large ? 72f : 56f;
+        var bottomPad = Large ? 72f : 60f;
         var left = margin;
         var top = legendPad;
-        var size = MathF.Min(PixelSize.X - margin * 2f, PixelSize.Y - legendPad - 28f);
+        var size = MathF.Min(PixelSize.X - margin * 2f, PixelSize.Y - legendPad - bottomPad);
         left = (PixelSize.X - size) * 0.5f;
         var cell = size / 3f;
 
@@ -101,8 +105,10 @@ public sealed class DHOperationMapControl : Control
         var center = new Vector2(left + size * 0.5f, top + size * 0.5f);
         var ringRadius = size * 0.58f;
         handle.DrawCircle(center, ringRadius, RingColor.WithAlpha(0.55f), false);
+        DrawOpsBelts(handle, center, ringRadius, state.Orbit);
         DrawCoverageArc(handle, center, ringRadius, state.Orbit);
         DrawCarrierMarker(handle, center, ringRadius, state.Orbit);
+        DrawOverflightHud(handle, state.Orbit);
 
         var byCell = new Dictionary<(sbyte, sbyte), DHPlanetSectorEntry>();
         foreach (var sector in state.Sectors)
@@ -124,9 +130,11 @@ public sealed class DHOperationMapControl : Control
                 }
 
                 var covered = IsCovered(sector, state.Orbit);
+                var overflying = IsOverflying(sector, state.Orbit);
                 var active = state.ActiveSectorId != null &&
                              string.Equals(state.ActiveSectorId, sector.Id, StringComparison.Ordinal);
-                DrawSectorCard(handle, new Vector2(cx, cy), sector, covered, active, Large ? cell * 0.88f : cell * 0.82f);
+                DrawSectorCard(handle, new Vector2(cx, cy), sector, covered, active, Large ? cell * 0.88f : cell * 0.82f,
+                    overflying);
             }
         }
     }
@@ -138,8 +146,10 @@ public sealed class DHOperationMapControl : Control
         var graphScale = ringRadius * 0.55f;
 
         handle.DrawCircle(center, ringRadius, RingColor, false);
+        DrawOpsBelts(handle, center, ringRadius, state.Orbit);
         DrawCoverageArc(handle, center, ringRadius, state.Orbit);
         DrawCarrierMarker(handle, center, ringRadius, state.Orbit);
+        DrawOverflightHud(handle, state.Orbit);
 
         var positions = new Dictionary<string, Vector2>(state.Sectors.Count);
         foreach (var sector in state.Sectors)
@@ -166,7 +176,8 @@ public sealed class DHOperationMapControl : Control
                 continue;
             var active = state.ActiveSectorId != null &&
                          string.Equals(state.ActiveSectorId, sector.Id, StringComparison.Ordinal);
-            DrawSectorCard(handle, p, sector, IsCovered(sector, state.Orbit), active, 150f);
+            DrawSectorCard(handle, p, sector, IsCovered(sector, state.Orbit), active, 150f,
+                IsOverflying(sector, state.Orbit));
         }
     }
 
@@ -188,7 +199,8 @@ public sealed class DHOperationMapControl : Control
         DHPlanetSectorEntry sector,
         bool covered,
         bool active,
-        float maxWidth)
+        float maxWidth,
+        bool overflying = false)
     {
         var ownerColor = FactionColor(sector.Owner);
         var mastLines = Math.Clamp(sector.Masts.Count, sector.Masts.Count == 0 ? 1 : 0, Large ? 8 : 5);
@@ -203,7 +215,12 @@ public sealed class DHOperationMapControl : Control
         var topLeft = center - new Vector2(width, height) * 0.5f;
         var box = new UIBox2(topLeft, topLeft + new Vector2(width, height));
 
-        if (active)
+        if (overflying)
+        {
+            var glow = new UIBox2(box.Left - 6f, box.Top - 6f, box.Right + 6f, box.Bottom + 6f);
+            handle.DrawRect(glow, OverflyFill);
+        }
+        else if (active)
         {
             var glow = new UIBox2(box.Left - 5f, box.Top - 5f, box.Right + 5f, box.Bottom + 5f);
             handle.DrawRect(glow, ActiveFill);
@@ -240,6 +257,73 @@ public sealed class DHOperationMapControl : Control
             handle.DrawString(_fontSmall, topLeft + new Vector2(6f, 22f + max * (Large ? 13f : 11f)),
                 Loc.GetString("dh-operation-map-masts-more", ("count", sector.Masts.Count - max)), NeutralColor);
         }
+    }
+
+    private void DrawOpsBelts(DrawingHandleScreen handle, Vector2 center, float radius, DHCarrierOrbitState orbit)
+    {
+        var current = DHCarrierOpsZone.SectorAtLongitude(orbit.OrbitAngle);
+        for (var i = 0; i < DHCarrierOpsZone.Cells.Length; i++)
+        {
+            var cell = DHCarrierOpsZone.Cells[i];
+            var mid = DHCarrierOpsZone.CellCenterAngle(i);
+            var half = DHCarrierOpsZone.CellHalfWidth;
+            var color = string.Equals(cell.Id, current, StringComparison.Ordinal)
+                ? OpsBeltActive
+                : OpsBeltColor;
+            DrawArcSegment(handle, center, radius, mid - half, mid + half, color);
+        }
+
+        // OutsideOps arc (dim).
+        DrawArcSegment(handle, center, radius,
+            DHCarrierOpsZone.OpsArcCenter + DHCarrierOpsZone.OpsArcHalfWidth,
+            DHCarrierOpsZone.OpsArcCenter + MathF.PI + DHCarrierOpsZone.OpsArcHalfWidth,
+            RingColor.WithAlpha(0.35f));
+
+        // Direction tick from carrier along rate.
+        if (MathF.Abs(orbit.AngularRate) > 1e-6f)
+        {
+            var dir = orbit.AngularRate >= 0f ? 1f : -1f;
+            var tipAngle = orbit.OrbitAngle + dir * 0.18f;
+            var from = center + new Vector2(MathF.Cos(orbit.OrbitAngle), -MathF.Sin(orbit.OrbitAngle)) * radius;
+            var to = center + new Vector2(MathF.Cos(tipAngle), -MathF.Sin(tipAngle)) * (radius + 10f);
+            handle.DrawLine(from, to, CarrierColor);
+        }
+    }
+
+    private static void DrawArcSegment(DrawingHandleScreen handle, Vector2 center, float radius, float start,
+        float end, Color color)
+    {
+        var steps = Math.Max(6, (int) (MathF.Abs(end - start) * 28f));
+        Vector2? prev = null;
+        for (var i = 0; i <= steps; i++)
+        {
+            var t = start + (end - start) * (i / (float) steps);
+            var p = center + new Vector2(MathF.Cos(t), -MathF.Sin(t)) * radius;
+            if (prev is { } a)
+                handle.DrawLine(a, p, color);
+            prev = p;
+        }
+    }
+
+    private void DrawOverflightHud(DrawingHandleScreen handle, DHCarrierOrbitState orbit)
+    {
+        var sector = DHCarrierOverflight.FormatSectorLabel(orbit.OverSector, DHCarrierOverflight.LocalizeSectorId);
+        var path = DHCarrierOverflight.FormatPath(orbit.AngularRate, DHCarrierOverflight.LocalizeSectorId);
+        var timing = DHCarrierOverflight.FormatTiming(orbit.OrbitAngle, orbit.AngularRate);
+        var x = 10f;
+        var y = PixelSize.Y - (Large ? 58f : 46f);
+        if (_state is { StatusText: { Length: > 0 } status })
+        {
+            handle.DrawString(_fontSmall, new Vector2(x, y), status, NeutralColor);
+            y += 12f;
+        }
+
+        handle.DrawString(_fontSmall, new Vector2(x, y),
+            Loc.GetString("dh-operation-map-overflight", ("sector", sector)), CarrierColor);
+        handle.DrawString(_fontSmall, new Vector2(x, y + 12f),
+            Loc.GetString("dh-operation-map-path", ("path", ShortName(path, Large ? 72 : 48))), NeutralColor);
+        handle.DrawString(_fontSmall, new Vector2(x, y + 24f),
+            Loc.GetString("dh-operation-map-timing", ("timing", timing)), CoverageColor);
     }
 
     private void DrawCoverageArc(DrawingHandleScreen handle, Vector2 center, float radius, DHCarrierOrbitState orbit)
@@ -314,7 +398,17 @@ public sealed class DHOperationMapControl : Control
         y += 12f;
         handle.DrawString(_fontSmall, new Vector2(x, y), Loc.GetString("dh-operation-map-legend-carrier"), CarrierColor);
         y += 12f;
+        handle.DrawString(_fontSmall, new Vector2(x, y), Loc.GetString("dh-operation-map-legend-overfly"), CarrierColor);
+        y += 12f;
+        handle.DrawString(_fontSmall, new Vector2(x, y), Loc.GetString("dh-operation-map-legend-belts"), OpsBeltColor);
+        y += 12f;
         handle.DrawString(_fontSmall, new Vector2(x, y), Loc.GetString("dh-operation-map-legend-active"), CarrierColor);
+    }
+
+    private static bool IsOverflying(DHPlanetSectorEntry sector, DHCarrierOrbitState orbit)
+    {
+        return orbit.OverSector is { } over &&
+               string.Equals(sector.Id, over, StringComparison.Ordinal);
     }
 
     private static bool IsCovered(DHPlanetSectorEntry sector, DHCarrierOrbitState orbit)

@@ -22,8 +22,7 @@
       enum.WiresUiKey.Key:
         type: WiresBoundUserInterface
   - type: ApcPowerReceiver
-    needsPower: false
-    powerLoad: 0
+    powerLoad: 200
   - type: PointLight
     radius: 1.5
     energy: 1.4

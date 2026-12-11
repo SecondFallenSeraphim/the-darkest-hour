@@ -30,19 +30,20 @@ public static class DHSiegeOpsLattice
     /// <summary>
     /// Road/tunnel neighbors — ONLY MB↔Spaceport, MB↔DesertRls, MB↔FoothillsPko.
     /// OilRig has no road/tunnel links (shuttle only).
+    /// new[] — not collection expressions: client ModLoader sandbox / ILVerify rejects those.
     /// </summary>
     public static readonly IReadOnlyDictionary<string, string[]> CardinalNeighbors =
         new Dictionary<string, string[]>
         {
-            ["Mountains"] = [],
-            ["FoothillsPko"] = ["MilitaryBase"],
-            ["DesertRls"] = ["MilitaryBase"],
-            ["Forest"] = [],
-            ["MilitaryBase"] = ["FoothillsPko", "Spaceport", "DesertRls"],
-            ["Spaceport"] = ["MilitaryBase"],
-            ["OilRig"] = [],
-            ["CoastDam"] = [],
-            ["FieldVillage"] = [],
+            ["Mountains"] = Array.Empty<string>(),
+            ["FoothillsPko"] = new[] { "MilitaryBase" },
+            ["DesertRls"] = new[] { "MilitaryBase" },
+            ["Forest"] = Array.Empty<string>(),
+            ["MilitaryBase"] = new[] { "FoothillsPko", "Spaceport", "DesertRls" },
+            ["Spaceport"] = new[] { "MilitaryBase" },
+            ["OilRig"] = Array.Empty<string>(),
+            ["CoastDam"] = Array.Empty<string>(),
+            ["FieldVillage"] = Array.Empty<string>(),
         };
 
     public static bool TryGetCell(string sectorId, out sbyte opsX, out sbyte opsY)

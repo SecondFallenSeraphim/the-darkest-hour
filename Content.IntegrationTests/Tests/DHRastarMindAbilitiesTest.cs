@@ -397,6 +397,8 @@ public sealed class DHRastarMindAbilitiesTest : GameTest
             var biomass = SEntMan.GetComponent<DHRastarMindComponent>(mind);
             biomass.Points = 400;
             biomass.Regen = 0;
+            // T2 caste unlocks require Mature (prior tier).
+            biomass.Unlocks = DHRastarUnlockFlags.Mature;
             ally = SSpawnAtPosition("DHRastarHunter", coords);
             SEntMan.RemoveComponent<HTNComponent>(ally);
             var unlock = actions.GetActions(mind).Single(action =>
@@ -405,6 +407,20 @@ public sealed class DHRastarMindAbilitiesTest : GameTest
         });
         await Pair.RunTicksSync(15);
         var netMind = SEntMan.GetNetEntity(mind);
+        await Client.WaitAssertion(() =>
+        {
+            var owner = CEntMan.GetEntity(netMind);
+            var interfaces = CEntMan.GetComponent<UserInterfaceComponent>(owner);
+            Assert.That(interfaces.ClientOpenInterfaces.TryGetValue(DHRastarUnlockMenuUiKey.Key, out var bui), Is.True);
+            // T3 without both T2 must stay locked.
+            bui!.SendMessage(new DHRastarUnlockSelectMessage(DHRastarUnlockChoice.Sprayer));
+        });
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<DHRastarMindComponent>(mind).Unlocks.HasFlag(DHRastarUnlockFlags.Sprayer),
+                Is.False);
+        });
         await Client.WaitAssertion(() =>
         {
             var owner = CEntMan.GetEntity(netMind);

@@ -889,6 +889,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             }
 
             Del(shell);
+            DropHeavyCasing(gun);
             gun.Comp.NextShot = _timing.CurTime + gun.Comp.ReloadTime;
             gun.Comp.Shots++;
             Muzzle(gun);
@@ -918,6 +919,24 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             var kick = _random.NextAngle().ToVec() * 0.6f;
             _recoil.KickCamera(actor, kick);
         }
+    }
+
+    private static readonly SoundSpecifier HeavyCasingSound =
+        new SoundPathSpecifier("/Audio/Weapons/Guns/Casings/shotgun_fall.ogg");
+
+    /// <summary>Spent casing beside the breech after an OB / anti-orbital shot.</summary>
+    private void DropHeavyCasing(Entity<DHHeavyGunBreechComponent> gun)
+    {
+        if (gun.Comp.Casing is not { } casing)
+            return;
+
+        var coords = _transform.GetMapCoordinates(gun);
+        var facing = _transform.GetWorldRotation(gun).ToWorldVec();
+        var side = new Vector2(-facing.Y, facing.X) * _random.NextFloat(-0.6f, 0.6f);
+        var at = coords.Position - facing * _random.NextFloat(0.4f, 0.9f) + side;
+        var spawned = Spawn(casing, new MapCoordinates(at, coords.MapId));
+        _transform.SetWorldRotation(spawned, _random.NextAngle());
+        _audio.PlayPvs(HeavyCasingSound, spawned);
     }
 
     /// <summary>

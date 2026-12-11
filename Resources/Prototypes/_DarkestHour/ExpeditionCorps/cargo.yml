@@ -14,6 +14,26 @@
   name: corps cargo elevator
   description: The supply elevator from the carrier's holds. Corps requisitions come up on its platform.
 
+# Тяжёлый лифт техники ОНК (как у Империи/Республики): консоль + платформа 5×5, не поддон на грузовом лифте.
+- type: entity
+  parent: DHVehicleLift
+  id: DHEKVehicleLift
+  name: corps vehicle elevator
+  description: The Expeditionary Corps vehicle elevator. Brings colonial tanks up from the hold and takes down what stands on the platform — people and loose gear ride with it.
+  components:
+  - type: DHVehicleLift
+    faction: Expedition
+    kind: Heavy
+    allowPallet: true
+    starting:
+    - DHVehicleDropPalletTankExpedition
+
+- type: entity
+  parent: DHComputerVehicleLift
+  id: DHEKComputerVehicleLift
+  name: corps vehicle elevator console
+  description: Drives the Expeditionary Corps vehicle elevator. Raise vehicles from the hold, or lower the platform with people and gear on it.
+
 # ---------------------------------------------------------------- ящики
 
 - type: entity

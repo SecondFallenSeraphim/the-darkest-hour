@@ -322,7 +322,8 @@
 - type: dhSupplyCatalog
   id: DHSupplyExpedition
   faction: Expedition
-  startPoints: 8000
+  # Match Imperial start (~150); 8000 covered the whole tree/restock economy.
+  startPoints: 150
   restocks:
   - { category: dh-supply-category-ammo, price: 40 }
   - { category: dh-supply-category-medical, price: 40 }
@@ -359,5 +360,6 @@
   - { id: armor-mb4l, proto: DHEKCrateMB4L, category: dh-cargo-category-ek-armor, initial: 1, refill: 0, max: 1 }
   - { id: armor-mb4t, proto: DHEKCrateMB4T, category: dh-cargo-category-ek-armor, initial: 1, refill: 0, max: 1 }
   - { id: afv-pamphlets, proto: DHEKCrateAfvPamphlets, category: dh-supply-category-vehicles, initial: 1, refill: 1, max: 2 }
-  - { id: colonial-tank, proto: DHVehicleDropPalletTankExpedition, category: dh-supply-category-vehicles, initial: 1, refill: 0, max: 1 }
+  # Colonial MBT → heavy vehicle lift (not the 1×1 cargo elevator drop tray).
+  - { id: colonial-tank, proto: DHVehicleDeliveryTankExpedition, category: dh-supply-category-vehicles, initial: 1, refill: 0, max: 1 }
   - { id: pamphlets, proto: DHCrateSkillPamphlets, category: dh-supply-category-misc, initial: 1, refill: 1, max: 2 }

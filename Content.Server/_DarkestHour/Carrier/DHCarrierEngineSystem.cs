@@ -48,7 +48,7 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
     private const float TransitMaxSeconds = 1800f;
 
     /// <summary>Пределы маршевой ротации, °/с.</summary>
-    private const float MaxCruiseRateDeg = 8f;
+    private const float MaxCruiseRateDeg = DHCarrierOverflight.MaxCruiseRateDegPerSec;
 
     private static readonly TimeSpan UiInterval = TimeSpan.FromSeconds(0.5);
     private TimeSpan _nextUi;
@@ -455,6 +455,9 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
         var evading = false;
         var evasionLeft = 0f;
         string status;
+        string? overflightSector = null;
+        string? overflightPath = null;
+        string? overflightTiming = null;
 
         if (_orbit.TryGetCampaign(out var campaignEnt))
         {
@@ -469,6 +472,10 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
                 evading = evasionLeft > 0f;
                 evasionLeft = MathF.Max(0f, evasionLeft);
             }
+
+            overflightSector = DHCarrierOverflight.FormatSectorLabel(over, DHCarrierOverflight.LocalizeSectorId);
+            overflightPath = DHCarrierOverflight.FormatPath(orbit.AngularRate, DHCarrierOverflight.LocalizeSectorId);
+            overflightTiming = DHCarrierOverflight.FormatTiming(orbit.OrbitAngle, orbit.AngularRate);
 
             status = silenced
                 ? Loc.GetString("dh-carrier-engine-status-silenced")
@@ -485,7 +492,7 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
 
         _ui.SetUiState(uid, DHCarrierManeuverUiKey.Key,
             new DHCarrierManeuverState(longitude, mode, over, busy, silenced, powered, evading, evasionLeft, working,
-                total, status));
+                total, status, overflightSector, overflightPath, overflightTiming));
     }
 
     #endregion
@@ -522,7 +529,8 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
 
         if (args.BodyId != null)
         {
-            if (!TryResolveBody(campaignEnt.Comp, args.BodyId, out _))
+            if (!TryResolveBody(campaignEnt.Comp, args.BodyId, out _,
+                    ResolveHullSystem(campaignEnt.Comp) ?? campaignEnt.Comp.System))
             {
                 _popup.PopupEntity(Loc.GetString("dh-carrier-engine-unknown-body"), ent, args.Actor);
                 return;
@@ -542,14 +550,15 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
         if (!TryBeginCruise(ent, allowBusy: false, out var campaignEnt))
             return;
 
-        if (!TryResolveBody(campaignEnt.Comp, args.BodyId, out var body))
+        var systemId = ResolveHullSystem(campaignEnt.Comp) ?? campaignEnt.Comp.System;
+        if (!TryResolveBody(campaignEnt.Comp, args.BodyId, out var body, systemId))
         {
             _popup.PopupEntity(Loc.GetString("dh-carrier-engine-unknown-body"), ent, args.Actor);
             return;
         }
 
         var orbit = campaignEnt.Comp.Orbit;
-        if (!_proto.TryIndex<DHStarSystemPrototype>(campaignEnt.Comp.System, out var system))
+        if (!_proto.TryIndex<DHStarSystemPrototype>(systemId, out var system))
         {
             _popup.PopupEntity(Loc.GetString("dh-carrier-engine-no-campaign"), ent, args.Actor);
             return;
@@ -560,7 +569,8 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
             orbit.DisplayOrbitAltitude, orbit.OrbitAngle);
         // Физический старт — с реальной позиции корпуса, без рывка к абстрактному маркеру орбиты.
         if (campaignEnt.Comp.CarrierHull is { } hull && Exists(hull) &&
-            TryGetSystemOrigin(campaignEnt.Comp, out var origin, out var systemMap) &&
+            _celestial.GetSystemMap(systemId) is { } systemMap &&
+            _celestial.TryGetSystem(systemMap, out _, out var origin) &&
             _decks.BaseMap(Transform(hull).MapUid) == systemMap)
         {
             from = _xform.GetWorldPosition(hull) - origin;
@@ -637,10 +647,12 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
         return true;
     }
 
-    private bool TryResolveBody(DHPlanetCampaignStateComponent campaign, string bodyId, out DHCelestialBody body)
+    private bool TryResolveBody(DHPlanetCampaignStateComponent campaign, string bodyId, out DHCelestialBody body,
+        string? systemId = null)
     {
         body = default!;
-        if (!_proto.TryIndex<DHStarSystemPrototype>(campaign.System, out var system))
+        systemId ??= ResolveHullSystem(campaign) ?? campaign.System;
+        if (!_proto.TryIndex<DHStarSystemPrototype>(systemId, out var system))
             return false;
 
         var found = system.Bodies.Find(b => b.Id == bodyId);
@@ -672,6 +684,10 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
         var grids = new List<DHRiftNavGrid>();
         var path = new List<Vector2>();
         string status;
+        string? overflightSector = null;
+        string? overflightPath = null;
+        string? overflightTiming = null;
+        DHRiftNavOrbitOverlay? orbitOverlay = null;
 
         if (_orbit.TryGetCampaign(out var campaignEnt))
         {
@@ -681,12 +697,19 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
             rateDeg = orbit.AngularRate * (180f / MathF.PI);
             mode = orbit.Mode.ToString();
             over = orbit.OverSector;
-            systemId = campaign.System;
+            // Hull's current star system (prep = StartSystem), not campaign TargetSystem.
+            systemId = ResolveHullSystem(campaign) ?? campaign.System;
+            if (TryComp(uid, out DHCarrierCruiseConsoleComponent? cruise) && cruise.ViewedSystem is { } viewed)
+                systemId = viewed;
             bodyId = campaign.Body;
             busy = orbit.CruiseBusy;
-            path = new List<Vector2>(orbit.TransitPath);
+            path = systemId == campaign.System ? new List<Vector2>(orbit.TransitPath) : new List<Vector2>();
 
-            if (_proto.TryIndex<DHStarSystemPrototype>(campaign.System, out var system))
+            overflightSector = DHCarrierOverflight.FormatSectorLabel(over, DHCarrierOverflight.LocalizeSectorId);
+            overflightPath = DHCarrierOverflight.FormatPath(orbit.AngularRate, DHCarrierOverflight.LocalizeSectorId);
+            overflightTiming = DHCarrierOverflight.FormatTiming(orbit.OrbitAngle, orbit.AngularRate);
+
+            if (_proto.TryIndex<DHStarSystemPrototype>(systemId, out var system))
             {
                 foreach (var body in system.Bodies)
                 {
@@ -694,11 +717,13 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
                         body.Radius, body.Color));
                 }
 
-                if (_celestial.GetSystemMap(campaign.System) is { } map &&
+                if (_celestial.GetSystemMap(systemId) is { } map &&
                     _celestial.TryGetSystem(map, out _, out var origin))
                 {
                     CollectGrids(map, origin, campaign.CarrierHull, grids);
                 }
+
+                orbitOverlay = _orbit.BuildNavOverlay(system, systemId);
             }
 
             status = silenced
@@ -716,7 +741,24 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
 
         _ui.SetUiState(uid, DHCarrierCruiseUiKey.Key,
             new DHCarrierCruiseState(longitude, rateDeg, mode, over, systemId, bodyId, busy, silenced, powered,
-                working, total, bodies, grids, path, status));
+                working, total, bodies, grids, path, status, overflightSector, overflightPath, overflightTiming,
+                orbitOverlay));
+    }
+
+    /// <summary>
+    /// Star system of the carrier hull's current map (deck BaseMap → <see cref="DHStarSystemMapComponent"/>).
+    /// </summary>
+    private string? ResolveHullSystem(DHPlanetCampaignStateComponent campaign)
+    {
+        var hull = campaign.CarrierHull;
+        if (hull is not { } h || !Exists(h))
+            return null;
+
+        var map = _decks.BaseMap(Transform(h).MapUid);
+        if (map != null && TryComp<DHStarSystemMapComponent>(map, out var star) && star.System != null)
+            return star.System.Value.Id;
+
+        return null;
     }
 
     private void CollectGrids(EntityUid map, Vector2 origin, EntityUid? carrierHull, List<DHRiftNavGrid> grids)

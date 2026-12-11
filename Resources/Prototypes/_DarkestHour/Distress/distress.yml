@@ -199,7 +199,7 @@
     markets: [ DHExpeditionCorps ]
   # Очки выдаются за задания; обычный денежный счёт не используется для оплаты заказов.
   - type: DHExpeditionPoints
-    points: 8000
+    points: 150
   - type: StationBankAccount
     accounts:
       Cargo: 0

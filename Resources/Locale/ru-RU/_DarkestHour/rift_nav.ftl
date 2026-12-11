@@ -15,6 +15,8 @@ dh-rift-use-nav-console = Прыжки в другую звёздную сист
 
 dh-rift-nav-title = Навигация разрыва
 dh-rift-nav-carrier-orbit = {$name} · λ {$longitude}°
+dh-rift-nav-carrier-path = путь {$path}
+dh-rift-nav-carrier-rate = скорость {$rate} °/с
 dh-rift-nav-systems = Звёздные системы
 dh-rift-nav-system-current = {$name} (здесь)
 dh-rift-nav-viewing = Система: {$name}

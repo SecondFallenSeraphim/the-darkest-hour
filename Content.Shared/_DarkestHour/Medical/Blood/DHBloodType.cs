@@ -20,7 +20,7 @@ public static class DHBloodTypes
 {
     /// <summary>CM-SS13 weighted pick (sum 100).</summary>
     private static readonly (string Type, int Weight)[] Weights =
-    [
+    {
         ("O-", 7),
         ("O+", 38),
         ("A-", 6),
@@ -29,7 +29,7 @@ public static class DHBloodTypes
         ("B+", 9),
         ("AB-", 1),
         ("AB+", 3),
-    ];
+    };
 
     public static string Pick(IRobustRandom random)
     {

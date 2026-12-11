@@ -30,9 +30,8 @@ public sealed partial class DHArmorClassExamineSystem : EntitySystem
         SubscribeLocalEvent<DHModularArmorComponent, GetVerbsEvent<ExamineVerb>>(OnSuitVerb);
         SubscribeLocalEvent<DHArmorLimbCoverComponent, GetVerbsEvent<ExamineVerb>>(OnCoverVerb);
 
-        SubscribeLocalEvent<DHPartArmorComponent, ExaminedEvent>(OnPartArmorExamined);
-        SubscribeLocalEvent<DHArmorModuleComponent, ExaminedEvent>(OnModuleExamined);
-        SubscribeLocalEvent<DHModularArmorComponent, ExaminedEvent>(OnSuitExamined);
+        // ExaminedEvent for suit/part/module lives in DHModularArmorSystem (one subscription per
+        // component+event). Keep only exo comment here — suit handlers already cover module/part text.
         SubscribeLocalEvent<DHExoskeletonComponent, ExaminedEvent>(OnExoExamined);
 
         SubscribeLocalEvent<DHBallisticsComponent, GetVerbsEvent<ExamineVerb>>(OnProjectileVerb);
@@ -41,34 +40,6 @@ public sealed partial class DHArmorClassExamineSystem : EntitySystem
     }
 
     #region CMU-style comments
-
-    private void OnPartArmorExamined(Entity<DHPartArmorComponent> ent, ref ExaminedEvent args)
-    {
-        if (!args.IsInDetailsRange || ent.Comp.MaxClass() <= 0)
-            return;
-
-        args.PushMarkup(Loc.GetString("dh-armor-comment-part", ("level", ent.Comp.MaxClass())));
-    }
-
-    private void OnModuleExamined(Entity<DHArmorModuleComponent> ent, ref ExaminedEvent args)
-    {
-        if (!args.IsInDetailsRange || DHModularArmor.IsSpecial(ent.Comp.Slot))
-            return;
-
-        var key = "dh-armor-comment-" + ent.Comp.Class.ToString().ToLowerInvariant();
-        if (Loc.TryGetString(key, out var comment))
-            args.PushMarkup(comment);
-        else
-            args.PushMarkup(Loc.GetString("dh-armor-comment-generic"));
-    }
-
-    private void OnSuitExamined(Entity<DHModularArmorComponent> ent, ref ExaminedEvent args)
-    {
-        if (!args.IsInDetailsRange)
-            return;
-
-        args.PushMarkup(Loc.GetString("dh-armor-comment-suit"));
-    }
 
     private void OnExoExamined(Entity<DHExoskeletonComponent> ent, ref ExaminedEvent args)
     {

@@ -29,10 +29,11 @@ public sealed partial class DHVehicleServerSystem
 
     private void InitializeFuel()
     {
-        SubscribeLocalEvent<DHVehicleComponent, ExaminedEvent>(OnFuelExamined);
+        // ExaminedEvent for DHVehicleComponent is owned by shared DHVehicleSystem.
         SubscribeLocalEvent<DHVehicleComponent, GetVerbsEvent<AlternativeVerb>>(OnFuelVerbs);
         SubscribeLocalEvent<DHVehicleComponent, InteractUsingEvent>(OnFuelInteractUsing);
         SubscribeLocalEvent<DHVehicleComponent, DamageChangedEvent>(OnFuelDamaged);
+        SubscribeLocalEvent<DHVehicleComponent, DHVehicleExaminedEvent>(OnFuelExamined);
     }
 
     public float GetFuel(Entity<DHVehicleComponent> ent, out float max)
@@ -69,13 +70,13 @@ public sealed partial class DHVehicleServerSystem
         return GetFuel(ent, out _) > 0f;
     }
 
-    private void OnFuelExamined(Entity<DHVehicleComponent> ent, ref ExaminedEvent args)
+    private void OnFuelExamined(Entity<DHVehicleComponent> ent, ref DHVehicleExaminedEvent args)
     {
         if (!ent.Comp.UsesFuel)
             return;
 
         var fuel = GetFuel(ent, out var max);
-        args.PushMarkup(Loc.GetString("dh-vehicle-examine-fuel", ("fuel", (int) fuel), ("max", (int) max)), 9);
+        args.Args.PushMarkup(Loc.GetString("dh-vehicle-examine-fuel", ("fuel", (int) fuel), ("max", (int) max)), 9);
     }
 
     private void OnFuelVerbs(Entity<DHVehicleComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)

@@ -34,6 +34,7 @@ public sealed partial class DHDigSystem : EntitySystem
     [Dependency] private DHZLadderSystem _zLadders = default!;
     [Dependency] private DHZLevelSystem _zLevels = default!;
     [Dependency] private SharedStackSystem _stack = default!;
+    [Dependency] private DHTrenchSystem _trench = default!;
 
     private static readonly EntProtoId LadderProto = "DHZLadder";
     private static readonly EntProtoId ExcavationProto = "DHExcavation";
@@ -142,22 +143,27 @@ public sealed partial class DHDigSystem : EntitySystem
         if (args.Handled || !args.CanReach || args.Target != null)
             return;
 
-        if (!CanDigShaft(args.ClickLocation, args.User, out var tileCenter))
-            return;
-
-        args.Handled = true;
-        if (!_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, DigShaftTime,
-                new DHDigShaftDoAfterEvent(GetNetCoordinates(tileCenter)), ent, used: ent)
-            {
-                BreakOnMove = true,
-                NeedHand = true,
-            }))
+        // Shaft down when possible; otherwise surface trench (was a second AfterInteract subscriber).
+        if (CanDigShaft(args.ClickLocation, args.User, out var tileCenter))
         {
+            args.Handled = true;
+            if (!_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, DigShaftTime,
+                    new DHDigShaftDoAfterEvent(GetNetCoordinates(tileCenter)), ent, used: ent)
+                {
+                    BreakOnMove = true,
+                    NeedHand = true,
+                }))
+            {
+                return;
+            }
+
+            _popup.PopupEntity(Loc.GetString("dh-dig-shaft-start"), args.User, args.User);
+            _audio.PlayPvs(DigSound, tileCenter);
             return;
         }
 
-        _popup.PopupEntity(Loc.GetString("dh-dig-shaft-start"), args.User, args.User);
-        _audio.PlayPvs(DigSound, tileCenter);
+        if (_trench.TryStartTrenchDig(ent, args.User, args.ClickLocation))
+            args.Handled = true;
     }
 
     private void OnDigShaftDoAfter(Entity<DHEntrenchingToolComponent> ent, ref DHDigShaftDoAfterEvent args)

@@ -188,6 +188,7 @@
         maxDistance: 50
   - type: DHVehicleGun
     muzzleOffset: 2.6
+    casing: DHVehicleShellCasing
   - type: BasicEntityAmmoProvider
     proto: DHVehicleSlugRailgun
     capacity: 3
@@ -330,6 +331,7 @@
     muzzleOffset: 2.6
     turret: false
     arc: 60
+    casing: DHVehicleShellCasing
   - type: BasicEntityAmmoProvider
     proto: DHVehicleShellIM30
     capacity: 6
@@ -355,7 +357,7 @@
     vehicleState: railgun_0
     damagedVehicleState: railgun_1
     gun: DHVehicleGunRailgun
-    spareAmmo: [ DHVehicleAmmoRailgun, DHVehicleAmmoRailgun ]
+    spareAmmo: [ DHVehicleAmmoRailgun, DHVehicleAmmoRailgun, DHVehicleAmmoRailgun, DHVehicleAmmoRailgun, DHVehicleAmmoRailgun, DHVehicleAmmoRailgun ]
 
 - type: entity
   parent: DHHardpointBase
@@ -542,7 +544,7 @@
     vehicleState: frontalcannon_0
     damagedVehicleState: frontalcannon_1
     gun: DHVehicleGunIM30Bow
-    spareAmmo: [ DHVehicleAmmoIM30Shell ]
+    spareAmmo: [ DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell, DHVehicleAmmoIM30Shell ]
 
 # ------------------------------------------------------------------ модули поддержки (оба танка, вместо дыма)
 
@@ -631,15 +633,19 @@
 - type: entity
   parent: DHVehicleAmmoBase
   id: DHVehicleAmmoRailgun
-  name: railgun slug crate
-  description: Three slugs for the tank railgun. Load it into the vehicle's ammunition loader.
+  name: railgun slug
+  description: One slug for the tank railgun. Load it into the vehicle's ammunition loader.
   components:
   - type: Sprite
-    state: ltbcannon_1
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
+    state: mortar_ammo_frag
+  - type: Item
+    size: Huge
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
   - type: DHVehicleAmmo
     ammo: DHVehicleSlugRailgun
-    amount: 3
-    loadTime: 4
+    amount: 1
+    loadTime: 2
 
 - type: entity
   parent: DHVehicleAmmoBase

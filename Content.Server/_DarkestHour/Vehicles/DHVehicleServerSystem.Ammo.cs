@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._DarkestHour.Vehicles;
 using Content.Shared.DoAfter;
@@ -5,7 +6,9 @@ using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Audio;
+using Robust.Shared.Map;
 
 namespace Content.Server._DarkestHour.Vehicles;
 
@@ -18,12 +21,33 @@ public sealed partial class DHVehicleServerSystem
     [Dependency] private GunSystem _gun = default!;
 
     private static readonly SoundSpecifier AmmoLoadSound = new SoundPathSpecifier("/Audio/Weapons/Guns/MagIn/batrifle_magin.ogg");
+    private static readonly SoundSpecifier VehicleCasingSound =
+        new SoundPathSpecifier("/Audio/Weapons/Guns/Casings/shotgun_fall.ogg");
 
     private void InitializeAmmo()
     {
         SubscribeLocalEvent<DHVehicleAmmoRackComponent, InteractUsingEvent>(OnRackInteractUsing);
         SubscribeLocalEvent<DHVehicleAmmoRackComponent, DHVehicleAmmoLoadDoAfterEvent>(OnRackLoadDoAfter);
         SubscribeLocalEvent<DHVehicleAmmoRackComponent, ExaminedEvent>(OnRackExamined);
+        SubscribeLocalEvent<DHVehicleGunComponent, GunShotEvent>(OnVehicleGunShot);
+    }
+
+    private void OnVehicleGunShot(Entity<DHVehicleGunComponent> ent, ref GunShotEvent args)
+    {
+        if (ent.Comp.Casing is not { } casing)
+            return;
+
+        var coords = _transform.GetMapCoordinates(ent);
+        var facing = _transform.GetWorldRotation(ent).ToWorldVec();
+        if (facing.LengthSquared() < 0.01f)
+            facing = Vector2.UnitY;
+
+        facing = Vector2.Normalize(facing);
+        var side = new Vector2(-facing.Y, facing.X) * _random.NextFloat(-0.5f, 0.5f);
+        var at = coords.Position - facing * _random.NextFloat(0.6f, 1.2f) + side;
+        var spawned = Spawn(casing, new MapCoordinates(at, coords.MapId));
+        _transform.SetWorldRotation(spawned, _random.NextAngle());
+        _audio.PlayPvs(VehicleCasingSound, spawned);
     }
 
     private void OnRackInteractUsing(Entity<DHVehicleAmmoRackComponent> ent, ref InteractUsingEvent args)

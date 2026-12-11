@@ -47,21 +47,6 @@ public sealed partial class DHRastarBreachComponent : Component
     public TimeSpan Until;
 }
 
-/// <summary>Извилистый рост / Twining Growth: скорость, soft evade, лёгкий проход сквозь мобов.</summary>
-[RegisterComponent, AutoGenerateComponentPause]
-public sealed partial class DHRastarSidestepComponent : Component
-{
-    [AutoPausedField]
-    public TimeSpan Until;
-
-    [DataField]
-    public float CrowdRange = 2.5f;
-
-    /// <summary>Снятые MidImpassable маски фикстур для phasing; восстанавливаются по окончании.</summary>
-    [ViewVariables]
-    public Dictionary<string, int> DisabledMasks = new();
-}
-
 /// <summary>Camouflage bloom (Hunter Resilience): Hide + Pursuit на покрове.</summary>
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class DHRastarFadeComponent : Component
@@ -322,6 +307,7 @@ public sealed partial class DHRastarSystem
         var buff = EnsureComp<DHRastarSidestepComponent>(ent);
         buff.Until = _timing.CurTime + TimeSpan.FromSeconds(args.Duration > 0 ? args.Duration : 7f);
         buff.CrowdRange = args.CrowdRange > 0 ? args.CrowdRange : 2.5f;
+        Dirty(ent.Owner, buff);
         ApplyMobPhasing(ent.Owner, buff.DisabledMasks);
         _speed.RefreshMovementSpeedModifiers(ent.Owner);
         _popup.PopupEntity(Loc.GetString("dh-rastar-sidestep"), ent, PopupType.MediumCaution);

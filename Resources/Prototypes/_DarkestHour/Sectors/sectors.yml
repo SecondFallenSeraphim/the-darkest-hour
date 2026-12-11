@@ -3,6 +3,7 @@
 # MapPath — когда карты из тех PR на месте; иначе runtime stub.
 # OpsX/OpsY — ячейки 3×3 (0…2), MilitaryBase в центре (1,1). X → восток, Y → север.
 # neighbors — sparse тоннели (не каждый бордюр); устья на stub — по Δops.
+# Roads only: MB↔Spaceport / MB↔DesertRls / MB↔FoothillsPko. OilRig shuttle-only.
 
 - type: dhPlanetSectorGraph
   id: DHSiegeSectorGraph
@@ -63,6 +64,9 @@
   id: CoastDam
   name: dh-sector-coast-dam
   shortName: dh-sector-coast-dam-short
+  description: dh-sector-coast-dam-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/CoastDam/coast_dam.yml
+  stationProto: DHStationCoastDam
   neighbors: [ ]
   orbitLongitude: 80
   pointsPerMinute: 3
@@ -78,6 +82,9 @@
   id: OilRig
   name: dh-sector-oil-rig
   shortName: dh-sector-oil-rig-short
+  description: dh-sector-oil-rig-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig.yml
+  stationProto: DHStationOilRig
   neighbors: [ ]
   orbitLongitude: 120
   pointsPerMinute: 4
@@ -93,6 +100,9 @@
   id: Forest
   name: dh-sector-forest
   shortName: dh-sector-forest-short
+  description: dh-sector-forest-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/Forest/forest.yml
+  stationProto: DHStationForest
   neighbors: [ ]
   orbitLongitude: 160
   pointsPerMinute: 2
@@ -108,6 +118,9 @@
   id: FieldVillage
   name: dh-sector-field-village
   shortName: dh-sector-field-village-short
+  description: dh-sector-field-village-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village.yml
+  stationProto: DHStationFieldVillage
   neighbors: [ ]
   orbitLongitude: 200
   pointsPerMinute: 2
@@ -123,6 +136,9 @@
   id: DesertRls
   name: dh-sector-desert-rls
   shortName: dh-sector-desert-rls-short
+  description: dh-sector-desert-rls-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/DesertRls/desert_rls.yml
+  stationProto: DHStationDesertRls
   neighbors: [ MilitaryBase ]
   orbitLongitude: 240
   pointsPerMinute: 4
@@ -140,6 +156,9 @@
   id: FoothillsPko
   name: dh-sector-foothills-pko
   shortName: dh-sector-foothills-pko-short
+  description: dh-sector-foothills-pko-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko.yml
+  stationProto: DHStationFoothillsPko
   neighbors: [ MilitaryBase ]
   orbitLongitude: 280
   pointsPerMinute: 4
@@ -157,6 +176,9 @@
   id: Mountains
   name: dh-sector-mountains
   shortName: dh-sector-mountains-short
+  description: dh-sector-mountains-desc
+  mapPath: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains.yml
+  stationProto: DHStationMountains
   neighbors: [ ]
   orbitLongitude: 320
   pointsPerMinute: 3

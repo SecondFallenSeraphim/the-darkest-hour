@@ -116,6 +116,8 @@
         - FullTileMask
         layer:
         - WallLayer
+  # Hatches replace perimeter walls — must seal or the turret vents to map space.
+  - type: Airtight
   - type: DHSpaceTurretHatch
 
 - type: entity
@@ -257,16 +259,17 @@
   wall: WallPlastitaniumIndestructible
   light: "#9aa3b0"
   entities:
-  - { proto: DHSpaceTurretHatchHull, pos: 1,0, onWall: true }
-  - { proto: DHSpaceTurretHatchExterior, pos: 5,0, onWall: true }
+  - { proto: DHSpaceTurretHatchHull, pos: "1,0", onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: "5,0", onWall: true }
   - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
-  - { proto: DHComputerSpaceTurretFcc, pos: 3,2 }
-  - { proto: DHComputerSpaceTurretTcc, pos: 4,2 }
-  - { proto: DHSpaceTurretAmmoCrate, pos: 1,3 }
-  - { proto: ExtinguisherCabinetFilled, pos: 5,3, onWall: true }
-  - { proto: DHInteriorViewport, pos: 2,5, onWall: true }
-  - { proto: DHInteriorViewport, pos: 3,5, onWall: true }
-  - { proto: DHInteriorViewport, pos: 4,5, onWall: true }
+  - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
+  - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
+  - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
+  - { proto: ExtinguisherCabinetFilled, pos: "5,3", onWall: true }
+  # Wall-mounted viewports (not onWall) so plastitanium walls keep the airtight seal.
+  - { proto: DHInteriorViewport, pos: "2,5" }
+  - { proto: DHInteriorViewport, pos: "3,5" }
+  - { proto: DHInteriorViewport, pos: "4,5" }
 
 - type: dhVehicleInterior
   id: DHInteriorSpaceTurretLight
@@ -276,16 +279,16 @@
   wall: WallPlastitaniumIndestructible
   light: "#a0a8b4"
   entities:
-  - { proto: DHSpaceTurretHatchHull, pos: 1,0, onWall: true }
-  - { proto: DHSpaceTurretHatchExterior, pos: 5,0, onWall: true }
+  - { proto: DHSpaceTurretHatchHull, pos: "1,0", onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: "5,0", onWall: true }
   - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
-  - { proto: DHComputerSpaceTurretFcc, pos: 3,2 }
-  - { proto: DHComputerSpaceTurretTcc, pos: 4,2 }
-  - { proto: DHSpaceTurretAmmoCrate, pos: 1,3 }
-  - { proto: ExtinguisherCabinetFilled, pos: 5,3, onWall: true }
-  - { proto: DHInteriorViewport, pos: 2,5, onWall: true }
-  - { proto: DHInteriorViewport, pos: 3,5, onWall: true }
-  - { proto: DHInteriorViewport, pos: 4,5, onWall: true }
+  - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
+  - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
+  - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
+  - { proto: ExtinguisherCabinetFilled, pos: "5,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5" }
+  - { proto: DHInteriorViewport, pos: "3,5" }
+  - { proto: DHInteriorViewport, pos: "4,5" }
 
 # --- Республика: ПКОшные калибры 400 / 700 (аналоги IG-300 / IG-570 для корабль-корабль) ---
 
@@ -347,16 +350,16 @@
   wall: WallPlastitaniumIndestructible
   light: "#8a9a7a"
   entities:
-  - { proto: DHSpaceTurretHatchHull, pos: 1,0, onWall: true }
-  - { proto: DHSpaceTurretHatchExterior, pos: 5,0, onWall: true }
+  - { proto: DHSpaceTurretHatchHull, pos: "1,0", onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: "5,0", onWall: true }
   - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
-  - { proto: DHComputerSpaceTurretFcc, pos: 3,2 }
-  - { proto: DHComputerSpaceTurretTcc, pos: 4,2 }
-  - { proto: DHSpaceTurretAmmoCrate, pos: 1,3 }
-  - { proto: ExtinguisherCabinetFilled, pos: 5,3, onWall: true }
-  - { proto: DHInteriorViewport, pos: 2,5, onWall: true }
-  - { proto: DHInteriorViewport, pos: 3,5, onWall: true }
-  - { proto: DHInteriorViewport, pos: 4,5, onWall: true }
+  - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
+  - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
+  - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
+  - { proto: ExtinguisherCabinetFilled, pos: "5,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5" }
+  - { proto: DHInteriorViewport, pos: "3,5" }
+  - { proto: DHInteriorViewport, pos: "4,5" }
 
 - type: dhVehicleInterior
   id: DHInteriorSpaceTurretRepublicLight
@@ -366,13 +369,13 @@
   wall: WallPlastitaniumIndestructible
   light: "#8fa08a"
   entities:
-  - { proto: DHSpaceTurretHatchHull, pos: 1,0, onWall: true }
-  - { proto: DHSpaceTurretHatchExterior, pos: 5,0, onWall: true }
+  - { proto: DHSpaceTurretHatchHull, pos: "1,0", onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: "5,0", onWall: true }
   - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
-  - { proto: DHComputerSpaceTurretFcc, pos: 3,2 }
-  - { proto: DHComputerSpaceTurretTcc, pos: 4,2 }
-  - { proto: DHSpaceTurretAmmoCrate, pos: 1,3 }
-  - { proto: ExtinguisherCabinetFilled, pos: 5,3, onWall: true }
-  - { proto: DHInteriorViewport, pos: 2,5, onWall: true }
-  - { proto: DHInteriorViewport, pos: 3,5, onWall: true }
-  - { proto: DHInteriorViewport, pos: 4,5, onWall: true }
+  - { proto: DHComputerSpaceTurretFcc, pos: "3,2" }
+  - { proto: DHComputerSpaceTurretTcc, pos: "4,2" }
+  - { proto: DHSpaceTurretAmmoCrate, pos: "1,3" }
+  - { proto: ExtinguisherCabinetFilled, pos: "5,3", onWall: true }
+  - { proto: DHInteriorViewport, pos: "2,5" }
+  - { proto: DHInteriorViewport, pos: "3,5" }
+  - { proto: DHInteriorViewport, pos: "4,5" }

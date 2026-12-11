@@ -82,8 +82,10 @@ public sealed partial class DHRastarSystem : EntitySystem
         AudioParams.Default.WithVolume(-7f).WithMaxDistance(8f));
     private static readonly SoundSpecifier ProcessSound = new SoundPathSpecifier("/Audio/Effects/Fluids/splat.ogg",
         AudioParams.Default.WithVolume(-7f).WithMaxDistance(8f));
-    /// <summary>Hive announcement sting (Assault / station announce style, Rastar-only filter).</summary>
-    private static readonly SoundSpecifier HiveAnnounceSound = new SoundPathSpecifier("/Audio/Announcements/announce.ogg");
+    /// <summary>
+    /// Word of the Mind sting — tgstation aliens.ogg (CC-BY-SA-3.0), bio/lifeform threat, not the vanilla announce beep.
+    /// </summary>
+    private static readonly SoundSpecifier HiveAnnounceSound = new SoundPathSpecifier("/Audio/Announcements/aliens.ogg");
     private static readonly Color HiveAnnounceColor = Color.FromHex("#8fb35a");
 
     private TimeSpan _nextGrowth;
@@ -154,11 +156,11 @@ public sealed partial class DHRastarSystem : EntitySystem
     }
 
     /// <summary>
-    /// Hive announcement to possessed Rastar only: popup + radio-style wrap + sound.
-    /// Matches Assault <c>AnnounceTo</c> / station announcement chrome without leaking to non-hive players.
+    /// Word of the Mind broadcast to possessed Rastar only: popup, biomass-styled chat wrap,
+    /// bio-threat sound, and on-screen announce. Does not use vanilla station announce chrome.
     /// </summary>
     public void AnnounceHive(string message, PopupType popup = PopupType.LargeCaution, SoundSpecifier? sound = null,
-        Color? color = null)
+        Color? color = null, bool onScreen = true)
     {
         Broadcast(message, popup);
 
@@ -171,13 +173,21 @@ public sealed partial class DHRastarSystem : EntitySystem
             return;
 
         var filter = Filter.Empty().AddPlayers(sessions);
+        var announceColor = color ?? HiveAnnounceColor;
         var sender = Loc.GetString("dh-rastar-announce-sender");
-        var wrapped = Loc.GetString("chat-manager-sender-announcement-wrap-message",
+        var wrapped = Loc.GetString("dh-rastar-announce-wrap",
             ("sender", FormattedMessage.EscapeText(sender)),
             ("message", FormattedMessage.EscapeText(message)));
         _chat.ChatMessageToManyFiltered(filter, ChatChannel.Radio, message, wrapped, EntityUid.Invalid, false, true,
-            color ?? HiveAnnounceColor);
+            announceColor);
         _audio.PlayGlobal(sound ?? HiveAnnounceSound, filter, true, AudioParams.Default.WithVolume(-2f));
+
+        if (onScreen)
+        {
+            RaiseNetworkEvent(
+                new Content.Shared._DarkestHour.Overwatch.DHScreenAnnouncementEvent(sender, message, announceColor),
+                filter);
+        }
     }
 
     /// <summary>Единственное Сознание раунда (если есть).</summary>

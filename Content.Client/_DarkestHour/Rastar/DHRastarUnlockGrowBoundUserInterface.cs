@@ -55,19 +55,28 @@ public sealed class DHRastarUnlockWindow : DefaultWindow
             var flag = DHRastarUnlocks.Flag(choice);
             var cost = DHRastarUnlocks.UnlockCost(choice);
             var owned = DHRastarUnlocks.Has(state.Unlocks, flag);
+            var gated = !DHRastarUnlocks.RequirementsMet(state.Unlocks, choice);
             var name = Loc.GetString($"dh-rastar-unlock-{choice.ToString().ToLowerInvariant()}");
+            var label = owned
+                ? Loc.GetString("dh-rastar-unlock-owned", ("name", name))
+                : gated
+                    ? Loc.GetString("dh-rastar-unlock-locked", ("name", name))
+                    : Loc.GetString("dh-rastar-unlock-option", ("name", name), ("cost", cost));
             var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
             row.AddChild(new Label
             {
-                Text = owned
-                    ? Loc.GetString("dh-rastar-unlock-owned", ("name", name))
-                    : Loc.GetString("dh-rastar-unlock-option", ("name", name), ("cost", cost)),
+                Text = label,
                 HorizontalExpand = true,
             });
             var button = new Button
             {
-                Text = owned ? Loc.GetString("dh-rastar-unlock-done-short") : Loc.GetString("dh-rastar-unlock-buy"),
-                Disabled = owned || state.Points < cost,
+                Text = owned
+                    ? Loc.GetString("dh-rastar-unlock-done-short")
+                    : gated
+                        ? Loc.GetString("dh-rastar-evolution-state-locked")
+                        : Loc.GetString("dh-rastar-unlock-buy"),
+                Disabled = owned || gated || state.Points < cost,
+                ToolTip = gated ? Loc.GetString("dh-rastar-unlock-requires") : null,
             };
             var picked = choice;
             button.OnPressed += _ => OnChoose?.Invoke(picked);

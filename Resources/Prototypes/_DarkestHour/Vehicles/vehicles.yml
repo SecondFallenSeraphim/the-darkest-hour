@@ -1014,6 +1014,7 @@
         maxDistance: 50
   - type: DHVehicleGun
     muzzleOffset: 2.4
+    casing: DHVehicleShellCasing
   # В казённике (механизме заряжания) — 3 снаряда (решение автора 2026-11-04); остальные — ящиками в отсеке.
   - type: BasicEntityAmmoProvider
     proto: DHVehicleShellTankAP
@@ -1038,6 +1039,7 @@
         maxDistance: 45
   - type: DHVehicleGun
     muzzleOffset: 2.6
+    casing: DHVehicleShellCasing
   - type: BasicEntityAmmoProvider
     proto: DHVehicleShellIM30
     capacity: 10
@@ -1405,31 +1407,54 @@
     walkModifier: 0.8
     sprintModifier: 0.8
 
+# Single-round visuals (RMC mortar shells, CC-BY-SA-3.0) — not pack/crate sprites.
 - type: entity
   parent: DHVehicleAmmoBase
   id: DHVehicleAmmoTankShell
-  name: tank shell crate
-  description: Six armour-piercing high-explosive rounds for the tank's main gun. Load it into the vehicle's ammunition loader.
+  name: tank shell
+  description: One armour-piercing high-explosive round for the tank's main gun. Load it into the vehicle's ammunition loader.
   components:
   - type: Sprite
-    state: ltbcannon_4
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
+    state: mortar_ammo_he
+  - type: Item
+    size: Huge
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
   - type: DHVehicleAmmo
     ammo: DHVehicleShellTankAP
-    amount: 6
-    loadTime: 4
+    amount: 1
+    loadTime: 2
 
 - type: entity
   parent: DHVehicleAmmoBase
   id: DHVehicleAmmoIM30Shell
-  name: IM-30 shell crate
-  description: Ten rounds for the IM-30 quick-firing gun. Load it into the vehicle's ammunition loader.
+  name: IM-30 shell
+  description: One round for the IM-30 quick-firing gun. Load it into the vehicle's ammunition loader.
   components:
   - type: Sprite
-    state: ltbcannon_2
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
+    state: mortar_ammo_frag
+  - type: Item
+    size: Huge
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
   - type: DHVehicleAmmo
     ammo: DHVehicleShellIM30
-    amount: 10
-    loadTime: 4
+    amount: 1
+    loadTime: 2
+
+- type: entity
+  parent: BaseItem
+  id: DHVehicleShellCasing
+  name: spent tank shell casing
+  description: A spent brass casing ejected from a vehicle main gun.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/FieldGuns/shells.rsi
+    state: casing_90
+  - type: Item
+    size: Normal
+  - type: TimedDespawn
+    lifetime: 600
 
 - type: entity
   parent: DHVehicleAmmoBase

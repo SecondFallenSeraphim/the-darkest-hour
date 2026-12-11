@@ -5,5 +5,8 @@
         <Button Name="ReturnToBodyButton" Text="{Loc ghost-gui-return-to-body-button}" />
         <Button Name="GhostWarpButton" Text="{Loc ghost-gui-ghost-warp-button}" />
         <Button Name="GhostRolesButton" />
+        <!-- DarkestHour: assault reinforcement Ready + wave timer -->
+        <Label Name="ReinforcementTimerLabel" Visible="False" Margin="8 0 4 0" VerticalAlignment="Center" />
+        <Button Name="ReinforcementReadyButton" Visible="False" Text="{Loc dh-assault-ghost-ready}" />
     </BoxContainer>
 </widgets:GhostGui>

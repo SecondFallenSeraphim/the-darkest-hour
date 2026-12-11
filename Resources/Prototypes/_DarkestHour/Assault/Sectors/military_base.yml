@@ -2,26 +2,6 @@
 # Maps: Resources/Maps/_DarkestHour/Assault/Sectors/MilitaryBase/
 # Generator: Tools/_DarkestHour/planet_map/military_base_sector_build.py
 
-- type: Tag
-  id: DHSectorTunnelStub
-
-- type: entity
-  parent: MarkerBase
-  id: DHSectorTunnelStub
-  name: sector tunnel connector
-  description: Ten-tile-wide stub for inter-sector tunnels. Transit systems pair these by neighbor id.
-  suffix: stub
-  components:
-  - type: DHSectorTunnelStub
-    neighbor: MilitaryBase
-    direction: S
-  - type: Sprite
-    sprite: Markers/cross.rsi
-    layers:
-    - state: green
-  - type: Tag
-    tags: [ DHSectorTunnelStub ]
-
 - type: entity
   parent: MarkerBase
   id: DHSectorMilitaryBase
@@ -54,17 +34,6 @@
     pointDescription: dh-control-point-military-base-desc
     radius: 22
 
-- type: dhPlanetSector
-  id: MilitaryBase
-  name: dh-sector-military-base
-  description: dh-sector-military-base-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/MilitaryBase/military_base.yml
-  neighbors:
-  - Spaceport
-  - DesertRls
-  - FoothillsPko
-  republicHome: true
-  stationProto: DHStationMilitaryBase
 
 # Republic station for this sector (same jobs as Terminus garrison).
 - type: entity

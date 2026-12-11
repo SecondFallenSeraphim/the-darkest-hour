@@ -1,3 +1,4 @@
+using Content.Server._DarkestHour.Sectors;
 using Content.Server._DarkestHour.Shuttles.Rift;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Parallax;
@@ -42,6 +43,7 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
     [Dependency] private Content.Shared._DarkestHour.Levels.DHZLevelSystem _zLevels = default!;
     [Dependency] private Content.Server._DarkestHour.Levels.DHZTransitSystem _zTransit = default!;
     [Dependency] private Content.Server._DarkestHour.Levels.DHZLadderSystem _zLadders = default!;
+    [Dependency] private DHSectorSystem _sectors = default!;
 
     public override void Initialize()
     {
@@ -124,6 +126,9 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
 
         LoadUnderground(ent, grid, body);
         LoadLevels(ent, map, grid, body);
+
+        // Former DHSectorSystem StationPostInit — one subscription per component+event.
+        _sectors.EnsureCampaign(ent.Comp.System, ent.Comp.Body);
 
         if (ent.Comp.Mapped)
             return;

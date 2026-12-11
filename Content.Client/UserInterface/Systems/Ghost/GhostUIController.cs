@@ -67,9 +67,15 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         Gui.Visible = _system?.IsGhost ?? false;
         // DarkestHour: наборы событий третьей стороны — тоже в «Ролях призраков».
         var roles = _system?.AvailableGhostRoleCount;
+        var entMan = IoCManager.Resolve<IEntityManager>();
         if (roles != null)
-            roles += IoCManager.Resolve<IEntityManager>().System<Content.Client._DarkestHour.ThirdParty.DHThirdPartyClientSystem>().Events.Count;
-        Gui.Update(roles, _system?.Player?.CanReturnToBody);
+            roles += entMan.System<Content.Client._DarkestHour.ThirdParty.DHThirdPartyClientSystem>().Events.Count;
+
+        var assault = entMan.System<Content.Client._DarkestHour.Assault.DHAssaultGhostSystem>().Status;
+        var reinforce = assault is { Available: true };
+        Gui.Update(roles, _system?.Player?.CanReturnToBody,
+            reinforce, assault?.Ready ?? false,
+            assault?.SecondsUntilWave ?? 0, assault?.Tickets ?? 0);
     }
 
     private void OnPlayerRemoved(GhostComponent component)
@@ -142,6 +148,7 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         Gui.RequestWarpsPressed += RequestWarps;
         Gui.ReturnToBodyPressed += ReturnToBody;
         Gui.GhostRolesPressed += GhostRolesPressed;
+        Gui.ReinforcementReadyPressed += OnReinforcementReady;
         Gui.TargetWindow.WarpClicked += OnWarpClicked;
         Gui.TargetWindow.OnGhostnadoClicked += OnGhostnadoClicked;
         Gui.TargetWindow.OnWarpToRandomFollowedClicked += OnWarpToRandomFollowedClicked;
@@ -158,9 +165,17 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         Gui.RequestWarpsPressed -= RequestWarps;
         Gui.ReturnToBodyPressed -= ReturnToBody;
         Gui.GhostRolesPressed -= GhostRolesPressed;
+        Gui.ReinforcementReadyPressed -= OnReinforcementReady;
         Gui.TargetWindow.WarpClicked -= OnWarpClicked;
 
         Gui.Hide();
+    }
+
+    private void OnReinforcementReady(bool ready)
+    {
+        IoCManager.Resolve<IEntityManager>()
+            .System<Content.Client._DarkestHour.Assault.DHAssaultGhostSystem>()
+            .SetReady(ready);
     }
 
     private void ReturnToBody()

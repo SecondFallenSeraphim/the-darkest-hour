@@ -110,15 +110,17 @@
 
 # --- Снаряды ---
 
+# Held shell art: RMC/CMU mortar rounds (CC-BY-SA-3.0), single-round — not procedural pack sprites.
 - type: entity
   abstract: true
   parent: BaseItem
   id: DHFieldGunShellBase
   components:
   - type: Sprite
-    sprite: _DarkestHour/Objects/Weapons/FieldGuns/shells.rsi
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
   - type: Item
     size: Large
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
     shape:
     - 0,0,1,1
 
@@ -129,7 +131,7 @@
   description: A high-explosive fragmentation shell for the 75 mm infantry gun.
   components:
   - type: Sprite
-    state: he
+    state: mortar_ammo_he
   - type: DHFieldGunShell
     caliber: 75
     warhead: HighExplosive
@@ -144,7 +146,7 @@
   description: An incendiary shell for the 75 mm infantry gun.
   components:
   - type: Sprite
-    state: incendiary
+    state: mortar_ammo_inc
   - type: DHFieldGunShell
     caliber: 75
     warhead: Incendiary
@@ -159,7 +161,7 @@
   description: An armour-piercing fin-stabilised discarding-sabot round for the 75 mm infantry gun. Flat and fast, it punches through several obstacles, but is useless for lobbing.
   components:
   - type: Sprite
-    state: apfsds
+    state: mortar_ammo_frag
   - type: DHFieldGunShell
     caliber: 75
     warhead: ArmorPiercing
@@ -175,7 +177,7 @@
   description: A high-explosive fragmentation shell for the 90 mm infantry gun.
   components:
   - type: Sprite
-    state: he
+    state: mortar_ammo_he
   - type: DHFieldGunShell
     caliber: 90
     warhead: HighExplosive
@@ -190,7 +192,7 @@
   description: An incendiary shell for the 90 mm infantry gun.
   components:
   - type: Sprite
-    state: incendiary
+    state: mortar_ammo_inc
   - type: DHFieldGunShell
     caliber: 90
     warhead: Incendiary
@@ -205,7 +207,7 @@
   description: An armour-piercing fin-stabilised discarding-sabot round for the 90 mm infantry gun. Flat and fast, it punches through several obstacles, but is useless for lobbing.
   components:
   - type: Sprite
-    state: apfsds
+    state: mortar_ammo_frag
   - type: DHFieldGunShell
     caliber: 90
     warhead: ArmorPiercing
@@ -221,7 +223,7 @@
   description: A smoke shell for the 75 mm infantry gun. Lays a smoke screen where it lands.
   components:
   - type: Sprite
-    state: smoke
+    state: mortar_ammo_flr
   - type: DHFieldGunShell
     caliber: 75
     warhead: Smoke
@@ -236,7 +238,7 @@
   description: An illumination shell for the 75 mm infantry gun. Lights up the area around the burst point.
   components:
   - type: Sprite
-    state: flare
+    state: mortar_ammo_flr
   - type: DHFieldGunShell
     caliber: 75
     warhead: Flare
@@ -251,7 +253,7 @@
   description: Canister shot for the 75 mm infantry gun. A cone of steel balls at point-blank range — for infantry rushing the gun. Direct fire only.
   components:
   - type: Sprite
-    state: canister
+    state: mortar_ammo_frag
   - type: DHFieldGunShell
     caliber: 75
     warhead: HighExplosive
@@ -269,7 +271,7 @@
   description: A smoke shell for the 90 mm infantry gun. Lays a smoke screen where it lands.
   components:
   - type: Sprite
-    state: smoke
+    state: mortar_ammo_flr
   - type: DHFieldGunShell
     caliber: 90
     warhead: Smoke
@@ -284,7 +286,7 @@
   description: An illumination shell for the 90 mm infantry gun. Lights up the area around the burst point.
   components:
   - type: Sprite
-    state: flare
+    state: mortar_ammo_flr
   - type: DHFieldGunShell
     caliber: 90
     warhead: Flare
@@ -299,7 +301,7 @@
   description: Canister shot for the 90 mm infantry gun. A cone of steel balls at point-blank range — for infantry rushing the gun. Direct fire only.
   components:
   - type: Sprite
-    state: canister
+    state: mortar_ammo_frag
   - type: DHFieldGunShell
     caliber: 90
     warhead: HighExplosive
@@ -317,7 +319,7 @@
   description: A shaped-charge anti-tank shell for the 90 mm infantry gun. Burns through armour on the first hit, but its blast is weak.
   components:
   - type: Sprite
-    state: heat
+    state: mortar_ammo_he
   - type: DHFieldGunShell
     caliber: 90
     warhead: Shaped
@@ -368,9 +370,10 @@
   components:
   - type: DHVehicleShellHit # звук попадания по технике (решение автора 2026-11-26)
   - type: Sprite
-    sprite: _DarkestHour/Objects/Weapons/FieldGuns/shells.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/m5spec_projectiles.rsi
     layers:
-    - state: flight
+    - state: m5_84mm_he
+      shader: unshaded
   - type: Reflective
     reflective: None
 
@@ -393,6 +396,11 @@
   id: DHFieldShellFlightIncendiary
   name: incendiary shell
   components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/m5spec_projectiles.rsi
+    layers:
+    - state: m5_84mm_wp
+      shader: unshaded
   - type: DHBallistics
     penetrationClass: 3
   - type: Projectile
@@ -407,6 +415,11 @@
   id: DHFieldShellFlightAPFSDS
   name: APFSDS dart
   components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/m5spec_projectiles.rsi
+    layers:
+    - state: m5_84mm_ap
+      shader: unshaded
   - type: DHAntiArmor
     hitsToKill: # 75 и 90 мм: танк — 5 попаданий, БТР — 3
       Tank: 5
@@ -438,6 +451,11 @@
   id: DHFieldShellFlightHEAT
   name: HEAT shell
   components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/m5spec_projectiles.rsi
+    layers:
+    - state: m5_84mm_ap
+      shader: unshaded
   - type: DHAntiArmor
     hitsToKill: # кумулятивная струя: танк — 3 попадания, БТР — 2
       Tank: 3

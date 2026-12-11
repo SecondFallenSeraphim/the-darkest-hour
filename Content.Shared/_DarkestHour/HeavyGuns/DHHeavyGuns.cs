@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared.DoAfter;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._DarkestHour.HeavyGuns;
@@ -80,6 +81,10 @@ public sealed partial class DHHeavyGunBreechComponent : Component
 
     [DataField]
     public string Container = "breech";
+
+    /// <summary>Spent casing spawned beside the breech on fire (RuCM-style).</summary>
+    [DataField]
+    public EntProtoId? Casing;
 
     [ViewVariables]
     public TimeSpan NextShot;

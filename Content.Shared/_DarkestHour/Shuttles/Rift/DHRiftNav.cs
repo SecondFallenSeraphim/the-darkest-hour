@@ -75,7 +75,10 @@ public sealed class DHRiftNavOrbitOverlay(
     float longitudeDegrees,
     string carrierName,
     Vector2 carrierMarker,
-    List<Vector2>? transitPath)
+    List<Vector2>? transitPath,
+    string? overSector = null,
+    float angularRateDegPerSec = 0f,
+    string? overflightPath = null)
 {
     public readonly string BodyId = bodyId;
     public readonly Vector2 BodyPosition = bodyPosition;
@@ -84,6 +87,14 @@ public sealed class DHRiftNavOrbitOverlay(
     public readonly string CarrierName = carrierName;
     public readonly Vector2 CarrierMarker = carrierMarker;
     public readonly List<Vector2>? TransitPath = transitPath;
+
+    /// <summary>Текущий ops-сектор или null (OutsideOps / transit / parked).</summary>
+    public readonly string? OverSector = overSector;
+
+    public readonly float AngularRateDegPerSec = angularRateDegPerSec;
+
+    /// <summary>Человекочитаемый путь поясов через 3×3 (W→E / E→W).</summary>
+    public readonly string? OverflightPath = overflightPath;
 }
 
 [Serializable, NetSerializable]

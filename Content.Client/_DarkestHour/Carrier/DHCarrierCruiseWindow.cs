@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client._DarkestHour.Shuttles.Rift;
 using Content.Client._DarkestHour.UI;
+using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Carrier;
 using Content.Shared._DarkestHour.Shuttles.Rift;
 using Robust.Client.UserInterface;
@@ -25,6 +26,9 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
     private readonly Label _longitude = new();
     private readonly Label _rate = new();
     private readonly Label _mode = new();
+    private readonly Label _overflight = new();
+    private readonly Label _path = new();
+    private readonly Label _timing = new();
     private readonly Label _thrusters = new();
     private readonly Label _target = new();
     private readonly DHSystemMapControl _map = new()
@@ -72,6 +76,9 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
         left.AddChild(_status);
         left.AddChild(_longitude);
         left.AddChild(_mode);
+        left.AddChild(_overflight);
+        left.AddChild(_path);
+        left.AddChild(_timing);
         left.AddChild(_thrusters);
         left.AddChild(_rate);
 
@@ -136,7 +143,9 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
     private Button RateButton(string text, float delta)
     {
         var button = new Button { Text = text, MinWidth = 48f };
-        button.OnPressed += _ => OnSetRate?.Invoke(Math.Clamp(_rateValue + delta, -8f, 8f));
+        button.OnPressed += _ => OnSetRate?.Invoke(Math.Clamp(_rateValue + delta,
+            -DHCarrierOverflight.MaxCruiseRateDegPerSec,
+            DHCarrierOverflight.MaxCruiseRateDegPerSec));
         return button;
     }
 
@@ -186,6 +195,12 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
             ("mode", Loc.GetString($"dh-carrier-orbit-mode-{state.Mode.ToLowerInvariant()}")),
             ("body", state.BodyId),
             ("sector", state.OverSector ?? "—"));
+        _overflight.Text = Loc.GetString("dh-carrier-cruise-ui-overflight",
+            ("sector", state.OverflightSector ?? Loc.GetString("dh-operation-map-over-none")));
+        _path.Text = Loc.GetString("dh-carrier-cruise-ui-path",
+            ("path", state.OverflightPath ?? "—"));
+        _timing.Text = Loc.GetString("dh-carrier-cruise-ui-timing",
+            ("timing", state.OverflightTiming ?? "—"));
         _thrusters.Text = Loc.GetString("dh-carrier-engine-ui-thrusters",
             ("working", state.ThrustersWorking), ("total", state.ThrustersTotal));
         _rate.Text = Loc.GetString("dh-carrier-cruise-ui-rate",
@@ -197,6 +212,7 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
             _map.SetSystem(system);
 
         _map.Grids = state.Grids;
+        _map.CarrierOrbit = state.Orbit;
         if (state.TransitPath.Count > 0)
             _map.Target = state.TransitPath[^1];
 

@@ -65,9 +65,32 @@ public sealed class DHVehicleLiftWindow : DefaultWindow
         _status.FontColorOverride = working ? Ok : Warn;
 
         _stored.RemoveAllChildren();
-        if (state.Stored.Count == 0)
+        if (state.Stored.Count == 0 && state.Riders <= 0)
         {
             _stored.AddChild(new Label { Text = Loc.GetString("dh-vehicle-lift-ui-hold-empty"), FontColorOverride = Dim });
+        }
+
+        if (state.Riders > 0)
+        {
+            var ridersLine = new BoxContainer
+            {
+                Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                SeparationOverride = 8,
+            };
+            ridersLine.AddChild(new Label
+            {
+                Text = Loc.GetString("dh-vehicle-lift-ui-riders", ("count", state.Riders)),
+                HorizontalExpand = true,
+            });
+            var canRaiseRiders = working && state.Mode == DHSupplyElevatorMode.Lowered;
+            var raiseRiders = new Button
+            {
+                Text = Loc.GetString("dh-vehicle-lift-ui-raise-riders"),
+                Disabled = !canRaiseRiders,
+            };
+            raiseRiders.OnPressed += _ => OnRaise?.Invoke(NetEntity.Invalid, false);
+            ridersLine.AddChild(raiseRiders);
+            _stored.AddChild(ridersLine);
         }
 
         foreach (var row in state.Stored)

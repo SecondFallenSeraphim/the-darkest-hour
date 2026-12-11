@@ -12,6 +12,7 @@ using Content.Shared._DarkestHour.Levels;
 using Content.Shared._DarkestHour.Shuttles.Rift;
 using Content.Shared._DarkestHour.Vehicles;
 using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.DoAfter;
@@ -179,10 +180,8 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
         gravity.Inherent = true;
         Dirty(mapUid, gravity);
 
-        var moles = new float[Atmospherics.AdjustedNumberOfGases];
-        moles[(int) Gas.Oxygen] = Atmospherics.OxygenMolesStandard;
-        moles[(int) Gas.Nitrogen] = Atmospherics.NitrogenMolesStandard;
-        _atmos.SetMapAtmosphere(mapUid, false, new GasMixture(moles, Atmospherics.T20C));
+        // Vacuum outside; sealed grid holds breathable air (same pattern as Midway decks).
+        _atmos.SetMapAtmosphere(mapUid, true, GasMixture.SpaceGas);
 
         var light = EnsureComp<MapLightComponent>(mapUid);
         light.AmbientLightColor = layout.Light;
@@ -204,6 +203,10 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             grid = _map.CreateGridEntity(mapId);
             BuildBox(grid, layout);
         }
+
+        var gridAtmos = EnsureComp<GridAtmosphereComponent>(grid.Owner);
+        EnsureComp<GasTileOverlayComponent>(grid.Owner);
+        _atmos.RebuildGridAtmosphere((grid.Owner, gridAtmos, grid.Comp));
 
         foreach (var entry in layout.Entities)
         {

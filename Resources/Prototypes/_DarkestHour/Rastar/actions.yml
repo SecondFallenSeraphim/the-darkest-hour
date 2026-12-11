@@ -284,7 +284,7 @@
   parent: BaseAction
   id: DHActionRastarUnlockMenu
   name: Evolution unlocks
-  description: Spend biomass to unlock castes and upgrade branches for the hive.
+  description: Spend biomass to unlock castes and upgrade branches for the Mind. Each tier needs the prior tier unlocked.
   components:
   - type: Action
     itemIconStyle: NoItem

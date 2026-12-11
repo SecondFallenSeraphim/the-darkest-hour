@@ -30,6 +30,7 @@ namespace Content.Server._DarkestHour.Sectors;
 public sealed partial class DHSectorSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private DHCarrierOrbitSystem _carrierOrbit = default!;
     [Dependency] private DHCommandPointsSystem _commandPoints = default!;
     [Dependency] private DHControlPointSystem _controlPoints = default!;
     [Dependency] private DHLandingSystem _landing = default!;
@@ -64,7 +65,7 @@ public sealed partial class DHSectorSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<DHPlanetBaseComponent, StationPostInitEvent>(OnPlanetPostInit);
+        // StationPostInit for DHPlanetBaseComponent is owned by DHPlanetBaseSystem (calls EnsureCampaign).
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         SubscribeLocalEvent<DHSectorCommsMastComponent, MapInitEvent>(OnMastMapInit);
     }
@@ -83,14 +84,6 @@ public sealed partial class DHSectorSystem : EntitySystem
     {
         _campaign = null;
         _opsCells.Clear();
-    }
-
-    private void OnPlanetPostInit(Entity<DHPlanetBaseComponent> ent, ref StationPostInitEvent args)
-    {
-        if (ent.Comp.LevelsOnly)
-            return;
-
-        EnsureCampaign(ent.Comp.System, ent.Comp.Body);
     }
 
     private void OnMastMapInit(Entity<DHSectorCommsMastComponent> ent, ref MapInitEvent args)
@@ -461,6 +454,8 @@ public sealed partial class DHSectorSystem : EntitySystem
         }
 
         LinkTunnelPairs();
+        DHCarrierOpsZone.ApplyBelts(comp.Sectors, Loc.GetString);
+        _carrierOrbit.RefreshOverSector(comp);
         RefreshCampaignSnapshot();
         comp.Loaded = true;
         Log.Info($"Assault sectors: loaded {comp.Sectors.Count} sectors (ops 3×3) for {system}/{body}");

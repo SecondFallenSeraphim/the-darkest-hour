@@ -286,6 +286,19 @@
     lift: Light
 
 - type: entity
+  id: DHVehicleDeliveryTankExpedition
+  name: colonial tank delivery order
+  description: A colonial tank is on its way to the corps vehicle elevator.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: false
+  - type: DHVehicleDelivery
+    spawn: DHVehicleDropPalletTankExpedition
+    faction: Expedition
+    lift: Heavy
+
+- type: entity
   id: DHVehicleDeliveryPointRepublic
   name: vehicle delivery point
   description: Ordered vehicles are driven here.

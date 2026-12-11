@@ -3,6 +3,7 @@ using Content.Server.Radiation.Systems;
 using Content.Server.Station.Events;
 using Content.Server.Station.Systems;
 using Content.Shared._DarkestHour.Shuttles.Rift;
+using Content.Shared.Parallax;
 using Content.Shared.Popups;
 using Content.Server.Radiation.Components;
 using Content.Server.Shuttles.Components;
@@ -76,6 +77,14 @@ public sealed partial class DHCelestialSystem : EntitySystem
             comp.System = ent.Comp.System;
             comp.Origin = _transform.GetWorldPosition(grid.Value);
             Dirty(mapUid.Value, comp);
+        }
+
+        // Carrier / star-system maps show Space tiles → Default parallax (approved space plate).
+        var parallax = EnsureComp<ParallaxComponent>(mapUid.Value);
+        if (parallax.Parallax != "Default")
+        {
+            parallax.Parallax = "Default";
+            Dirty(mapUid.Value, parallax);
         }
 
         return mapUid;

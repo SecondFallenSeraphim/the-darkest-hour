@@ -1391,13 +1391,11 @@
   rules:
   - DHAssaultRule
 
-# ≥2 maps so Assault/Siege lobby map vote can run (polish §12). Second entry is the
-# pre–v3 Terminus layout already shipped as terminus.yml (+ bunker / +1), not a new design.
+# Assault/Siege lobby map pool: Military Base only (Terminus retired from vote; gameMap protos remain for editor).
 - type: gameMapPool
   id: DHAssaultMapPool
   maps:
-  - DHTerminus
-  - DHMilitaryBase # Siege sector stub (author 2026-12-10): Republic Military Base
+  - DHMilitaryBase
 
 - type: gameMap
   id: DHTerminus

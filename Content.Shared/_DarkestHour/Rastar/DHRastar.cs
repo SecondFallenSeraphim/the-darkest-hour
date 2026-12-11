@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using Content.Shared.Actions;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._DarkestHour.Rastar;
 
@@ -230,6 +232,23 @@ public static class DHRastarUnlocks
 
     public static bool Has(DHRastarUnlockFlags flags, DHRastarUnlockFlags need) =>
         (flags & need) == need;
+
+    /// <summary>
+    /// Prior-tier gates for the Mind unlock shop (Assault command-tree style).
+    /// T2 castes need Mature; T3 needs both T2 castes; Power/Resilience need Mature.
+    /// </summary>
+    public static DHRastarUnlockFlags Requirements(DHRastarUnlockChoice choice) => choice switch
+    {
+        DHRastarUnlockChoice.Mature => DHRastarUnlockFlags.None,
+        DHRastarUnlockChoice.Ram or DHRastarUnlockChoice.Hunter => DHRastarUnlockFlags.Mature,
+        DHRastarUnlockChoice.Sprayer or DHRastarUnlockChoice.Sporebearer =>
+            DHRastarUnlockFlags.Ram | DHRastarUnlockFlags.Hunter,
+        DHRastarUnlockChoice.Power or DHRastarUnlockChoice.Resilience => DHRastarUnlockFlags.Mature,
+        _ => DHRastarUnlockFlags.None,
+    };
+
+    public static bool RequirementsMet(DHRastarUnlockFlags unlocks, DHRastarUnlockChoice choice) =>
+        Has(unlocks, Requirements(choice));
 }
 
 /// <summary>Заражённый спорами: скрытая инкубация, затем — Поражённый. Необратимо.</summary>
@@ -351,6 +370,24 @@ public sealed partial class DHRastarSidestepActionEvent : InstantActionEvent
 
     [DataField]
     public float CrowdRange = 2.5f;
+}
+
+/// <summary>
+/// Active Twining Growth dodge on Sprayer/Sporebearer. Networked so clients can spawn
+/// Praetorian Dancer–style afterimages while it lasts.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+public sealed partial class DHRastarSidestepComponent : Component
+{
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan Until;
+
+    [DataField, AutoNetworkedField]
+    public float CrowdRange = 2.5f;
+
+    /// <summary>Server-only fixture mask bits stripped for mob phasing; not networked.</summary>
+    [ViewVariables]
+    public Dictionary<string, int> DisabledMasks = new();
 }
 
 /// <summary>Охотник Power: точечный пронзающий удар.</summary>

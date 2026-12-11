@@ -111,6 +111,13 @@ public sealed partial class DHVehicleLiftComponent : Component
     [ViewVariables]
     public List<EntityUid> Stored = new();
 
+    /// <summary>
+    /// People and loose items that rode the platform down (nullspace with the hold).
+    /// Restored onto the pad whenever the platform finishes raising.
+    /// </summary>
+    [ViewVariables]
+    public List<EntityUid> Riders = new();
+
     /// <summary>Что поднимается сейчас.</summary>
     [ViewVariables]
     public EntityUid? Cargo;
@@ -231,6 +238,9 @@ public sealed class DHVehicleLiftState : BoundUserInterfaceState
 
     /// <summary>Почему лифт сейчас не работает; пусто — работает.</summary>
     public string Blocked = string.Empty;
+
+    /// <summary>People/items that rode down and will return when the platform raises.</summary>
+    public int Riders;
 }
 
 [Serializable, NetSerializable]

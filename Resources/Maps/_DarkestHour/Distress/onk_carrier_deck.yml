@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2026 08:00:00
-  entityCount: 384
+  entityCount: 386
 maps: []
 grids:
 - 1
@@ -2280,5 +2280,20 @@ entities:
     components:
     - type: Transform
       pos: 2.5,-24.5
+      parent: 1
+- proto: DHEKVehicleLift
+  entities:
+  - uid: 385
+    components:
+    - type: Transform
+      pos: 25.5,-15.5
+      parent: 1
+- proto: DHEKComputerVehicleLift
+  entities:
+  - uid: 386
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 28.5,-15.5
       parent: 1
 ...

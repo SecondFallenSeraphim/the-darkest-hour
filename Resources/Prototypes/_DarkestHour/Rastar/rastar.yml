@@ -685,7 +685,7 @@
     sprite: _DarkestHour/Rastar/spore_cloud.rsi
     state: smoke
     scale: 3,3
-    color: "#e8d8a0cc"
+    color: "#ffffffdd"
     drawdepth: Effects
   - type: TimedDespawn
     lifetime: 4

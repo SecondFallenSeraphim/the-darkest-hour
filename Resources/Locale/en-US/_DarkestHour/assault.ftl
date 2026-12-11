@@ -28,6 +28,9 @@ dh-assault-briefing-empire = You are the Imperial Marines aboard the landing car
 dh-assault-reinforced = You return to the battle with the next wave of reinforcements. Reinforcements left for your side: {$tickets}.
 dh-assault-next-wave = You have fallen. The next wave of reinforcements arrives in {$minutes} min {$seconds} s ({$tickets} left for your side).
 dh-assault-no-reinforcements = You have fallen. Your side has no more reinforcements.
+dh-assault-ghost-ready = Ready
+dh-assault-ghost-ready-on = Ready ✓
+dh-assault-ghost-wave-timer = Next wave: {$minutes}:{$seconds} ({$tickets} left)
 dh-assault-wave-arrived = Reinforcements have arrived: {$count} {$count ->
     [one] soldier
    *[other] soldiers
@@ -421,20 +424,35 @@ dh-assault-briefing-terminus-empire = You are the Imperial Marines aboard the la
     The rift opens in about {$minutes} min. A Republic Navy squadron will arrive in about {$relief} min — we must be gone by then.
     Guard the carrier: it is your only way home. More about the war and the sides is in the guidebook, "Lore" section.
 
+# Military Base map greeting (current Siege home sector)
+dh-assault-briefing-military-base-republic = You are the garrison of the Military Base on REP-27-7.
+    Objective: do not give up the experimental sample — it is in the vault on the lowest tier of the bunker under the base. The Imperial carrier will tear a rift in about {$minutes} min.
+    Hold the base and the neighbouring sectors — dam, oil terminal, village, spaceport — and the mountain anti-orbital, anti-air and radar posts: without them the carrier and dropships act freely.
+    A Republic Navy squadron will arrive in about {$relief} min — hold out until it gets here. Reinforcements come by truck along the highway from the west and the east.
+    More about the war and the sides is in the guidebook, "Lore" section.
+dh-assault-briefing-military-base-empire = You are the Imperial Marines aboard the landing carrier IC-3 Sovereign.
+    Objective: land on REP-27-7, take the Military Base and bring the experimental sample from the lowest tier of its bunker aboard.
+    Landing zones: LZ-1 in the mountains, LZ-2 on the tanker by the oil terminal, LZ-3 at the spaceport; a dropship can also set down in the open, but takes longer to lift off. Knock out the anti-orbital, anti-air and radar posts that cover the base.
+    The rift opens in about {$minutes} min. A Republic Navy squadron will arrive in about {$relief} min — we must be gone by then.
+    Guard the carrier: it is your only way home. More about the war and the sides is in the guidebook, "Lore" section.
+
+# Spaceport sector greeting (LZ-3)
+dh-assault-briefing-spaceport-republic = You are the Republic garrison at the Spaceport on REP-27-7.
+    Objective: hold LZ-3 and the spaceport flagpole. The Imperial carrier will tear a rift in about {$minutes} min — expect dropships and a push inland toward the Military Base.
+    A Republic Navy squadron will arrive in about {$relief} min — hold out until it gets here.
+    More about the war and the sides is in the guidebook, "Lore" section.
+dh-assault-briefing-spaceport-empire = You are the Imperial Marines aboard the landing carrier IC-3 Sovereign.
+    Objective: drop on LZ-3 at the Spaceport, take the flagpole, then push inland toward the Military Base and the experimental sample.
+    The rift opens in about {$minutes} min. A Republic Navy squadron will arrive in about {$relief} min — we must be gone by then.
+    Guard the carrier: it is your only way home. More about the war and the sides is in the guidebook, "Lore" section.
+
 # Remaining Siege planet sectors (multi-map stubs / generators)
-dh-sector-coast-dam = Coast + Dam
 dh-sector-coast-dam-desc = Coastal sector with the river dam crossing and 10-tile road tunnels.
-dh-sector-oil-rig = Oil Rig
 dh-sector-oil-rig-desc = Offshore platform and tanker (LZ-2) with shore terminal.
-dh-sector-forest = Forest
 dh-sector-forest-desc = Temperate forest approaches west of the Military Base.
-dh-sector-field-village = Field + Village
 dh-sector-field-village-desc = Fields, village, and crash site west of the Spaceport.
-dh-sector-desert-rls = Desert RLS
 dh-sector-desert-rls-desc = Desert radar/comms post with mast pre-deploy pad.
-dh-sector-foothills-pko = Foothills PKO
 dh-sector-foothills-pko-desc = Foothills anti-orbital battery with mast pre-deploy pad.
-dh-sector-mountains = Mountains
 dh-sector-mountains-desc = Mountain paths, LZ-1 plateau, and multi-level observation posts.
 
 dh-assault-briefing-coast-dam-republic = Hold the dam crossing and the coastal outpost. Road tunnels link to Forest, Oil Rig, and Field Village.

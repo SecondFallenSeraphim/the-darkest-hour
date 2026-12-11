@@ -283,12 +283,8 @@ public sealed partial class DHRastarSystem
         if (!TrySpend(40, ent))
             return;
 
-        var wrapped = Loc.GetString("dh-rastar-word-format", ("message", FormattedMessage.EscapeText(text)));
-        Broadcast(wrapped, PopupType.LargeCaution);
-        var query = EntityQueryEnumerator<DHRastarComponent, ActorComponent>();
-        while (query.MoveNext(out _, out _, out var actor))
-            _chat.DispatchServerMessage(actor.PlayerSession, wrapped);
-
+        // Same Word of the Mind chrome as caste unlocks (not vanilla station announce / server chat).
+        AnnounceHive(text);
         _ui.CloseUi(ent.Owner, DHRastarWordUiKey.Key, args.Actor);
         _popup.PopupEntity(Loc.GetString("dh-rastar-word-sent", ("points", ent.Comp.Points)), ent, ent);
     }

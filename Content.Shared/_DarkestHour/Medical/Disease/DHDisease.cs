@@ -60,7 +60,7 @@ public sealed partial class DHDiseaseStage
 {
     /// <summary>Симптомы стадии; применяются раз в <see cref="Interval"/>, у каждого свой шанс (probability).</summary>
     [DataField]
-    public EntityEffect[] Effects = [];
+    public EntityEffect[] Effects = Array.Empty<EntityEffect>();
 
     [DataField]
     public TimeSpan Interval = TimeSpan.FromSeconds(5);

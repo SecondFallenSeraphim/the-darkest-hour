@@ -327,19 +327,23 @@ public sealed partial class DHVehicleSystem : EntitySystem
     /// <summary>Целостность корпуса при осмотре (как в RMC-14) — видно издалека.</summary>
     private void OnVehicleExamined(Entity<DHVehicleComponent> ent, ref ExaminedEvent args)
     {
-        if (ent.Comp.MaxIntegrity <= 0 || !TryComp<DamageableComponent>(ent, out var damageable))
-            return;
-
-        var percent = (int) MathF.Round(Math.Clamp(1f - _damageable.GetTotalDamage((ent.Owner, damageable)).Float() / ent.Comp.MaxIntegrity, 0f, 1f) * 100f);
-        var color = percent switch
+        if (ent.Comp.MaxIntegrity > 0 && TryComp<DamageableComponent>(ent, out var damageable))
         {
-            > 75 => "green",
-            > 50 => "yellow",
-            > 25 => "orange",
-            _ => "red",
-        };
+            var percent = (int) MathF.Round(Math.Clamp(1f - _damageable.GetTotalDamage((ent.Owner, damageable)).Float() / ent.Comp.MaxIntegrity, 0f, 1f) * 100f);
+            var color = percent switch
+            {
+                > 75 => "green",
+                > 50 => "yellow",
+                > 25 => "orange",
+                _ => "red",
+            };
 
-        args.PushMarkup(Loc.GetString("dh-vehicle-examine-integrity", ("percent", percent), ("color", color)), 10);
+            args.PushMarkup(Loc.GetString("dh-vehicle-examine-integrity", ("percent", percent), ("color", color)), 10);
+        }
+
+        // Server fuel examine (one ExaminedEvent subscription per component).
+        var fuelEv = new DHVehicleExaminedEvent(args);
+        RaiseLocalEvent(ent, ref fuelEv);
     }
 
     /// <summary>Снаряды своих орудий не задевают саму машину.</summary>

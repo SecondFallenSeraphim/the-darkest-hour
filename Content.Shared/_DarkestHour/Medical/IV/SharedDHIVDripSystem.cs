@@ -34,7 +34,7 @@ public abstract partial class SharedDHIVDripSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
-    private readonly HashSet<EntityUid> _packsToUpdate = [];
+    private readonly HashSet<EntityUid> _packsToUpdate = new();
 
     private EntityQuery<DHBloodPackComponent> _bloodPackQuery;
 

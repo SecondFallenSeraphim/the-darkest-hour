@@ -150,6 +150,7 @@
     hitChance: 0.5
     hullDamage: 0
     loadTime: 4
+    casing: DHHeavyShellCasingMedium
 
 - type: entity
   parent: DHHeavyGunBarrelBase
@@ -213,6 +214,7 @@
     hitChance: 0.5
     hullDamage: 0
     loadTime: 6
+    casing: DHHeavyShellCasingHeavy
 
 - type: entity
   parent: DHHeavyGunBarrelBase
@@ -279,6 +281,7 @@
     hitChance: 0.5
     hullDamage: 10
     loadTime: 5
+    casing: DHHeavyShellCasingMedium
 
 - type: entity
   parent: DHHeavyGunBarrelBase
@@ -345,6 +348,7 @@
     hitChance: 0.6
     hullDamage: 20
     loadTime: 7
+    casing: DHHeavyShellCasingHeavy
 
 - type: entity
   parent: DHHeavyGunBarrelBase
@@ -359,6 +363,7 @@
   - type: DHHeavyGunBarrel
     caliber: 700
 
+# Single-round visuals from RMC/CMU mortar + dropship ammo (CC-BY-SA-3.0), not procedural pack art.
 - type: entity
   abstract: true
   parent: BaseItem
@@ -366,10 +371,10 @@
   components:
   - type: DHPowerLoaderGrabbable
   - type: Sprite
-    sprite: _DarkestHour/Objects/Weapons/HeavyGuns/shells.rsi
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
   - type: Item
     size: Ginormous
-    sprite: _DarkestHour/Objects/Weapons/HeavyGuns/shells.rsi
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
   - type: MultiHandedItem
   - type: HeldSpeedModifier
     walkModifier: 0.7
@@ -378,13 +383,43 @@
     price: 500
 
 - type: entity
+  abstract: true
+  parent: BaseItem
+  id: DHHeavyShellCasingBase
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Objects/Weapons/FieldGuns/shells.rsi
+  - type: Item
+    size: Normal
+  - type: TimedDespawn
+    lifetime: 600
+
+- type: entity
+  parent: DHHeavyShellCasingBase
+  id: DHHeavyShellCasingMedium
+  name: spent naval shell casing
+  description: A spent brass casing from a medium-calibre naval or anti-orbital gun.
+  components:
+  - type: Sprite
+    state: casing_75
+
+- type: entity
+  parent: DHHeavyShellCasingBase
+  id: DHHeavyShellCasingHeavy
+  name: spent heavy shell casing
+  description: A spent brass casing from a heavy naval or anti-orbital gun.
+  components:
+  - type: Sprite
+    state: casing_90
+
+- type: entity
   parent: DHHeavyShellBase
   id: DHHeavyShell300HighExplosive
   name: 300 mm high-explosive shell
   description: "A 300 mm shell with a high-explosive warhead. Blasts everything around the point of impact. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: medium_he
+    state: mortar_ammo_he
   - type: DHHeavyShell
     caliber: 300
     warhead: HighExplosive
@@ -396,7 +431,7 @@
   description: "A 300 mm shell with a armour-piercing warhead. Punches deep through walls and armour in a narrow cone. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: medium_ap
+    state: mortar_ammo_frag
   - type: DHHeavyShell
     caliber: 300
     warhead: ArmorPiercing
@@ -408,7 +443,7 @@
   description: "A 300 mm shell with a incendiary warhead. Sets the point of impact ablaze. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: medium_inc
+    state: mortar_ammo_inc
   - type: DHHeavyShell
     caliber: 300
     warhead: Incendiary
@@ -420,7 +455,7 @@
   description: "A 300 mm shell with a cluster warhead. Scatters bomblets over a wide area. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: medium_cluster
+    state: mortar_ammo_flr
   - type: DHHeavyShell
     caliber: 300
     warhead: Cluster
@@ -432,7 +467,11 @@
   description: "A 570 mm shell with a high-explosive warhead. Blasts everything around the point of impact. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: heavy_he
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: single
+    scale: 0.55, 0.55
+  - type: Item
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
   - type: DHHeavyShell
     caliber: 570
     warhead: HighExplosive
@@ -444,7 +483,11 @@
   description: "A 570 mm shell with a armour-piercing warhead. Punches deep through walls and armour in a narrow cone. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: heavy_ap
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: harpoon
+    scale: 0.55, 0.55
+  - type: Item
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
   - type: DHHeavyShell
     caliber: 570
     warhead: ArmorPiercing
@@ -456,7 +499,11 @@
   description: "A 570 mm shell with a incendiary warhead. Sets the point of impact ablaze. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: heavy_inc
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: napalm
+    scale: 0.55, 0.55
+  - type: Item
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
   - type: DHHeavyShell
     caliber: 570
     warhead: Incendiary
@@ -468,7 +515,11 @@
   description: "A 570 mm shell with a cluster warhead. Scatters bomblets over a wide area. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: heavy_cluster
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: cluster
+    scale: 0.55, 0.55
+  - type: Item
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
   - type: DHHeavyShell
     caliber: 570
     warhead: Cluster
@@ -480,7 +531,7 @@
   description: "A 400 mm shell with a high-explosive warhead. Blasts everything around the point of impact. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: medium_he
+    state: mortar_ammo_he
   - type: DHHeavyShell
     caliber: 400
     warhead: HighExplosive
@@ -492,7 +543,7 @@
   description: "A 400 mm shell with a armour-piercing warhead. Punches deep through walls and armour in a narrow cone. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: medium_ap
+    state: mortar_ammo_frag
   - type: DHHeavyShell
     caliber: 400
     warhead: ArmorPiercing
@@ -504,7 +555,7 @@
   description: "A 400 mm shell with a incendiary warhead. Sets the point of impact ablaze. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: medium_inc
+    state: mortar_ammo_inc
   - type: DHHeavyShell
     caliber: 400
     warhead: Incendiary
@@ -516,7 +567,7 @@
   description: "A 400 mm shell with a cluster warhead. Scatters bomblets over a wide area. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: medium_cluster
+    state: mortar_ammo_flr
   - type: DHHeavyShell
     caliber: 400
     warhead: Cluster
@@ -528,7 +579,11 @@
   description: "A 700 mm shell with a high-explosive warhead. Blasts everything around the point of impact. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: heavy_he
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: single
+    scale: 0.6, 0.6
+  - type: Item
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
   - type: DHHeavyShell
     caliber: 700
     warhead: HighExplosive
@@ -540,7 +595,11 @@
   description: "A 700 mm shell with a armour-piercing warhead. Punches deep through walls and armour in a narrow cone. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: heavy_ap
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: harpoon
+    scale: 0.6, 0.6
+  - type: Item
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
   - type: DHHeavyShell
     caliber: 700
     warhead: ArmorPiercing
@@ -552,7 +611,11 @@
   description: "A 700 mm shell with a incendiary warhead. Sets the point of impact ablaze. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: heavy_inc
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: napalm
+    scale: 0.6, 0.6
+  - type: Item
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
   - type: DHHeavyShell
     caliber: 700
     warhead: Incendiary
@@ -564,7 +627,11 @@
   description: "A 700 mm shell with a cluster warhead. Scatters bomblets over a wide area. Heavy: carry it with both hands and load it into a breech of the same calibre."
   components:
   - type: Sprite
-    state: heavy_cluster
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
+    state: cluster
+    scale: 0.6, 0.6
+  - type: Item
+    sprite: _RMC14/Objects/dropship_ammo_64.rsi
   - type: DHHeavyShell
     caliber: 700
     warhead: Cluster

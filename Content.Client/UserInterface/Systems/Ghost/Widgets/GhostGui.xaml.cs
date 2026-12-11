@@ -18,7 +18,9 @@ public sealed partial class GhostGui : UIWidget
     public event Action? RequestWarpsPressed;
     public event Action? ReturnToBodyPressed;
     public event Action? GhostRolesPressed;
+    public event Action<bool>? ReinforcementReadyPressed;
     private int _prevNumberRoles;
+    private bool _reinforcementReady;
 
     public GhostGui()
     {
@@ -33,6 +35,12 @@ public sealed partial class GhostGui : UIWidget
         ReturnToBodyButton.OnPressed += _ => ReturnToBodyPressed?.Invoke();
         GhostRolesButton.OnPressed += _ => GhostRolesPressed?.Invoke();
         GhostRolesButton.OnPressed += _ => GhostRolesButton.StyleClasses.Remove(StyleClass.Negative);
+        ReinforcementReadyButton.OnPressed += _ =>
+        {
+            _reinforcementReady = !_reinforcementReady;
+            ReinforcementReadyPressed?.Invoke(_reinforcementReady);
+            UpdateReinforcementReadyText();
+        };
     }
 
     public void Hide()
@@ -41,7 +49,9 @@ public sealed partial class GhostGui : UIWidget
         Visible = false;
     }
 
-    public void Update(int? roles, bool? canReturnToBody)
+    public void Update(int? roles, bool? canReturnToBody,
+        bool reinforcementVisible = false, bool reinforcementReady = false,
+        int secondsUntilWave = 0, int tickets = 0)
     {
         ReturnToBodyButton.Disabled = !canReturnToBody ?? true;
 
@@ -58,7 +68,26 @@ public sealed partial class GhostGui : UIWidget
             _prevNumberRoles = (int)roles;
         }
 
+        ReinforcementReadyButton.Visible = reinforcementVisible;
+        ReinforcementTimerLabel.Visible = reinforcementVisible;
+        if (reinforcementVisible)
+        {
+            _reinforcementReady = reinforcementReady;
+            UpdateReinforcementReadyText();
+            ReinforcementTimerLabel.Text = Loc.GetString("dh-assault-ghost-wave-timer",
+                ("minutes", secondsUntilWave / 60),
+                ("seconds", (secondsUntilWave % 60).ToString("D2")),
+                ("tickets", tickets));
+        }
+
         TargetWindow.Populate();
+    }
+
+    private void UpdateReinforcementReadyText()
+    {
+        ReinforcementReadyButton.Text = Loc.GetString(_reinforcementReady
+            ? "dh-assault-ghost-ready-on"
+            : "dh-assault-ghost-ready");
     }
 
     protected override void Dispose(bool disposing)

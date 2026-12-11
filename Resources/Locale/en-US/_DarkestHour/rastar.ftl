@@ -196,11 +196,16 @@ dh-rastar-unlock-owned = { $name } — unlocked
 dh-rastar-unlock-buy = Unlock
 dh-rastar-unlock-done-short = Owned
 dh-rastar-unlock-already = Already unlocked.
+dh-rastar-unlock-requires = Unlock the previous tier first.
+dh-rastar-unlock-locked = { $name } — locked
 dh-rastar-unlock-done = Unlocked { $name }. Biomass left: { $points }.
-dh-rastar-announce-sender = The Mind
+dh-rastar-announce-sender = Word of the Mind
+# Keep markup on the first Fluent line — a continuation starting with [ is parsed as a select.
+dh-rastar-announce-wrap = [font size=14][color=#8fb35a][bold]{ $sender }[/bold][/color][/font][font size=12][color=#c5d99a]
+    { $message }[/color][/font]
 dh-rastar-unlock-broadcast = The Mind unlocked { $name }.
-dh-rastar-unlock-caste-announce = The hive unlocks a new caste: { $name }. Bodies may now be grown in this form.
-dh-rastar-unlock-form-announce = The hive unlocks { $name }. Stricken may mature into this form.
+dh-rastar-unlock-caste-announce = A new caste opens in the biomass: { $name }. Bodies may now be grown in this form.
+dh-rastar-unlock-form-announce = The biomass unlocks { $name }. Stricken may mature into this form.
 dh-rastar-unlock-mature = Mature
 dh-rastar-unlock-ram = Ram
 dh-rastar-unlock-hunter = Hunter
@@ -233,7 +238,7 @@ dh-rastar-whisper-title = Psychic whisper
 dh-rastar-text-send = Send
 dh-rastar-word-invalid = Speak a clear order (max 200 characters).
 dh-rastar-word-format = [Word of the Mind] { $message }
-dh-rastar-word-sent = The hive hears. Biomass left: { $points }.
+dh-rastar-word-sent = The Word is spoken. Biomass left: { $points }.
 dh-rastar-whisper-invalid = Choose a Rastar body and speak briefly.
 dh-rastar-whisper-format = [Psychic whisper] { $message }
 dh-rastar-whisper-sent = The whisper slips into their mind.

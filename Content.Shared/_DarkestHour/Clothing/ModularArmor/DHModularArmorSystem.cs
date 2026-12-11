@@ -422,6 +422,8 @@ public sealed partial class DHModularArmorSystem : EntitySystem
         if (!args.IsInDetailsRange)
             return;
 
+        args.PushMarkup(Loc.GetString("dh-armor-comment-suit"));
+
         using (args.PushGroup(nameof(DHModularArmorComponent)))
         {
             if (TryComp<DHExoskeletonComponent>(ent, out var exo))
@@ -473,6 +475,7 @@ public sealed partial class DHModularArmorSystem : EntitySystem
         if (!args.IsInDetailsRange || ent.Comp.MaxClass() <= 0)
             return;
 
+        args.PushMarkup(Loc.GetString("dh-armor-comment-part", ("level", ent.Comp.MaxClass())));
         args.PushMarkup(Loc.GetString("dh-armor-part-examine-class", ("level", ent.Comp.MaxClass())));
     }
 
@@ -487,6 +490,12 @@ public sealed partial class DHModularArmorSystem : EntitySystem
                 PushSpecialStatus((ent, special), ref args);
             return;
         }
+
+        var commentKey = "dh-armor-comment-" + ent.Comp.Class.ToString().ToLowerInvariant();
+        if (Loc.TryGetString(commentKey, out var comment))
+            args.PushMarkup(comment);
+        else
+            args.PushMarkup(Loc.GetString("dh-armor-comment-generic"));
 
         args.PushMarkup(Loc.GetString("dh-armor-module-examine-class",
             ("class", Loc.GetString("dh-armor-class-" + ent.Comp.Class.ToString().ToLowerInvariant())),

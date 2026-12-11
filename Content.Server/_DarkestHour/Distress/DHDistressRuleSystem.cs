@@ -327,6 +327,9 @@ public sealed partial class DHDistressRuleSystem : GameRuleSystem<DHDistressRule
         var systemMap = _map.CreateMap(out var mapId);
         _meta.SetEntityName(systemMap, Loc.GetString(rule.Comp.SystemName));
         EnsureComp<Content.Shared._DarkestHour.Shuttles.Rift.DHStarSystemMapComponent>(systemMap).System = rule.Comp.System;
+        var parallax = EnsureComp<Content.Shared.Parallax.ParallaxComponent>(systemMap);
+        parallax.Parallax = "Default";
+        Dirty(systemMap, parallax);
         rule.Comp.CarrierMap = mapId;
 
         if (!_loader.TryLoadGrid(mapId, rule.Comp.CarrierPath, out var grid, offset: rule.Comp.CarrierPosition))

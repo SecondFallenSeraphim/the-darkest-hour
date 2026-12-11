@@ -1,14 +1,15 @@
-# Разрывное пространство: фиолетово-чёрная туманность с прожилками и полосы, летящие мимо корабля.
-# Корабль в разрыве стоит на месте — движение даёт прокрутка слоёв. Текстуры: Tools/_DarkestHour/rift_space/build.py.
+# Разрывное пространство: same approved space plate as Default, plus cool star-trail streaks.
+# Carrier/ops maps use Default (see Resources/Prototypes/Parallaxes/default.yml); rift maps use this.
+# Текстуры: Tools/_DarkestHour/texture_concepts/integrate_approved.py
 - type: parallax
   id: DHRiftSpace
   layers:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_DarkestHour/Parallaxes/rift_base.png"
+      path: "/Textures/_DarkestHour/Parallaxes/space_base.png"
     slowness: 0.95
     scrolling: "0, -2.5"
-    scale: "2, 2"
+    scale: "1.25, 1.25"
   - texture:
       !type:ImageParallaxTextureSource
       path: "/Textures/_DarkestHour/Parallaxes/rift_streaks_far.png"
@@ -24,8 +25,8 @@
   layersLQ:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_DarkestHour/Parallaxes/rift_base.png"
+      path: "/Textures/_DarkestHour/Parallaxes/space_base.png"
     slowness: 0.95
     scrolling: "0, -2.5"
-    scale: "2, 2"
+    scale: "1.25, 1.25"
   layersLQUseHQ: false

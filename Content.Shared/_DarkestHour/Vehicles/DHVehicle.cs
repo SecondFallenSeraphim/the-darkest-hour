@@ -4,6 +4,7 @@ using Content.Shared._DarkestHour.Assault;
 using Content.Shared.Actions;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.DoAfter;
+using Content.Shared.Examine;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -405,6 +406,10 @@ public sealed partial class DHVehicleGunComponent : Component
     /// <summary>Середина сектора относительно корпуса, градусы (0 — вперёд, по ходу машины; 90 — влево).</summary>
     [DataField]
     public float ArcCenter;
+
+    /// <summary>Spent casing prototype ejected on fire (main guns / quick-firing guns).</summary>
+    [DataField]
+    public EntProtoId? Casing;
 }
 
 /// <summary>Отсек: грид внутри машины.</summary>
@@ -595,3 +600,10 @@ public sealed partial class DHBoatFoldDoAfterEvent : SimpleDoAfterEvent;
 
 [Serializable, NetSerializable]
 public sealed partial class DHBoatDeployDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>
+/// Raised from shared vehicle examine so server fuel (and other) systems can append without a second
+/// <see cref="ExaminedEvent"/> subscription on <see cref="DHVehicleComponent"/>.
+/// </summary>
+[ByRefEvent]
+public readonly record struct DHVehicleExaminedEvent(ExaminedEvent Args);

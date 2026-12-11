@@ -32,12 +32,14 @@
     name: dh-carrier-compartment-maneuver
     kind: ManeuverEngines
     boxes:
-    - 6,-130,13,-100
+    # Include aft thruster row (centers y=-130.5 → tile y=-131), not only engL floor.
+    - 6,-131,13,-100
   - id: cruise
     name: dh-carrier-compartment-cruise
     kind: CruiseEngines
     boxes:
-    - 40,-130,47,-100
+    # Thrusters also on x=39.5 (x0-1 of engR); bottom -131 for aft thruster row.
+    - 39,-131,47,-100
   - id: rift
     name: dh-carrier-compartment-rift
     kind: None

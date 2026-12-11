@@ -1,5 +1,6 @@
 # Небо слоя атмосферы тела (DHPlanetAtmosphereMapComponent): корабль висит над поверхностью, вместо звёзд — дымка
-# и облака. Текстуры — Tools/_DarkestHour/sky/build.py.
+# и облака. База — approved blue–orange atmosphere plate; облака — sky/build.py, слегка перекрашены.
+# Текстуры: Tools/_DarkestHour/texture_concepts/integrate_approved.py (облака из Tools/_DarkestHour/sky/build.py).
 - type: parallax
   id: DHSky
   layers:

@@ -19,14 +19,15 @@ public sealed partial class DHBloodTypeSystem : EntitySystem
     {
         base.Initialize();
 
-        // После Bloodstream: компонент группы крови вешаем на тех же, у кого есть кровь.
-        SubscribeLocalEvent<BloodstreamComponent, MapInitEvent>(OnBloodstreamMapInit);
+        // BloodstreamSystem already owns BloodstreamComponent+MapInitEvent (one subscription per
+        // component+event). Use Startup so we still attach blood type after bloodstream exists.
+        SubscribeLocalEvent<BloodstreamComponent, ComponentStartup>(OnBloodstreamStartup);
         SubscribeLocalEvent<DHBloodTypeComponent, MapInitEvent>(OnBloodTypeMapInit);
         SubscribeLocalEvent<DHBloodTypeComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<IdCardComponent, GotEquippedEvent>(OnIdEquipped);
     }
 
-    private void OnBloodstreamMapInit(Entity<BloodstreamComponent> ent, ref MapInitEvent args)
+    private void OnBloodstreamStartup(Entity<BloodstreamComponent> ent, ref ComponentStartup args)
     {
         var blood = EnsureComp<DHBloodTypeComponent>(ent.Owner);
         if (string.IsNullOrEmpty(blood.BloodType))

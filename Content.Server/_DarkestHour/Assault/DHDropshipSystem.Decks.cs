@@ -2,6 +2,8 @@ using System.Numerics;
 using Content.Server._DarkestHour.Levels;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Levels;
+using Content.Shared._DarkestHour.Paradrop;
+using Content.Shared._DarkestHour.Vehicles;
 using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Pulling.Components;
@@ -199,7 +201,7 @@ public sealed partial class DHDropshipSystem
             if (Transform(child).Anchored)
                 continue;
 
-            if (HasComp<MobStateComponent>(child) || HasComp<ItemComponent>(child) || HasComp<PullableComponent>(child))
+            if (IsRampLiftable(child))
                 loose.Add(child);
         }
 
@@ -365,6 +367,7 @@ public sealed partial class DHDropshipSystem
 
                 // Raised cabin edging: visible while that row is still stowed. Lowered plates/bulkheads: visible once their row is down.
                 var shown = segment.Raised ? segment.Stage >= stage : segment.Stage < stage;
+                var wasShown = segment.Raised ? segment.Stage >= previous : segment.Stage < previous;
                 _appearance.SetData(child, DHDropshipRampVisuals.Lowered, shown);
                 if (segment.Solid && TryComp<PhysicsComponent>(child, out var physics))
                     _physics.SetCanCollide(child, shown, body: physics);
@@ -373,8 +376,67 @@ public sealed partial class DHDropshipSystem
                 // Crush only underside non-solid plates (not cabin mirrors, not bulkheads).
                 if (!segment.Raised && shown && segment.Stage >= previous && !segment.Solid && g == comp.Underside)
                     CrushUnderRamp(ship, child);
+
+                // Raising: people, vehicles, and loose gear on an underside ramp row lift into the cabin.
+                if (!segment.Raised && wasShown && !shown && !segment.Solid && g == comp.Underside)
+                    LiftRampOccupants(ship, child);
             }
         }
+    }
+
+    /// <summary>
+    /// Move liftable occupants on an underside ramp plate into the cabin (keep world XY) when that row raises.
+    /// Vehicles are KinematicController and lack <see cref="MobStateComponent"/> — look them up explicitly.
+    /// </summary>
+    private void LiftRampOccupants(Entity<DHDropshipComponent> ship, EntityUid segment)
+    {
+        var cabinMap = Transform(ship).MapID;
+        var segmentCoords = _transform.GetMapCoordinates(segment);
+        var segmentPos = segmentCoords.Position;
+        // Multi-tile APCs/tanks overhang neighbouring plates; 0.55 only covered a single tile center.
+        const float radius = 1.35f;
+        var lifted = new HashSet<EntityUid>();
+
+        foreach (var uid in _lookup.GetEntitiesInRange(segmentCoords, radius,
+                     LookupFlags.Dynamic | LookupFlags.Sundries | LookupFlags.Static))
+        {
+            if (!lifted.Add(uid) || !IsRampLiftable(uid))
+                continue;
+
+            if (Transform(uid).MapID == cabinMap)
+                continue;
+
+            // Keep the entity roughly over this ramp row (vehicles may span several tiles).
+            var delta = _transform.GetWorldPosition(uid) - segmentPos;
+            if (MathF.Abs(delta.X) > 1.75f || MathF.Abs(delta.Y) > 1.75f)
+                continue;
+
+            var world = _transform.GetWorldPosition(uid);
+            _zTransit.MoveTo(uid, new MapCoordinates(world, cabinMap));
+            _rampCooldown[uid] = _timing.CurTime + RampCooldown;
+        }
+    }
+
+    /// <summary>Unanchored mobs, vehicles/pallets, and loose items/pullables — not ramp structure itself.</summary>
+    private bool IsRampLiftable(EntityUid uid)
+    {
+        if (!Exists(uid) || Transform(uid).Anchored)
+            return false;
+
+        if (HasComp<DHDropshipRampSegmentComponent>(uid) ||
+            HasComp<DHDropshipRampEntryComponent>(uid) ||
+            HasComp<DHDropshipGearComponent>(uid) ||
+            HasComp<DHDropshipComponent>(uid) ||
+            HasComp<MapGridComponent>(uid))
+        {
+            return false;
+        }
+
+        return HasComp<MobStateComponent>(uid) ||
+               HasComp<DHVehicleComponent>(uid) ||
+               HasComp<DHDropPalletComponent>(uid) ||
+               HasComp<ItemComponent>(uid) ||
+               HasComp<PullableComponent>(uid);
     }
 
     private void CrushUnderRamp(EntityUid ship, EntityUid segment)

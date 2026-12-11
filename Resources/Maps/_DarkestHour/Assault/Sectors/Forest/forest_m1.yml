@@ -190,36 +190,14 @@ entities:
     - type: Transform
       parent: 1
       pos: 46.5,-43.5
-- proto: CrateGenericSteel
+- proto: DHAirlockRMCColonyGlass
   entities:
   - uid: 12
     components:
     - type: Transform
       parent: 1
-      pos: 50.5,-55.5
-  - uid: 13
-    components:
-    - type: Transform
-      parent: 1
-      pos: 62.5,-49.5
-  - uid: 14
-    components:
-    - type: Transform
-      parent: 1
-      pos: 38.5,-43.5
-  - uid: 15
-    components:
-    - type: Transform
-      parent: 1
-      pos: 62.5,-43.5
-- proto: DHAirlockRMCColonyGlass
-  entities:
-  - uid: 16
-    components:
-    - type: Transform
-      parent: 1
       pos: 56.5,-61.5
-  - uid: 17
+  - uid: 13
     components:
     - type: Transform
       parent: 1
@@ -227,62 +205,82 @@ entities:
       rot: 1.5707963267948966 rad
 - proto: DHZLadder
   entities:
-  - uid: 18
+  - uid: 14
     components:
     - type: Transform
       parent: 1
       pos: 56.5,-47.5
 - proto: Girder
   entities:
+  - uid: 15
+    components:
+    - type: Transform
+      parent: 1
+      pos: 62.5,-55.5
+  - uid: 16
+    components:
+    - type: Transform
+      parent: 1
+      pos: 68.5,-49.5
+  - uid: 17
+    components:
+    - type: Transform
+      parent: 1
+      pos: 38.5,-43.5
+  - uid: 18
+    components:
+    - type: Transform
+      parent: 1
+      pos: 44.5,-43.5
   - uid: 19
     components:
     - type: Transform
       parent: 1
-      pos: 38.5,-55.5
+      pos: 50.5,-43.5
+- proto: RMCBarrelBlack
+  entities:
   - uid: 20
     components:
     - type: Transform
       parent: 1
-      pos: 56.5,-55.5
+      pos: 50.5,-55.5
   - uid: 21
     components:
     - type: Transform
       parent: 1
-      pos: 68.5,-55.5
-  - uid: 22
-    components:
-    - type: Transform
-      parent: 1
-      pos: 38.5,-49.5
-  - uid: 23
-    components:
-    - type: Transform
-      parent: 1
-      pos: 56.5,-49.5
-- proto: RMCBarrelBlack
-  entities:
-  - uid: 24
-    components:
-    - type: Transform
-      parent: 1
       pos: 50.5,-49.5
-  - uid: 25
+  - uid: 22
     components:
     - type: Transform
       parent: 1
       pos: 56.5,-43.5
 - proto: RMCBarrelFire
   entities:
+  - uid: 23
+    components:
+    - type: Transform
+      parent: 1
+      pos: 38.5,-55.5
+  - uid: 24
+    components:
+    - type: Transform
+      parent: 1
+      pos: 56.5,-55.5
+  - uid: 25
+    components:
+    - type: Transform
+      parent: 1
+      pos: 68.5,-55.5
   - uid: 26
     components:
     - type: Transform
       parent: 1
-      pos: 68.5,-49.5
+      pos: 44.5,-49.5
   - uid: 27
     components:
     - type: Transform
       parent: 1
-      pos: 44.5,-43.5
+      pos: 56.5,-49.5
 - proto: RMCBarrelYellow
   entities:
   - uid: 28
@@ -294,17 +292,17 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 62.5,-55.5
+      pos: 38.5,-49.5
   - uid: 30
     components:
     - type: Transform
       parent: 1
-      pos: 44.5,-49.5
+      pos: 62.5,-49.5
   - uid: 31
     components:
     - type: Transform
       parent: 1
-      pos: 50.5,-43.5
+      pos: 62.5,-43.5
   - uid: 32
     components:
     - type: Transform

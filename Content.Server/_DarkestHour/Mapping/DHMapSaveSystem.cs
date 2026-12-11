@@ -208,8 +208,8 @@ public sealed partial class DHMapSaveSystem : EntitySystem
 
         _console.RegisterCommand(
             "savemap",
-            Loc.GetString("cmd-savemap-desc"),
-            Loc.GetString("cmd-savemap-help"),
+            Loc.GetString("cmd-dhsavemap-desc"),
+            Loc.GetString("cmd-dhsavemap-help"),
             SaveMapCommand,
             SaveMapCompletions);
     }
@@ -218,13 +218,13 @@ public sealed partial class DHMapSaveSystem : EntitySystem
     {
         if (args.Length < 2)
         {
-            shell.WriteLine(Loc.GetString("cmd-savemap-help"));
+            shell.WriteLine(Loc.GetString("cmd-dhsavemap-help"));
             return;
         }
 
         if (!int.TryParse(args[0], out var intMapId))
         {
-            shell.WriteLine(Loc.GetString("cmd-savemap-help"));
+            shell.WriteLine(Loc.GetString("cmd-dhsavemap-help"));
             return;
         }
 

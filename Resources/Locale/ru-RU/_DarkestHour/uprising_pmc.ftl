@@ -37,7 +37,6 @@ dh-name-format-lav-pmc-specialist = Специалист {$part0}
 dh-name-format-lav-pmc-rifleman = Стрелок {$part0}
 
 dh-integrated-mask-occupied = Сначала снимите маску: в шлем встроен противогаз.
-dh-armor-verb-class-parts = Класс [color=cyan]{ $level }[/color]: { $parts }.
 
 cmd-dhcalllavpmc-desc = Вызывает отряд ЧВК LA-V (4 гост-роли) бортом «Аэронавтики» на ЗП-1 в режиме «Восстание».
 cmd-dhcalllavpmc-help = Использование: dhcalllavpmc

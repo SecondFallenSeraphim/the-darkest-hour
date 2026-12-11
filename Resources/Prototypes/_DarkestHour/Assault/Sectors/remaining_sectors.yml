@@ -23,13 +23,6 @@
   - type: WarpPoint
     location: dh-warp-coast-dam
 
-- type: dhPlanetSector
-  id: CoastDam
-  name: dh-sector-coast-dam
-  description: dh-sector-coast-dam-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/CoastDam/coast_dam.yml
-  neighbors: [ ]
-  stationProto: DHStationCoastDam
 
 - type: entity
   id: DHStationCoastDam
@@ -40,6 +33,15 @@
   - type: DHPlanetBase
     system: DHSystemREP27
     body: P7
+    levels:
+      1: /Maps/_DarkestHour/Assault/Sectors/CoastDam/coast_dam_p1.yml
+    levelLinks:
+      0:
+        mapKey: surface
+        mapAboveKey: level-1
+      1:
+        mapKey: level-1
+        mapBelowKey: surface
     mapped: true
     groundTile: FloorPlanetDirt
     groundTiles: [ FloorPlanetDirt, FloorPlanetGrass, FloorDirt, FloorAsteroidSand ]
@@ -99,13 +101,6 @@
     pointDescription: dh-control-point-terminal-desc
     radius: 18
 
-- type: dhPlanetSector
-  id: OilRig
-  name: dh-sector-oil-rig
-  description: dh-sector-oil-rig-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig.yml
-  neighbors: [ ]
-  stationProto: DHStationOilRig
 
 - type: entity
   id: DHStationOilRig
@@ -116,7 +111,6 @@
   - type: DHPlanetBase
     system: DHSystemREP27
     body: P7
-    # 4 Z: −1 plant, 0 deck, +1 bridge, +2 helideck
     underground: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig_m1.yml
     levels:
       1: /Maps/_DarkestHour/Assault/Sectors/OilRig/oil_rig_p1.yml
@@ -195,13 +189,6 @@
     pointDescription: dh-control-point-forest-desc
     radius: 16
 
-- type: dhPlanetSector
-  id: Forest
-  name: dh-sector-forest
-  description: dh-sector-forest-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/Forest/forest.yml
-  neighbors: [ ]
-  stationProto: DHStationForest
 
 - type: entity
   id: DHStationForest
@@ -212,21 +199,25 @@
   - type: DHPlanetBase
     system: DHSystemREP27
     body: P7
-    # Surface 1 Z + abandoned mine (−1 / −2)
     underground: /Maps/_DarkestHour/Assault/Sectors/Forest/forest_m1.yml
     levels:
       -2: /Maps/_DarkestHour/Assault/Sectors/Forest/forest_m2.yml
+      1: /Maps/_DarkestHour/Assault/Sectors/Forest/forest_p1.yml
     levelLinks:
       -2:
-        mapKey: level-m2
+        mapKey: level-2
         mapAboveKey: bunker
       -1:
         mapKey: bunker
         mapAboveKey: surface
-        mapBelowKey: level-m2
+        mapBelowKey: level-2
       0:
         mapKey: surface
+        mapAboveKey: level-1
         mapBelowKey: bunker
+      1:
+        mapKey: level-1
+        mapBelowKey: surface
     mapped: true
     groundTile: FloorPlanetGrass
     groundTiles: [ FloorPlanetGrass, FloorPlanetDirt, FloorDirt, FloorGrass ]
@@ -274,13 +265,6 @@
   - type: WarpPoint
     location: dh-warp-field-village
 
-- type: dhPlanetSector
-  id: FieldVillage
-  name: dh-sector-field-village
-  description: dh-sector-field-village-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village.yml
-  neighbors: [ ]
-  stationProto: DHStationFieldVillage
 
 - type: entity
   id: DHStationFieldVillage
@@ -291,7 +275,6 @@
   - type: DHPlanetBase
     system: DHSystemREP27
     body: P7
-    # 3 Z: surface + house roofs +1 / taller roof +2 (roofs always present)
     levels:
       1: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village_p1.yml
       2: /Maps/_DarkestHour/Assault/Sectors/FieldVillage/field_village_p2.yml
@@ -342,7 +325,7 @@
   - type: Sprite
     sprite: Markers/cross.rsi
     layers:
-    - state: yellow
+    - state: pink
 
 - type: entity
   parent: WarpPoint
@@ -352,14 +335,6 @@
   - type: WarpPoint
     location: dh-warp-desert-rls
 
-- type: dhPlanetSector
-  id: DesertRls
-  name: dh-sector-desert-rls
-  description: dh-sector-desert-rls-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/DesertRls/desert_rls.yml
-  neighbors: [ MilitaryBase ]
-  # W mouth → MilitaryBase only (roadless policy).
-  stationProto: DHStationDesertRls
 
 - type: entity
   id: DHStationDesertRls
@@ -426,13 +401,6 @@
   - type: WarpPoint
     location: dh-warp-foothills-pko
 
-- type: dhPlanetSector
-  id: FoothillsPko
-  name: dh-sector-foothills-pko
-  description: dh-sector-foothills-pko-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko.yml
-  neighbors: [ MilitaryBase ]
-  stationProto: DHStationFoothillsPko
 
 - type: entity
   id: DHStationFoothillsPko
@@ -443,7 +411,6 @@
   - type: DHPlanetBase
     system: DHSystemREP27
     body: P7
-    # 3 Z: bunker −1, battery 0, observation +1
     underground: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko_m1.yml
     levels:
       1: /Maps/_DarkestHour/Assault/Sectors/FoothillsPko/foothills_pko_p1.yml
@@ -495,7 +462,7 @@
   - type: Sprite
     sprite: Markers/cross.rsi
     layers:
-    - state: orange
+    - state: timed
 
 - type: entity
   parent: WarpPoint
@@ -517,13 +484,6 @@
     pointDescription: dh-control-point-mountains-desc
     radius: 16
 
-- type: dhPlanetSector
-  id: Mountains
-  name: dh-sector-mountains
-  description: dh-sector-mountains-desc
-  mapPath: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains.yml
-  neighbors: [ ]
-  stationProto: DHStationMountains
 
 - type: entity
   id: DHStationMountains
@@ -534,20 +494,14 @@
   - type: DHPlanetBase
     system: DHSystemREP27
     body: P7
-    # 5 Z: caves −2/−1, surface 0, observation +1/+2
     underground: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains_m1.yml
     levels:
-      -2: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains_m2.yml
       1: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains_p1.yml
       2: /Maps/_DarkestHour/Assault/Sectors/Mountains/mountains_p2.yml
     levelLinks:
-      -2:
-        mapKey: level-m2
-        mapAboveKey: bunker
       -1:
         mapKey: bunker
         mapAboveKey: surface
-        mapBelowKey: level-m2
       0:
         mapKey: surface
         mapAboveKey: level-1

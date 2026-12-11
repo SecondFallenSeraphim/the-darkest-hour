@@ -160,8 +160,15 @@ public sealed partial class DHAssaultRuleComponent : Component
     [DataField]
     public Dictionary<DHAssaultFaction, TimeSpan> NextWave = new();
 
+    /// <summary>Ghosts who pressed Ready for the next wave (cleared on spawn / when they leave).</summary>
+    [ViewVariables]
+    public HashSet<NetUserId> ReadyForWave = new();
+
     [DataField]
     public TimeSpan NextCheck;
+
+    [ViewVariables]
+    public TimeSpan NextGhostStatusPush;
 
     #endregion
 }

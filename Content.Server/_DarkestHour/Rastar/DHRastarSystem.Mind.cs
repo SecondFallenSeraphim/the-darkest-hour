@@ -26,12 +26,22 @@ public sealed partial class DHRastarSystem
         SubscribeLocalEvent<DHRastarMindComponent, DHRastarToCoreActionEvent>(OnToCore);
         SubscribeLocalEvent<DHRastarMindComponent, DHRastarStatusActionEvent>(OnStatus);
         Subs.BuiEvents<DHRastarMindComponent>(DHRastarBuildMenuUiKey.Key, subs =>
-        {
-            subs.Event<DHRastarBuildSelectMessage>(OnBuildSelected);
-            subs.Event<BoundUIClosedEvent>(OnBuildMenuClosed);
-        });
+            subs.Event<DHRastarBuildSelectMessage>(OnBuildSelected));
         Subs.BuiEvents<DHRastarMindComponent>(DHRastarPheromoneMenuUiKey.Key, subs =>
             subs.Event<DHRastarPheromoneSelectMessage>(OnPheromoneSelected));
+        // One BoundUIClosedEvent subscription per component (UiKey filtered).
+        SubscribeLocalEvent<DHRastarMindComponent, BoundUIClosedEvent>(OnRastarMindUiClosed);
+    }
+
+    private void OnRastarMindUiClosed(Entity<DHRastarMindComponent> ent, ref BoundUIClosedEvent args)
+    {
+        if (args.Actor != ent.Owner)
+            return;
+
+        if (Equals(args.UiKey, DHRastarBuildMenuUiKey.Key))
+            _pendingBuildTargets.Remove(ent.Owner);
+        else if (Equals(args.UiKey, DHRastarGrowBodyMenuUiKey.Key))
+            _pendingGrowTargets.Remove(ent.Owner);
     }
 
     private void OnMindStartup(Entity<DHRastarMindComponent> ent, ref ComponentStartup args)
@@ -305,12 +315,6 @@ public sealed partial class DHRastarSystem
                 _ui.IsUiOpen(uid, DHRastarBuildMenuUiKey.Key))
                 UpdateBuildMenu((uid, mind), target);
         }
-    }
-
-    private void OnBuildMenuClosed(Entity<DHRastarMindComponent> ent, ref BoundUIClosedEvent args)
-    {
-        if (args.Actor == ent.Owner)
-            _pendingBuildTargets.Remove(ent.Owner);
     }
 
     private void OnBuildSelected(Entity<DHRastarMindComponent> ent, ref DHRastarBuildSelectMessage args)

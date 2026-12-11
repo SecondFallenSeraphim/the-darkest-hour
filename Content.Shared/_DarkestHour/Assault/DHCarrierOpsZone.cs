@@ -24,13 +24,11 @@ public static class DHCarrierOpsZone
 
     /// <summary>
     /// Порядок поясов по возрастанию λ (запад→восток по OpsX, юг→север по OpsY внутри колонки).
-    /// </summary>
-    /// <summary>
     /// 0…2 grid (MilitaryBase center). South row lock: OilRig | CoastDam | FieldVillage.
-    /// Belt order remains W→E columns, S→N within column.
+    /// Explicit array/list inits — collection expressions fail client ModLoader typecheck.
     /// </summary>
     public static readonly OpsCellDef[] Cells =
-    [
+    {
         new("OilRig", 0, 0, "dh-operation-map-sector-oil-rig"),
         new("Forest", 0, 1, "dh-operation-map-sector-forest"),
         new("Mountains", 0, 2, "dh-operation-map-sector-mountains"),
@@ -40,20 +38,20 @@ public static class DHCarrierOpsZone
         new("FieldVillage", 2, 0, "dh-operation-map-sector-field-village"),
         new("Spaceport", 2, 1, "dh-operation-map-sector-spaceport"),
         new("DesertRls", 2, 2, "dh-operation-map-sector-desert-rls"),
-    ];
+    };
 
     /// <summary>Road/tunnel neighbors — ONLY MB↔Spaceport, MB↔DesertRls, MB↔FoothillsPko.</summary>
     private static readonly Dictionary<string, string[]> Neighbors = new()
     {
-        ["MilitaryBase"] = ["Spaceport", "DesertRls", "FoothillsPko"],
-        ["Spaceport"] = ["MilitaryBase"],
-        ["CoastDam"] = [],
-        ["OilRig"] = [],
-        ["Forest"] = [],
-        ["FieldVillage"] = [],
-        ["DesertRls"] = ["MilitaryBase"],
-        ["FoothillsPko"] = ["MilitaryBase"],
-        ["Mountains"] = [],
+        ["MilitaryBase"] = new[] { "Spaceport", "DesertRls", "FoothillsPko" },
+        ["Spaceport"] = new[] { "MilitaryBase" },
+        ["CoastDam"] = Array.Empty<string>(),
+        ["OilRig"] = Array.Empty<string>(),
+        ["Forest"] = Array.Empty<string>(),
+        ["FieldVillage"] = Array.Empty<string>(),
+        ["DesertRls"] = new[] { "MilitaryBase" },
+        ["FoothillsPko"] = new[] { "MilitaryBase" },
+        ["Mountains"] = Array.Empty<string>(),
     };
 
     public readonly record struct OpsCellDef(string Id, int OpsX, int OpsY, string NameLocId);
@@ -137,7 +135,7 @@ public static class DHCarrierOpsZone
             sector.CenterAngle = CellCenterAngle(i);
             sector.HalfWidth = CellHalfWidth;
             if (sector.OrbitSlots.Count == 0)
-                sector.OrbitSlots = [cell.Id];
+                sector.OrbitSlots = new List<string> { cell.Id };
             if (sector.Neighbors.Count == 0 && Neighbors.TryGetValue(cell.Id, out var n))
                 sector.Neighbors = new List<string>(n);
         }
@@ -151,12 +149,12 @@ public static class DHCarrierOpsZone
         {
             Id = cell.Id,
             Name = name,
-            Neighbors = n != null ? new List<string>(n) : [],
+            Neighbors = n != null ? new List<string>(n) : new List<string>(),
             OpsX = (sbyte)(cell.OpsX - 1),
             OpsY = (sbyte)(cell.OpsY - 1),
             LayoutX = cell.OpsX - 1,
             LayoutY = cell.OpsY - 1,
-            OrbitSlots = [cell.Id],
+            OrbitSlots = new List<string> { cell.Id },
             CenterAngle = CellCenterAngle(index),
             HalfWidth = CellHalfWidth,
         };

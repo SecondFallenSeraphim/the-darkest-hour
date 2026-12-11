@@ -432,7 +432,7 @@ public sealed class DHExpeditionObjectivesTest : GameTest
             Assert.That(SEntMan.HasComponent<Content.Shared._DarkestHour.Supply.DHSupplyConsoleComponent>(console), Is.True);
             Assert.That(SEntMan.HasComponent<Content.Shared._DarkestHour.Supply.DHSupplyElevatorComponent>(lift), Is.True);
             Assert.That(Server.System<AccessReaderSystem>().IsAllowed(quartermaster, console), Is.True);
-            Assert.That(points.Points, Is.EqualTo(8000));
+            Assert.That(points.Points, Is.EqualTo(150));
             Assert.That(SEntMan.EntityQuery<MetaDataComponent>().Any(meta =>
                 meta.EntityPrototype?.ID == "DHComputerCommandTreeExpedition"), Is.True);
 
@@ -441,7 +441,7 @@ public sealed class DHExpeditionObjectivesTest : GameTest
                 new Content.Shared._DarkestHour.Supply.DHSupplyOrderMessage("ras") { Actor = quartermaster });
             var elevator = SEntMan.GetComponent<Content.Shared._DarkestHour.Supply.DHSupplyElevatorComponent>(lift);
             Assert.That(elevator.Orders, Has.Count.EqualTo(1));
-            Assert.That(points.Points, Is.EqualTo(8000));
+            Assert.That(points.Points, Is.EqualTo(150));
 
             // Пополнение раздела — за очки командования.
             SEntMan.EventBus.RaiseLocalEvent(console,
@@ -449,7 +449,7 @@ public sealed class DHExpeditionObjectivesTest : GameTest
                 {
                     Actor = quartermaster,
                 });
-            Assert.That(points.Points, Is.EqualTo(7960));
+            Assert.That(points.Points, Is.EqualTo(110));
 
             Server.System<DHExpeditionPointsSystem>().Set((station, points), 0);
             SEntMan.EventBus.RaiseLocalEvent(console,

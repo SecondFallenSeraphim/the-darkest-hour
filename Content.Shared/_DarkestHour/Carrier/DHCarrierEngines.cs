@@ -74,7 +74,10 @@ public sealed class DHCarrierManeuverState(
     float evasionSeconds,
     int thrustersWorking,
     int thrustersTotal,
-    string status) : BoundUserInterfaceState
+    string status,
+    string? overflightSector = null,
+    string? overflightPath = null,
+    string? overflightTiming = null) : BoundUserInterfaceState
 {
     public readonly float LongitudeDegrees = longitudeDegrees;
     public readonly string Mode = mode;
@@ -87,6 +90,9 @@ public sealed class DHCarrierManeuverState(
     public readonly int ThrustersWorking = thrustersWorking;
     public readonly int ThrustersTotal = thrustersTotal;
     public readonly string Status = status;
+    public readonly string? OverflightSector = overflightSector;
+    public readonly string? OverflightPath = overflightPath;
+    public readonly string? OverflightTiming = overflightTiming;
 }
 
 /// <summary>Состояние консоли марша.</summary>
@@ -106,7 +112,11 @@ public sealed class DHCarrierCruiseState(
     List<DHCarrierCruiseBodyEntry> bodies,
     List<DHRiftNavGrid> grids,
     List<Vector2> transitPath,
-    string status) : BoundUserInterfaceState
+    string status,
+    string? overflightSector = null,
+    string? overflightPath = null,
+    string? overflightTiming = null,
+    DHRiftNavOrbitOverlay? orbit = null) : BoundUserInterfaceState
 {
     public readonly float LongitudeDegrees = longitudeDegrees;
     public readonly float AngularRateDegPerSec = angularRateDegPerSec;
@@ -123,6 +133,10 @@ public sealed class DHCarrierCruiseState(
     public readonly List<DHRiftNavGrid> Grids = grids;
     public readonly List<Vector2> TransitPath = transitPath;
     public readonly string Status = status;
+    public readonly string? OverflightSector = overflightSector;
+    public readonly string? OverflightPath = overflightPath;
+    public readonly string? OverflightTiming = overflightTiming;
+    public readonly DHRiftNavOrbitOverlay? Orbit = orbit;
 }
 
 /// <summary>Тело на карте марша (для выбора парковки / транзита).</summary>

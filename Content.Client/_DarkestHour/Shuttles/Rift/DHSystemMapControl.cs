@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Shuttles.Rift;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -17,6 +18,7 @@ public sealed class DHSystemMapControl : Control
     private static readonly Color Background = Color.FromHex("#05080D");
     private static readonly Color OrbitColor = Color.FromHex("#8FA6C8").WithAlpha(0.3f);
     private static readonly Color CarrierOrbitColor = Color.FromHex("#F2C230").WithAlpha(0.85f);
+    private static readonly Color OpsArcColor = Color.FromHex("#6fc3ff").WithAlpha(0.9f);
     private static readonly Color RadiationColor = Color.FromHex("#E8D44D").WithAlpha(0.4f);
     private static readonly Color TargetColor = Color.FromHex("#FFD24D");
     private static readonly Color TextColor = Color.FromHex("#C8D4E6");
@@ -268,29 +270,86 @@ public sealed class DHSystemMapControl : Control
 
     private void DrawCarrierOrbit(DrawingHandleScreen handle, Vector2 size)
     {
-        if (Shells.Count == 0)
+        if (CarrierOrbit is not { } orbit)
             return;
 
-        var now = _timing.CurTime;
-        foreach (var shell in Shells)
+        var center = ToPixel(orbit.BodyPosition);
+        var radiusPx = orbit.OrbitRadius * _scale;
+        DHCelestialDraw.DashedCircle(handle, center, radiusPx, size, CarrierOrbitColor, _buffer);
+
+        // Ops arc (±90° around λ=0): solid cyan segment on the same ring.
+        DrawOrbitArc(handle, center, radiusPx,
+            -DHCarrierOpsZone.OpsArcHalfWidth,
+            DHCarrierOpsZone.OpsArcHalfWidth,
+            OpsArcColor);
+
+        if (orbit.TransitPath is { Count: > 1 } path)
         {
-            var duration = shell.ImpactAt - shell.FiredAt;
-            if (duration <= TimeSpan.Zero || now >= shell.ImpactAt)
-                continue;
-
-            var t = (float) ((now - shell.FiredAt) / duration);
-            t = Math.Clamp(t, 0f, 1f);
-            var position = Vector2.Lerp(shell.Origin, shell.Target, t);
-            var color = shell.Friendly ? FriendlyShellColor : HostileShellColor;
-
-            var full = new List<Vector2> { ToPixel(shell.Origin), ToPixel(shell.Target) };
-            DHCelestialDraw.DashedPolyline(handle, full, color.WithAlpha(0.45f), dashPixels: 6f, gapPixels: 5f);
-            handle.DrawLine(ToPixel(shell.Origin), ToPixel(position), color.WithAlpha(0.85f));
-
-            var p = ToPixel(position);
-            handle.DrawCircle(p, 4.5f, color);
-            handle.DrawCircle(p, 4.5f, Color.White.WithAlpha(0.7f), false);
+            var pixels = new List<Vector2>(path.Count);
+            foreach (var p in path)
+                pixels.Add(ToPixel(p));
+            DHCelestialDraw.DashedPolyline(handle, pixels, CarrierOrbitColor.WithAlpha(0.7f));
         }
+
+        var marker = ToPixel(orbit.CarrierMarker);
+        var verts = new[]
+        {
+            marker + new Vector2(0f, -9f),
+            marker + new Vector2(7f, 0f),
+            marker + new Vector2(0f, 9f),
+            marker + new Vector2(-7f, 0f),
+        };
+        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, verts, CarrierOrbitColor);
+        handle.DrawPrimitives(DrawPrimitiveTopology.LineStrip,
+            new[] { verts[0], verts[1], verts[2], verts[3], verts[0] }, Color.White);
+
+        if (!string.IsNullOrEmpty(orbit.CarrierName))
+        {
+            var label = Loc.GetString("dh-rift-nav-carrier-orbit", ("name", orbit.CarrierName),
+                ("longitude", orbit.LongitudeDegrees.ToString("0")));
+            handle.DrawString(_font, marker + new Vector2(10f, -10f), label, CarrierOrbitColor);
+        }
+
+        var over = string.IsNullOrEmpty(orbit.OverSector)
+            ? Loc.GetString("dh-operation-map-over-none")
+            : Loc.GetString("dh-operation-map-over-sector", ("sector", orbit.OverSector));
+        handle.DrawString(_font, marker + new Vector2(10f, 4f), over, OpsArcColor);
+
+        if (!string.IsNullOrEmpty(orbit.OverflightPath))
+        {
+            handle.DrawString(_font, marker + new Vector2(10f, 18f),
+                Loc.GetString("dh-rift-nav-carrier-path", ("path", ShortPath(orbit.OverflightPath))),
+                TextColor.WithAlpha(0.85f));
+        }
+
+        if (MathF.Abs(orbit.AngularRateDegPerSec) > 1e-3f)
+        {
+            handle.DrawString(_font, marker + new Vector2(10f, 32f),
+                Loc.GetString("dh-rift-nav-carrier-rate",
+                    ("rate", orbit.AngularRateDegPerSec.ToString("0.##"))),
+                TextColor.WithAlpha(0.85f));
+        }
+    }
+
+    private void DrawOrbitArc(DrawingHandleScreen handle, Vector2 center, float radiusPx, float startRad,
+        float endRad, Color color)
+    {
+        var steps = Math.Max(12, (int) (MathF.Abs(endRad - startRad) * 24f));
+        Vector2? prev = null;
+        for (var i = 0; i <= steps; i++)
+        {
+            var t = startRad + (endRad - startRad) * (i / (float) steps);
+            var p = center + new Vector2(MathF.Cos(t), -MathF.Sin(t)) * radiusPx;
+            if (prev is { } a)
+                handle.DrawLine(a, p, color);
+            prev = p;
+        }
+    }
+
+    private static string ShortPath(string path)
+    {
+        // Path strings are long; keep UI readable on the map marker.
+        return path.Length <= 64 ? path : path[..61] + "…";
     }
 
     private void DrawSystem(DrawingHandleScreen handle, DHStarSystemPrototype system, Vector2 size)

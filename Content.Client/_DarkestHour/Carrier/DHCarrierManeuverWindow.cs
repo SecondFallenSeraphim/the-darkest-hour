@@ -18,6 +18,9 @@ public sealed class DHCarrierManeuverWindow : DefaultWindow
     private readonly Label _status = new();
     private readonly Label _longitude = new();
     private readonly Label _mode = new();
+    private readonly Label _overflight = new();
+    private readonly Label _path = new();
+    private readonly Label _timing = new();
     private readonly Label _thrusters = new();
     private readonly Label _evasion = new();
     private readonly Button _dodge = new() { HorizontalExpand = true };
@@ -27,7 +30,7 @@ public sealed class DHCarrierManeuverWindow : DefaultWindow
     {
         DHFonts.RegisterTerminal(this);
         Title = Loc.GetString("dh-carrier-maneuver-ui-title");
-        MinSize = new Vector2(420, 280);
+        MinSize = new Vector2(480, 340);
 
         var root = new BoxContainer
         {
@@ -44,6 +47,9 @@ public sealed class DHCarrierManeuverWindow : DefaultWindow
         root.AddChild(_status);
         root.AddChild(_longitude);
         root.AddChild(_mode);
+        root.AddChild(_overflight);
+        root.AddChild(_path);
+        root.AddChild(_timing);
         root.AddChild(_thrusters);
         root.AddChild(_evasion);
 
@@ -86,6 +92,12 @@ public sealed class DHCarrierManeuverWindow : DefaultWindow
         _mode.Text = Loc.GetString("dh-carrier-maneuver-ui-mode",
             ("mode", Loc.GetString($"dh-carrier-orbit-mode-{state.Mode.ToLowerInvariant()}")),
             ("sector", state.OverSector ?? "—"));
+        _overflight.Text = Loc.GetString("dh-carrier-maneuver-ui-overflight",
+            ("sector", state.OverflightSector ?? Loc.GetString("dh-operation-map-over-none")));
+        _path.Text = Loc.GetString("dh-carrier-maneuver-ui-path",
+            ("path", state.OverflightPath ?? "—"));
+        _timing.Text = Loc.GetString("dh-carrier-maneuver-ui-timing",
+            ("timing", state.OverflightTiming ?? "—"));
         _thrusters.Text = Loc.GetString("dh-carrier-engine-ui-thrusters",
             ("working", state.ThrustersWorking), ("total", state.ThrustersTotal));
         _evasion.Text = state.Evading
