@@ -197,8 +197,27 @@ public sealed class DHCarrierCruiseWindow : DefaultWindow
             _map.SetSystem(system);
 
         _map.Grids = state.Grids;
+        _map.Shells = state.Shells;
         if (state.TransitPath.Count > 0)
+        {
             _map.Target = state.TransitPath[^1];
+            // Пунктир транзита на той же карте, что и снаряды (как на консоли разрыва).
+            var self = state.Grids.Find(g => g.Self);
+            var marker = self?.Position ?? (state.TransitPath.Count > 0 ? state.TransitPath[0] : Vector2.Zero);
+            var body = state.Bodies.Find(b => b.Id == state.BodyId);
+            _map.CarrierOrbit = new DHRiftNavOrbitOverlay(
+                state.BodyId,
+                body?.Position ?? Vector2.Zero,
+                (body?.Radius ?? 0f) + 1f,
+                state.LongitudeDegrees,
+                self?.Name ?? string.Empty,
+                marker,
+                state.TransitPath);
+        }
+        else
+        {
+            _map.CarrierOrbit = null;
+        }
 
         UpdateTargetLabel();
 

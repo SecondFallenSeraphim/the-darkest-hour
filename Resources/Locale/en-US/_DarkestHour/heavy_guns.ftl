@@ -163,3 +163,11 @@ dh-field-gun-ui-map-outside = The point is outside the traverse sector ({$azimut
 dh-field-gun-ui-map-load = Load a shell: range depends on it. Only the traverse is set.
 dh-field-gun-ui-map-range = {$distance} m — out of range (up to {$max} m).
 dh-field-gun-ui-map-solution = {$distance} m: traverse {$azimuth}°, elevation {$elevation}°.
+
+## System-map shell overlay (siege carrier)
+cmd-dhmapshell-desc = Spawns a predicted shell + trajectory on the system / jump / cruise map (test fire; no damage).
+cmd-dhmapshell-help = Usage: dhmapshell [seconds] (default 20, max 600). Requires an active Siege campaign orbit.
+cmd-dhmapshell-done = System-map shell #{$id} in flight for {$seconds}s ({$system}). Open rift nav or cruise map to see the trail.
+cmd-dhmapshell-no-campaign = No active Siege campaign orbit to aim from.
+cmd-dhmapshell-no-system = Campaign star system prototype is missing.
+cmd-dhmapshell-no-body = Campaign has no celestial body to aim at.

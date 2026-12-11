@@ -4,6 +4,7 @@ using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Shared.Input;
+using Robust.Shared.Timing;
 
 namespace Content.Client._DarkestHour.Shuttles.Rift;
 
@@ -19,6 +20,8 @@ public sealed class DHSystemMapControl : Control
     private static readonly Color RadiationColor = Color.FromHex("#E8D44D").WithAlpha(0.4f);
     private static readonly Color TargetColor = Color.FromHex("#FFD24D");
     private static readonly Color TextColor = Color.FromHex("#C8D4E6");
+    private static readonly Color FriendlyShellColor = Color.FromHex("#7CF0A0");
+    private static readonly Color HostileShellColor = Color.FromHex("#F07860");
 
     private const float MinBodyPixels = 3f;
     private const float ClickTolerance = 4f;
@@ -31,6 +34,11 @@ public sealed class DHSystemMapControl : Control
 
     /// <summary>Пунктирная орбита авианосца Осады (с консоли разрыва).</summary>
     public DHRiftNavOrbitOverlay? CarrierOrbit;
+
+    /// <summary>Живые снаряды ОБ / ПКО / турелей (предсказанные следы в координатах системы).</summary>
+    public List<DHSystemMapShell> Shells = new();
+
+    private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
 
     /// <summary>
     /// Квадрат с половиной стороны ZoneHalfSize вокруг начала координат: зона, в которой можно выбрать точку
@@ -224,9 +232,38 @@ public sealed class DHSystemMapControl : Control
             DrawZone(handle);
 
         DrawCarrierOrbit(handle, size);
+        DrawShells(handle);
         DrawGrids(handle);
         DrawTarget(handle);
         DrawScale(handle, size);
+    }
+
+    private void DrawShells(DrawingHandleScreen handle)
+    {
+        if (Shells.Count == 0)
+            return;
+
+        var now = _timing.CurTime;
+        foreach (var shell in Shells)
+        {
+            var duration = shell.ImpactAt - shell.FiredAt;
+            if (duration <= TimeSpan.Zero || now >= shell.ImpactAt)
+                continue;
+
+            var t = (float) ((now - shell.FiredAt) / duration);
+            t = Math.Clamp(t, 0f, 1f);
+            var position = Vector2.Lerp(shell.Origin, shell.Target, t);
+            var color = shell.Friendly ? FriendlyShellColor : HostileShellColor;
+
+            // Полная траектория (пунктир) + хвост уже пройденного участка сплошной линией.
+            var full = new List<Vector2> { ToPixel(shell.Origin), ToPixel(shell.Target) };
+            DHCelestialDraw.DashedPolyline(handle, full, color.WithAlpha(0.45f), dashPixels: 6f, gapPixels: 5f);
+            handle.DrawLine(ToPixel(shell.Origin), ToPixel(position), color.WithAlpha(0.85f));
+
+            var p = ToPixel(position);
+            handle.DrawCircle(p, 4.5f, color);
+            handle.DrawCircle(p, 4.5f, Color.White.WithAlpha(0.7f), false);
+        }
     }
 
     private void DrawCarrierOrbit(DrawingHandleScreen handle, Vector2 size)

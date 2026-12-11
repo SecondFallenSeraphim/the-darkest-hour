@@ -106,7 +106,8 @@ public sealed class DHCarrierCruiseState(
     List<DHCarrierCruiseBodyEntry> bodies,
     List<DHRiftNavGrid> grids,
     List<Vector2> transitPath,
-    string status) : BoundUserInterfaceState
+    string status,
+    List<DHSystemMapShell>? shells = null) : BoundUserInterfaceState
 {
     public readonly float LongitudeDegrees = longitudeDegrees;
     public readonly float AngularRateDegPerSec = angularRateDegPerSec;
@@ -123,6 +124,7 @@ public sealed class DHCarrierCruiseState(
     public readonly List<DHRiftNavGrid> Grids = grids;
     public readonly List<Vector2> TransitPath = transitPath;
     public readonly string Status = status;
+    public readonly List<DHSystemMapShell> Shells = shells ?? new();
 }
 
 /// <summary>Тело на карте марша (для выбора парковки / транзита).</summary>

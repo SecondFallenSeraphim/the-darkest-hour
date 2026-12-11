@@ -99,6 +99,8 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
     private static readonly TimeSpan InterceptTime = TimeSpan.FromSeconds(2.5);
 
     private readonly List<Strike> _strikes = new();
+    private readonly List<MapShell> _mapShells = new();
+    private int _nextMapShellId = 1;
     private TimeSpan _nextUpdate;
 
     private sealed class Strike
@@ -123,13 +125,32 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
 
         /// <summary>Консоль, с которой стреляли: ей — доклад о результате (перехват, промах, попадание).</summary>
         public EntityUid? Console;
+
+        /// <summary>Оверлей карты системы (предсказанный след); 0 — без оверлея.</summary>
+        public int MapShellId;
+    }
+
+    /// <summary>Дешёвый предсказанный снаряд для карты системы / разрыва / марша.</summary>
+    private sealed class MapShell
+    {
+        public int Id;
+        public string SystemId = string.Empty;
+        public Vector2 Origin;
+        public Vector2 Target;
+        public TimeSpan FiredAt;
+        public TimeSpan ImpactAt;
+        public bool Friendly;
     }
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _strikes.Clear());
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
+        {
+            _strikes.Clear();
+            _mapShells.Clear();
+        });
 
         SubscribeLocalEvent<DHHeavyGunBreechComponent, ComponentInit>(OnBreechInit);
         SubscribeLocalEvent<DHHeavyGunBreechComponent, InteractUsingEvent>(OnBreechInteractUsing);
@@ -757,6 +778,11 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         }
 
         Strike? template = null;
+        string? mapSystemId = null;
+        Vector2 mapOrigin = default;
+        Vector2 mapTarget = default;
+        var hasMapShell = false;
+
         if (ent.Comp.Role == DHGunRole.AntiOrbital)
         {
             if (args.Target is not { } targetNet || !TryGetEntity(targetNet, out var target) ||
@@ -775,6 +801,8 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             }
 
             template = new Strike { Role = DHGunRole.AntiOrbital, TargetGrid = target.Value };
+            hasMapShell = TryAntiOrbitalMapEndpoints(ent, target.Value, targetSystem, body, systemMap, origin,
+                out mapSystemId, out mapOrigin, out mapTarget);
         }
         else
         {
@@ -800,6 +828,8 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 Role = DHGunRole.Artillery,
                 Target = new MapCoordinates(args.Position, Transform(surface).MapID),
             };
+            hasMapShell = TryArtilleryMapEndpoints(ent, reachable.System, reachable.Body, args.Position,
+                out mapSystemId, out mapOrigin, out mapTarget);
         }
 
         var fired = 0;
@@ -811,6 +841,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 continue;
             }
 
+            var flight = gun.Comp.FlightTime + TimeSpan.FromSeconds(fired * 1.5);
             var strike = new Strike
             {
                 Role = template.Role,
@@ -822,13 +853,19 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 Target = template.Target,
                 Faction = FactionOf(ent),
                 Console = ent.Owner,
-                ImpactAt = _timing.CurTime + gun.Comp.FlightTime + TimeSpan.FromSeconds(fired * 1.5),
+                ImpactAt = _timing.CurTime + flight,
             };
 
             if (strike.Role == DHGunRole.Artillery)
             {
                 var spread = _random.NextAngle().ToVec() * _random.NextFloat(0f, gun.Comp.Spread);
                 strike.Target = new MapCoordinates(strike.Target.Position + spread, strike.Target.MapId);
+            }
+
+            if (hasMapShell && mapSystemId != null)
+            {
+                strike.MapShellId = RegisterSystemMapShell(mapSystemId, mapOrigin, mapTarget, flight,
+                    friendly: strike.Faction != DHAssaultFaction.Republic);
             }
 
             Del(shell);
@@ -863,6 +900,131 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Живые снаряды для карты системы (предсказанные Origin→Target по времени полёта).
+    /// Космотурели / внешняя ОБ могут звать <see cref="RegisterSystemMapShell"/> при выстреле.
+    /// </summary>
+    public void CollectSystemMapShells(string systemId, List<DHSystemMapShell> dest)
+    {
+        var now = _timing.CurTime;
+        foreach (var shell in _mapShells)
+        {
+            if (shell.SystemId != systemId || now >= shell.ImpactAt)
+                continue;
+
+            dest.Add(new DHSystemMapShell(shell.Id, shell.Origin, shell.Target, shell.FiredAt, shell.ImpactAt,
+                shell.Friendly));
+        }
+    }
+
+    public bool HasLiveSystemMapShells()
+    {
+        var now = _timing.CurTime;
+        foreach (var shell in _mapShells)
+        {
+            if (now < shell.ImpactAt)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Тестовый / внешний выстрел: только оверлей карты (без Strike-урона).</summary>
+    public int RegisterSystemMapShell(string systemId, Vector2 origin, Vector2 target, TimeSpan flightTime,
+        bool friendly = true)
+    {
+        var id = _nextMapShellId++;
+        var now = _timing.CurTime;
+        _mapShells.Add(new MapShell
+        {
+            Id = id,
+            SystemId = systemId,
+            Origin = origin,
+            Target = target,
+            FiredAt = now,
+            ImpactAt = now + (flightTime <= TimeSpan.Zero ? TimeSpan.FromSeconds(12) : flightTime),
+            Friendly = friendly,
+        });
+        return id;
+    }
+
+    private void RemoveMapShell(int id)
+    {
+        if (id == 0)
+            return;
+
+        for (var i = _mapShells.Count - 1; i >= 0; i--)
+        {
+            if (_mapShells[i].Id == id)
+                _mapShells.RemoveAt(i);
+        }
+    }
+
+    private bool TryArtilleryMapEndpoints(EntityUid console, DHStarSystemPrototype system, DHCelestialBody body,
+        Vector2 surfaceAim, out string systemId, out Vector2 origin, out Vector2 target)
+    {
+        systemId = system.ID;
+        origin = default;
+        target = default;
+
+        if (_celestial.GetSystemMap(system.ID) is not { } map ||
+            !_celestial.TryGetSystem(map, out _, out var mapOrigin))
+            return false;
+
+        origin = CarrierSystemPosition(console, system, body, map, mapOrigin);
+        var radial = surfaceAim.LengthSquared() > 1f
+            ? Vector2.Normalize(surfaceAim)
+            : new Vector2(MathF.Cos(DHCarrierOrbitMath.SurfaceAngle(surfaceAim)),
+                MathF.Sin(DHCarrierOrbitMath.SurfaceAngle(surfaceAim)));
+        if (radial.LengthSquared() < 0.0001f)
+            radial = Vector2.UnitX;
+        target = body.Position + radial * body.Radius;
+        return true;
+    }
+
+    private bool TryAntiOrbitalMapEndpoints(EntityUid console, EntityUid targetGrid, DHStarSystemPrototype system,
+        DHCelestialBody body, EntityUid systemMap, Vector2 mapOrigin, out string systemId, out Vector2 origin,
+        out Vector2 target)
+    {
+        systemId = system.ID;
+        var angle = DHCarrierOrbitMath.SurfaceAngle(_transform.GetWorldPosition(console));
+        origin = body.Position + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * body.Radius;
+
+        if (Transform(targetGrid).MapUid == systemMap)
+            target = _transform.GetWorldPosition(targetGrid) - mapOrigin;
+        else if (_carrierOrbit.TryGetCampaign(out var campaign) &&
+                 campaign.Comp.System == system.ID &&
+                 _carrierOrbit.BuildNavOverlay(system, system.ID) is { } overlay)
+            target = overlay.CarrierMarker;
+        else
+            target = DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius, body.Radius * 0.05f, angle);
+
+        return true;
+    }
+
+    private Vector2 CarrierSystemPosition(EntityUid console, DHStarSystemPrototype system, DHCelestialBody body,
+        EntityUid systemMap, Vector2 mapOrigin)
+    {
+        var shipMap = _carrierDecks.BaseMap(Transform(console).MapUid);
+        if (shipMap == systemMap && Transform(console).GridUid is { } grid)
+            return _transform.GetWorldPosition(grid) - mapOrigin;
+
+        if (_carrierOrbit.TryGetCampaign(out var campaign) && campaign.Comp.System == system.ID)
+        {
+            if (campaign.Comp.CarrierHull is { } hull && Exists(hull) && Transform(hull).MapUid == systemMap)
+                return _transform.GetWorldPosition(hull) - mapOrigin;
+
+            if (_carrierOrbit.BuildNavOverlay(system, system.ID) is { } overlay)
+                return overlay.CarrierMarker;
+
+            var orbit = campaign.Comp.Orbit;
+            return DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius, orbit.DisplayOrbitAltitude,
+                orbit.OrbitAngle);
+        }
+
+        return DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius, body.Radius * 0.05f, 0f);
+    }
+
     #endregion
 
     #region Полёт и попадание
@@ -873,6 +1035,12 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
 
         var now = _timing.CurTime;
         UpdateLaserMarks();
+
+        for (var i = _mapShells.Count - 1; i >= 0; i--)
+        {
+            if (now >= _mapShells[i].ImpactAt)
+                _mapShells.RemoveAt(i);
+        }
 
         for (var i = _strikes.Count - 1; i >= 0; i--)
         {
@@ -892,6 +1060,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 {
                     InterceptedEffect(strike);
                     Report(strike, "dh-heavy-gun-report-intercepted");
+                    RemoveMapShell(strike.MapShellId);
                     _strikes.RemoveAt(i);
                     continue;
                 }
@@ -900,6 +1069,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             if (now < strike.ImpactAt)
                 continue;
 
+            RemoveMapShell(strike.MapShellId);
             _strikes.RemoveAt(i);
             Impact(strike);
         }
