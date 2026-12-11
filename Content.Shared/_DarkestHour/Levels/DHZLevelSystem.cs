@@ -588,6 +588,28 @@ public sealed partial class DHZLevelSystem : EntitySystem
         return target;
     }
 
+    /// <summary>
+    /// Как <see cref="ImpactPoint"/>, но если на земле (0) в точке нет пола (открытый люк/шахта), удар может
+    /// уйти на −1 при наличии пола там. Глубже −1 и сквозь бетон нельзя. Для пехотной пушки (осада P4c / CMU-polish);
+    /// корабельная артиллерия и миномёты по-прежнему используют <see cref="ImpactPoint"/>.
+    /// </summary>
+    public MapCoordinates ImpactPointThroughOpenShaft(MapCoordinates target, out int level)
+    {
+        var surface = ImpactPoint(target, out level);
+        if (level != 0 || HasFloor(surface) || !TryGetLevel(target.MapId, out var here))
+            return surface;
+
+        if (LevelMap(here.Stack, -1) is not { } underground)
+            return surface;
+
+        var under = new MapCoordinates(target.Position, Transform(underground).MapID);
+        if (!HasFloor(under))
+            return surface;
+
+        level = -1;
+        return under;
+    }
+
     #endregion
 
     #region Прицел
@@ -633,6 +655,102 @@ public sealed partial class DHZLevelSystem : EntitySystem
             : from.Position;
 
         args.Origin = new EntityCoordinates(_map.GetMapOrInvalid(to.MapId), muzzle);
+    }
+
+    /// <summary>
+    /// Можно ли провести выстрел/удар вниз с карты <paramref name="fromMapId"/> на <paramref name="toMapId"/> в точке XY
+    /// через проёмы (без сплошного пола на пути).
+    /// </summary>
+    public bool CanFireDownThrough(MapId fromMapId, MapId toMapId, Vector2 xy)
+    {
+        if (!TryGetLevel(fromMapId, out var fromLevel) || !TryGetLevel(toMapId, out var toLevel) ||
+            fromLevel.Stack != toLevel.Stack || toLevel.Level >= fromLevel.Level)
+        {
+            return false;
+        }
+
+        return TryResolveFireDownMap(fromMapId, fromLevel, xy, toLevel.Level, out var dest) &&
+               Transform(dest).MapID == toMapId;
+    }
+
+    /// <summary>
+    /// Куда уходит выстрел/удар вниз через проём в <paramref name="xy"/>: не глубже
+    /// <paramref name="aimLevel"/>, останавливается на первом полу ниже проёма. Сквозь сплошной пол — нельзя.
+    /// </summary>
+    public bool TryResolveFireDownMap(MapId fromMapId, DHZLevelComponent shooterLevel, Vector2 xy, int aimLevel,
+        out EntityUid destMap)
+    {
+        destMap = default;
+
+        if (aimLevel >= shooterLevel.Level)
+            return false;
+
+        // Точка на уровне стрелка должна быть проёмом — иначе это удар по своему полу.
+        if (HasFloor(new MapCoordinates(xy, fromMapId)))
+            return false;
+
+        var currentMap = _map.GetMapOrInvalid(fromMapId);
+
+        while (TryGetAdjacentMap(currentMap, -1, out var lowerMap) &&
+               TryComp(lowerMap, out DHZLevelComponent? lower))
+        {
+            currentMap = lowerMap;
+            var point = new MapCoordinates(xy, Transform(lowerMap).MapID);
+
+            // Первый пол ниже проёма — сюда удар; дальше сквозь бетон нельзя.
+            // Либо достигли уровня наведения (даже без пола — край/воздух).
+            if (HasFloor(point) || lower.Level <= aimLevel)
+            {
+                destMap = lowerMap;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Точка разрыва снаряда прямой наводки: если под ней проём (нет пола), удар уходит на первый пол ниже
+    /// (или не глубже <paramref name="maxDepth"/> уровней). Сквозь сплошной пол — нельзя.
+    /// <paramref name="maxDepth"/> 0 — остаёмся на карте удара; без лимита — как CMU «первый пол».
+    /// </summary>
+    public MapCoordinates ResolveOpeningImpact(MapCoordinates at, int maxDepth = int.MaxValue)
+    {
+        if (maxDepth <= 0 || HasFloor(at) || !TryGetLevel(at.MapId, out var here))
+            return at;
+
+        // aimLevel: сколько уровней вниз разрешено углом возвышения (градус), не плоский single-step.
+        var aimLevel = maxDepth == int.MaxValue ? int.MinValue : here.Level - maxDepth;
+        if (!TryResolveFireDownMap(at.MapId, here, at.Position, aimLevel, out var dest))
+            return at;
+
+        return new MapCoordinates(at.Position, Transform(dest).MapID);
+    }
+
+    /// <summary>
+    /// Сколько Z-уровней вниз может пройти снаряд пехотной пушки через проёмы при данном угле возвышения
+    /// (градусы). CMU/RuCM-стиль: низкий угол — мелко, высокий — глубже / шахта на −1.
+    /// </summary>
+    public static int FieldGunOpeningTransitDepth(float elevation, float directFireMaxElevation = 10f)
+    {
+        if (elevation <= directFireMaxElevation)
+            return 1; // прямая наводка: один проём вниз при падении над дырой
+
+        if (elevation < 25f)
+            return 1;
+
+        if (elevation < 40f)
+            return 2;
+
+        return 3; // крутой навес: глубокий колодец + OpenShaft на −1
+    }
+
+    /// <summary>
+    /// Навес достаточно крутой, чтобы бить по −1 через открытую шахту (не сквозь бетон).
+    /// </summary>
+    public static bool FieldGunAllowsOpenShaft(float elevation, float directFireMaxElevation = 10f)
+    {
+        return elevation > MathF.Max(directFireMaxElevation, 25f);
     }
 
     #endregion

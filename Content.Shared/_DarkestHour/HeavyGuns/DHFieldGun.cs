@@ -226,6 +226,12 @@ public sealed partial class DHFieldShellProjectileComponent : Component
     [ViewVariables]
     public float Clearance;
 
+    /// <summary>
+    /// Сколько Z вниз разрешено при падении над проёмом (от угла возвышения при выстреле).
+    /// </summary>
+    [ViewVariables]
+    public int OpeningTransitDepth = 1;
+
     [ViewVariables]
     public bool Ricocheted;
 

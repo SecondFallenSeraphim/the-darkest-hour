@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Shared._DarkestHour.PowerLoader;
 using Content.Shared._DarkestHour.HeavyGuns;
 using Content.Shared._DarkestHour.Assault;
+using Content.Shared._DarkestHour.Levels;
 using Content.Shared._DarkestHour.Overwatch;
 using Content.Shared._DarkestHour.Recon;
 using Content.Shared.DoAfter;
@@ -331,6 +332,7 @@ public sealed partial class DHHeavyGunSystem
         else if (ent.Comp.Elevation <= ent.Comp.DirectFireMaxElevation)
         {
             // Прямая наводка: снаряд летит снарядом и бьёт в первое препятствие.
+            // Глубина проёма при падении — от угла возвышения (градус), не плоский single-step.
             var projectile = Spawn(shell.Projectile, new MapCoordinates(origin + dirVec * 0.6f, xform.MapID));
             var flight = EnsureComp<DHFieldShellProjectileComponent>(projectile);
             flight.Warhead = shell.Warhead;
@@ -338,6 +340,8 @@ public sealed partial class DHHeavyGunSystem
             flight.Origin = origin;
             flight.MaxDistance = range;
             flight.Clearance = ent.Comp.Clearance;
+            flight.OpeningTransitDepth = DHZLevelSystem.FieldGunOpeningTransitDepth(ent.Comp.Elevation,
+                ent.Comp.DirectFireMaxElevation);
 
             if (TryComp<ProjectileComponent>(projectile, out var projComp) && ent.Comp.Caliber != 75)
                 projComp.Damage *= ent.Comp.Caliber / 75f;
@@ -347,11 +351,14 @@ public sealed partial class DHHeavyGunSystem
         else
         {
             // Навесной огонь: падает в расчётной точке, по пути не задевает ничего.
+            // OpenShaft (−1 через люк) только при достаточно крутом угле (CMU/RuCM по градусу).
             var impact = origin + dirVec * range;
             _strikes.Add(new Strike
             {
                 Role = DHGunRole.Artillery,
                 Mortar = true,
+                OpenShaft = DHZLevelSystem.FieldGunAllowsOpenShaft(ent.Comp.Elevation,
+                    ent.Comp.DirectFireMaxElevation),
                 Faction = FactionOf(args.Actor),
                 Warhead = shell.Warhead,
                 Caliber = ent.Comp.Caliber,
@@ -370,16 +377,24 @@ public sealed partial class DHHeavyGunSystem
         if (ent.Comp.Warhead == DHWarhead.ArmorPiercing)
             return;
 
-        FieldShellBurst(ent);
+        // Попадание в сущность на своей карте — удар здесь, без провала через проём.
+        FieldShellBurst(ent, throughOpening: false);
     }
 
-    private void FieldShellBurst(Entity<DHFieldShellProjectileComponent> ent)
+    /// <param name="throughOpening">
+    /// true — дальность падения над проёмом: импакт на нижнем Z через отверстие (глубина от угла возвышения).
+    /// false — попадание в цель на карте полёта.
+    /// </param>
+    private void FieldShellBurst(Entity<DHFieldShellProjectileComponent> ent, bool throughOpening)
     {
         if (ent.Comp.Done)
             return;
 
         ent.Comp.Done = true;
         var at = _transform.GetMapCoordinates(ent);
+        if (throughOpening)
+            at = _zLevels.ResolveOpeningImpact(at, ent.Comp.OpeningTransitDepth);
+
         if (ent.Comp.Warhead == DHWarhead.ArmorPiercing)
             ScorchAt(at, 0.5f);
         else
@@ -388,7 +403,7 @@ public sealed partial class DHHeavyGunSystem
         QueueDel(ent);
     }
 
-    /// <summary>Снаряды прямой наводки, долетевшие до дальности падения, — рвутся на земле.</summary>
+    /// <summary>Снаряды прямой наводки, долетевшие до дальности падения, — рвутся на земле (или ниже через проём).</summary>
     private void UpdateFieldShells()
     {
         var query = EntityQueryEnumerator<DHFieldShellProjectileComponent, TransformComponent>();
@@ -401,7 +416,7 @@ public sealed partial class DHHeavyGunSystem
 
         foreach (var shell in landed)
         {
-            FieldShellBurst(shell);
+            FieldShellBurst(shell, throughOpening: true);
         }
     }
 
