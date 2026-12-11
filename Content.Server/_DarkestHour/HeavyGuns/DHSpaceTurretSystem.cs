@@ -6,6 +6,7 @@ using Content.Server._DarkestHour.Levels;
 using Content.Server._DarkestHour.Shuttles.Rift;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._DarkestHour.Assault;
+using Content.Shared._DarkestHour.Aviation;
 using Content.Shared._DarkestHour.HeavyGuns;
 using Content.Shared._DarkestHour.Levels;
 using Content.Shared._DarkestHour.Shuttles.Rift;
@@ -41,6 +42,7 @@ namespace Content.Server._DarkestHour.HeavyGuns;
 public sealed partial class DHSpaceTurretSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private Content.Server._DarkestHour.Aviation.DHAircraftSystem _aircraft = default!;
     [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private DHCarrierDecksSystem _carrierDecks = default!;
     [Dependency] private DHCelestialSystem _celestial = default!;
@@ -1301,6 +1303,10 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
 
             // Не целимся в собственные палубы авианосца.
             if (selfGroup != null && selfGroup.Contains(uid))
+                continue;
+
+            // Тяжёлый истребитель в космосе вне досягаемости ПКО / космических турелей.
+            if (TryComp<DHAircraftComponent>(uid, out var plane) && _aircraft.IsSpaceborne((uid, plane)))
                 continue;
 
             var delta = _transform.GetWorldPosition(xform) - _transform.GetWorldPosition(turret);

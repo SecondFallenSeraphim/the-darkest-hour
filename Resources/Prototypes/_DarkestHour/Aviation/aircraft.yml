@@ -178,7 +178,7 @@
   parent: DHAttackAircraft
   id: DHHeavyFighterAircraft
   name: Golden Eagle heavy fighter
-  description: An Imperial heavy fighter. A wide blended body, trapezoid wings and twin canted fins. It does not fly low passes — six hardpoints carry only precision weapons and pods for strikes from the atmosphere, with more flares and a longer launch range.
+  description: An Imperial heavy fighter. A wide blended body, trapezoid wings and twin canted fins. It does not fly low passes — six hardpoints carry only precision weapons and pods for strikes from the atmosphere, with more flares and a longer launch range. It can launch into space from the carrier, climb from atmosphere and descend back; weapons are dead in vacuum and nothing can engage it while spaceborne.
   components:
   - type: Sprite
     sprite: _DarkestHour/Vehicles/Aircraft/heavy_fighter_aircraft.rsi
@@ -236,6 +236,7 @@
     integrity: 100
     maxIntegrity: 100
     canPass: false
+    canSpace: true
     hardpoints: [ None, None, None, None, None, None ]
     hardpointAmmo: [ 0, 0, 0, 0, 0, 0 ]
     allowedMunitions: [ GuidedBomb, MissileAT, MissileHE, AntiRadiation, BunkerBuster, GlideCluster, Thermobaric, ReconPod, JammerPod, DropTank ]

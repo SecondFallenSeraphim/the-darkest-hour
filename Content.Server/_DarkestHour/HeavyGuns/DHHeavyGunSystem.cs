@@ -622,6 +622,11 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                     if (!radar || xform.MapUid != systemMap || !HasComp<MapGridComponent>(uid))
                         continue;
 
+                    // Истребитель в космосе — не цель ПКО (предпочтение 2026-12-11).
+                    if (TryComp<Content.Shared._DarkestHour.Aviation.DHAircraftComponent>(uid, out var plane) &&
+                        _aircraft.IsSpaceborne((uid, plane)))
+                        continue;
+
                     var altitude = Vector2.Distance(_transform.GetWorldPosition(xform) - origin, body.Position) - body.Radius;
                     if (altitude > ent.Comp.OrbitalRange)
                         continue;

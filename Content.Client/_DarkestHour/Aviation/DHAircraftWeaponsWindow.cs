@@ -349,7 +349,10 @@ public sealed partial class DHAircraftWeaponsWindow : DefaultWindow
             return Loc.GetString("dh-aircraft-weapons-hint-select");
 
         var inPass = _flight == DHAircraftState.Pass;
+        var inSpace = _flight == DHAircraftState.Space || (_state?.InSpace ?? false);
         var airborne = _flight is DHAircraftState.Airborne or DHAircraftState.Returning;
+        if (inSpace)
+            return Loc.GetString("dh-aircraft-fire-space-disabled");
         if (_selected.Exists(s => IsFreeFall(s.Kind)) && !inPass)
             return Loc.GetString("dh-aircraft-drop-not-pass");
         if (_selected.Exists(s => IsGuided(s.Kind)) && !airborne)

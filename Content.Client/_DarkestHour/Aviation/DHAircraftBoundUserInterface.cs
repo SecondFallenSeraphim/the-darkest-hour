@@ -36,6 +36,8 @@ public sealed partial class DHAircraftBoundUserInterface : BoundUserInterface
         _window.OnAltitude += delta => SendMessage(new DHAircraftAltitudeMessage(delta));
         _window.OnFlares += () => SendMessage(new DHAircraftFlaresMessage());
         _window.OnWeapons += () => SendMessage(new DHAircraftOpenWeaponsMessage());
+        _window.OnClimb += () => SendMessage(new DHAircraftClimbMessage());
+        _window.OnDescend += () => SendMessage(new DHAircraftDescendMessage());
 
         if (State is DHAircraftBuiState state)
             UpdateState(state);

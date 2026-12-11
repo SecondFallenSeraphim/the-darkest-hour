@@ -245,6 +245,32 @@ public sealed partial class DHAircraftSystem
             return;
         }
 
+        // В космосе — только сброс ПТБ; оружие и контейнеры молчат.
+        if (IsSpaceborne(ent))
+        {
+            var tanks = 0;
+            foreach (var slot in slots)
+            {
+                if (comp.Hardpoints[slot] != DHAircraftMunition.DropTank)
+                    continue;
+                comp.Hardpoints[slot] = DHAircraftMunition.None;
+                comp.SelectedHardpoints.Remove(slot);
+                SetPodAmmo(comp, slot, 0);
+                tanks++;
+            }
+
+            if (tanks > 0)
+            {
+                Dirty(ent);
+                Notify(ent, Loc.GetString("dh-aircraft-drop-tank-jettisoned", ("count", tanks)));
+            }
+            else
+                Notify(ent, Loc.GetString("dh-aircraft-fire-space-disabled"), true);
+
+            UpdateUi(ent);
+            return;
+        }
+
         var dropped = 0;
         var launched = 0;
         var jettisoned = 0;
@@ -333,6 +359,8 @@ public sealed partial class DHAircraftSystem
     private string? GuidedBlocker(Entity<DHAircraftComponent> ent, DHAircraftMunition kind)
     {
         var comp = ent.Comp;
+        if (IsSpaceborne(ent) || comp.State == DHAircraftState.Space)
+            return Loc.GetString("dh-aircraft-fire-space-disabled");
         if (comp.State is not (DHAircraftState.Airborne or DHAircraftState.Returning))
             return Loc.GetString("dh-aircraft-fire-atmosphere-only");
 
