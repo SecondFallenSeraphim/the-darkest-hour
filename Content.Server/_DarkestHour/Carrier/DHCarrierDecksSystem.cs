@@ -328,6 +328,44 @@ public sealed partial class DHCarrierDecksSystem : EntitySystem
         return grid != null && HullOf(grid.Value) == hull;
     }
 
+    /// <summary>
+    /// Ставит корпус и все палубы в одну мировую точку (транзит маршевых двигателей): без разъезда стопки.
+    /// </summary>
+    public void SetGroupWorldPosition(EntityUid hullOrDeck, Vector2 worldPosition, Angle? rotation = null)
+    {
+        var hull = HullOf(hullOrDeck);
+        if (TerminatingOrDeleted(hull))
+            return;
+
+        var hullXform = Transform(hull);
+        var rot = rotation ?? _transform.GetWorldRotation(hullXform);
+        _transform.SetWorldPositionRotation(hull, worldPosition, rot, hullXform);
+        Stop(hull);
+
+        if (!TryComp<DHCarrierDecksComponent>(hull, out var decks))
+            return;
+
+        foreach (var (grid, _) in decks.Decks)
+        {
+            if (TerminatingOrDeleted(grid))
+                continue;
+
+            var xform = Transform(grid);
+            _transform.SetWorldPositionRotation(grid, worldPosition, rot, xform);
+            Stop(grid);
+            Pin(grid);
+        }
+    }
+
+    private void Stop(EntityUid grid)
+    {
+        if (!TryComp<PhysicsComponent>(grid, out var body))
+            return;
+
+        _physics.SetLinearVelocity(grid, Vector2.Zero, body: body);
+        _physics.SetAngularVelocity(grid, 0f, body: body);
+    }
+
     /// <summary>Карта, на которой сам авианосец, для карты любого его уровня (для самолёта и челноков).</summary>
     public EntityUid? BaseMap(EntityUid? map)
     {

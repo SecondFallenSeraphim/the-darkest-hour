@@ -74,6 +74,7 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
     [Dependency] private ServerGameTicker _serverTicker = default!;
     [Dependency] private ServerStationSystem _station = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private DHCarrierOrbitSystem _carrierOrbit = default!;
 
     public static readonly Color RepublicGreen = Color.FromHex("#7FAE46");
     public static readonly Color ImperialYellow = Color.FromHex("#F2C230");
@@ -158,6 +159,10 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         carrier.Hull = rule.Comp.CarrierHull;
         carrier.MaxHull = rule.Comp.CarrierHull;
         rule.Comp.Carrier = grid.Value;
+
+        // S0/S2: campaign orbit state for maneuver/cruise engine consoles.
+        var campaignEnt = _carrierOrbit.EnsureCampaign(rule, rule.Comp.TargetSystem.Id);
+        _carrierOrbit.BindCarrier(rule, grid.Value, campaignEnt.Comp);
 
         var config = new StationConfig
         {

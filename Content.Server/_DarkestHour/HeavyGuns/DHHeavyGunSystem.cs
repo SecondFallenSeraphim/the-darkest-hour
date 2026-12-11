@@ -45,6 +45,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
     [Dependency] private Content.Server._DarkestHour.Aviation.DHAircraftSystem _aircraft = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDamageSystem _carrierDamage = default!;
     [Dependency] private Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem _carrierDecks = default!;
+    [Dependency] private Content.Server._DarkestHour.Carrier.DHShipShieldSystem _shipShield = default!;
     [Dependency] private Content.Server._DarkestHour.Battlefield.DHBattlefieldSystem _battlefield = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private DHAssaultRuleSystem _assault = default!;
@@ -132,6 +133,9 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
 
         /// <summary>Консоль, с которой стреляли: ей — доклад о результате (перехват, промах, попадание).</summary>
         public EntityUid? Console;
+
+        /// <summary>Откуда пришёл снаряд (для выбора сегмента щита); null — без направления.</summary>
+        public MapCoordinates? Origin;
 
         /// <summary>Оверлей карты системы (предсказанный след); 0 — без оверлея.</summary>
         public int MapShellId;
@@ -790,6 +794,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 Target = template.Target,
                 Faction = FactionOf(ent),
                 Console = ent.Owner,
+                Origin = _transform.GetMapCoordinates(gun.Owner),
                 ImpactAt = _timing.CurTime + gun.Comp.FlightTime + TimeSpan.FromSeconds(fired * 1.5),
             };
 
@@ -881,6 +886,12 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
         EntityUid? muzzleFrom = null,
         int mapShellId = 0)
     {
+        MapCoordinates? origin = null;
+        if (muzzleFrom is { } muzzle && Exists(muzzle))
+            origin = _transform.GetMapCoordinates(muzzle);
+        else if (reportTo is { } console && Exists(console))
+            origin = _transform.GetMapCoordinates(console);
+
         _strikes.Add(new Strike
         {
             Role = DHGunRole.AntiOrbital,
@@ -893,6 +904,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             ImpactAt = _timing.CurTime + flightTime,
             Faction = faction,
             Console = reportTo,
+            Origin = origin,
             MapShellId = mapShellId,
         });
 
@@ -1150,16 +1162,31 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             {
                 var tile = _random.Pick(tiles);
                 hit = _map.GridTileToWorld(hitGrid, hitGridComp, tile.GridIndices);
-                _explosion.QueueExplosion(hit.Value, "Default", comp.Kind == DHInterceptorKind.Missile ? 80f : 30f, 4f,
-                    10f, null);
             }
 
-            // Живучесть авианосца: пробоина в отсеке, прямой урон вдвое меньше (решение автора 2026-11-19).
+            // Живучесть авианосца: щит гасит кинетику снизу (Ventral), иначе пробоина + прямой урон / 2.
             if (HasComp<DHAssaultCarrierComponent>(grid))
             {
+                var incoming = comp.AirDamage * CarrierDirectDamage;
+                var absorb = _shipShield.TryAbsorb(grid, incoming, from: null, fromBelow: true);
+                if (absorb.FullyBlocked)
+                    continue;
+
                 if (hit is { } point)
+                {
+                    _explosion.QueueExplosion(point, "Default",
+                        comp.Kind == DHInterceptorKind.Missile ? 80f : 30f, 4f, 10f, null);
                     _carrierDamage.Hit(hitGrid, point, false);
-                _assault.DamageCarrier(grid, comp.AirDamage * CarrierDirectDamage);
+                }
+
+                _assault.DamageCarrier(grid, absorb.AnyShield ? absorb.RemainingHullDamage : incoming);
+                continue;
+            }
+
+            if (hit is { } blast)
+            {
+                _explosion.QueueExplosion(blast, "Default",
+                    comp.Kind == DHInterceptorKind.Missile ? 80f : 30f, 4f, 10f, null);
             }
         }
     }
@@ -1265,7 +1292,6 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
 
         var tile = _random.Pick(tiles);
         var target = _map.GridTileToWorld(hitGrid, hitGridComp, tile.GridIndices);
-        Detonate(strike.Warhead, strike.Caliber, target, 0.6f, true);
 
         var damage = strike.HullDamage * strike.Warhead switch
         {
@@ -1274,10 +1300,28 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             DHWarhead.Cluster => 0.8f,
             _ => 1f,
         };
+        var direct = damage * CarrierDirectDamage;
+
+        // Энергетический щит гасит кинетику до взрыва/пробоин; при полном поглощении — доклад «щит».
+        var absorb = _shipShield.TryAbsorb(grid, direct, strike.Origin);
+        if (absorb.FullyBlocked)
+        {
+            Report(strike, absorb.EmitterBurned
+                ? "dh-heavy-gun-report-shielded-burn"
+                : "dh-heavy-gun-report-shielded");
+            return;
+        }
+
+        if (absorb.AnyShield)
+            direct = absorb.RemainingHullDamage;
+
+        Detonate(strike.Warhead, strike.Caliber, target, 0.6f, true);
         // Живучесть авианосца: пробоина (и пожар) в отсеке, куда попали; прямой урон вдвое меньше.
         _carrierDamage.Hit(hitGrid, target, strike.Warhead == DHWarhead.Incendiary);
-        _assault.DamageCarrier(grid, damage * CarrierDirectDamage);
-        Report(strike, "dh-heavy-gun-report-hit");
+        _assault.DamageCarrier(grid, direct);
+        Report(strike, absorb.EmitterBurned
+            ? "dh-heavy-gun-report-hit-burn"
+            : "dh-heavy-gun-report-hit");
     }
 
     /// <summary>Доклад стрелку у консоли: чем кончился выстрел.</summary>

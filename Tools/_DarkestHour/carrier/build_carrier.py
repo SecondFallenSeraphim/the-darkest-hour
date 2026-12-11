@@ -524,14 +524,18 @@ CABLE['CableHV'].update({(cx, y1 - 6), (cx, y1 - 7)})
 for s in SUBS:
     CABLE['CableMV'].add(s)
 
-# --- двигатели
-for room in ('engL', 'engR'):
+# --- двигатели (S2): engL — манёвр, engR — марш; отдельные thruster entities / компьютеры
+for room, thruster, computer in (
+    ('engL', 'DHCarrierManeuverThruster', 'DHComputerCarrierManeuver'),
+    ('engR', 'DHCarrierCruiseThruster', 'DHComputerCarrierCruise'),
+):
     x0, y0, x1, y1 = ibox(room)
     put('ClosetEmergencyFilledRandom', x0, y1)
     put('ClosetEmergencyN2FilledRandom', x1, y1)
+    put(computer, (x0 + x1) // 2, y0 + 3)
     for x in range(x0 - 1, x1 + 2):
         T[(x, y0 - 2)] = 'CMFloorBlack'
-        E.append(('Thruster', x, y0 - 2, 0.0))
+        E.append((thruster, x, y0 - 2, 0.0))
         CABLE['CableApcExtension'].update({(x, y0 - 1), (x, y0), (x, y0 + 1)})
 
 # --- лаборатории
@@ -617,7 +621,9 @@ COMPARTMENTS = {  # уровень: [(id, ключ названия, вид, п�
     0: [
         ('hangar', 'dh-carrier-compartment-hangar', 'Hangar', ['zone', 'hangar', 'cargo']),
         ('guns', 'dh-carrier-compartment-guns', 'Guns', ['art']),
-        ('engineering', 'dh-carrier-compartment-engineering', 'Engineering', ['eng', 'engL', 'engR']),
+        ('engineering', 'dh-carrier-compartment-engineering', 'Engineering', ['eng']),
+        ('maneuver', 'dh-carrier-compartment-maneuver', 'ManeuverEngines', ['engL']),
+        ('cruise', 'dh-carrier-compartment-cruise', 'CruiseEngines', ['engR']),
         ('rift', 'dh-carrier-compartment-rift', 'None', ['rift']),
         ('magazine', 'dh-carrier-compartment-magazine', 'None', ['magazine']),
         ('cabins', 'dh-carrier-compartment-cabins', 'None', ['wardroom', 'hqhall', 'cmd1', 'cmd2', 'cmd3', 'cmd4']),
