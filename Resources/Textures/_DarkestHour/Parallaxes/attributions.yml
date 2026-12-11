@@ -8,7 +8,7 @@
   copyright: "The Darkest Hour — sky/atmosphere from approved concept (media/texture-concepts/approved/atmo-approved.png); cloud layers derived from Tools/_DarkestHour/sky/build.py"
   source: "https://github.com/Fallen-Seraphim/the-darkest-hour"
 
-- files: ["rift_base.png", "rift_streaks_far.png", "rift_streaks_near.png"]
+- files: ["rift_base.png", "rift_streaks_far.png", "rift_streaks_near.png", "rift_tears.png"]
   license: "CC-BY-SA-3.0"
-  copyright: "The Darkest Hour — space/rift parallax from approved concept (media/texture-concepts/approved/space-approved.png); streak layers regenerated for cool star trails"
+  copyright: "The Darkest Hour — DHRiftSpace purple Torn Fabric (P02) from media/texture-concepts/rift/rift-p02-torn-fabric-*; gamma from Tools/_DarkestHour/rift_space/build.py"
   source: "https://github.com/Fallen-Seraphim/the-darkest-hour"

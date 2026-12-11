@@ -1,12 +1,12 @@
-# Разрывное пространство: same approved space plate as Default, plus cool star-trail streaks.
-# Carrier/ops maps use Default (see Resources/Prototypes/Parallaxes/default.yml); rift maps use this.
-# Текстуры: Tools/_DarkestHour/texture_concepts/integrate_approved.py
+# Разрывное пространство: purple Torn Fabric (P02) — own base + streaks + energy tears.
+# Carrier/ops maps use Default/FastSpace (space_base.png); rift maps use this only.
+# Concept: media/texture-concepts/rift/rift-p02-torn-fabric-*.png
 - type: parallax
   id: DHRiftSpace
   layers:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_DarkestHour/Parallaxes/space_base.png"
+      path: "/Textures/_DarkestHour/Parallaxes/rift_base.png"
     slowness: 0.95
     scrolling: "0, -2.5"
     scale: "1.25, 1.25"
@@ -18,6 +18,12 @@
     scale: "1.5, 3"
   - texture:
       !type:ImageParallaxTextureSource
+      path: "/Textures/_DarkestHour/Parallaxes/rift_tears.png"
+    slowness: 0.85
+    scrolling: "0, -28"
+    scale: "1.5, 1.5"
+  - texture:
+      !type:ImageParallaxTextureSource
       path: "/Textures/_DarkestHour/Parallaxes/rift_streaks_near.png"
     slowness: 0.8
     scrolling: "0, -42"
@@ -25,7 +31,7 @@
   layersLQ:
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/_DarkestHour/Parallaxes/space_base.png"
+      path: "/Textures/_DarkestHour/Parallaxes/rift_base.png"
     slowness: 0.95
     scrolling: "0, -2.5"
     scale: "1.25, 1.25"
