@@ -11,7 +11,29 @@ namespace Content.Shared._DarkestHour.HeavyGuns;
 // Placeholder-спрайты (kitbash танковой башни); art pass позже.
 // TODO(art): уникальные RSI спарки/тройника и интерьера башни.
 
-/// <summary>Режим наведения FCC: авто медленнее/безопаснее; ручной быстрее, ошибка уходит в соседний сектор / космос.</summary>
+/// <summary>Домен FCC/TCC: грунт (поверхность тела) или космос (корабль / грид в системе).</summary>
+[Serializable, NetSerializable]
+public enum DHSpaceTurretDomain : byte
+{
+    Ground,
+    Space,
+}
+
+/// <summary>
+/// Решение огня: Direct — текущая точка; Laser — точное, плохо / блокируется в движении;
+/// Lead — упреждение по относительной скорости; Manual — огонь по текущим углам TCC (быстрее, риск промаха).
+/// Direct/Laser/Lead требуют доворота traverse+elevation как у наземной ОБ (авто медленнее/безопаснее).
+/// </summary>
+[Serializable, NetSerializable]
+public enum DHSpaceTurretSolution : byte
+{
+    Direct,
+    Laser,
+    Lead,
+    Manual,
+}
+
+/// <summary>Устарело: Auto≈Direct+доворот, Manual≈Manual. Оставлено для совместимости сообщений.</summary>
 [Serializable, NetSerializable]
 public enum DHSpaceTurretAimMode : byte
 {
@@ -66,6 +88,10 @@ public sealed partial class DHSpaceTurretComponent : Component
     [DataField]
     public float AutoSlewRate = 4f;
 
+    /// <summary>Ручной доворот (TCC / Manual) быстрее авто.</summary>
+    [DataField]
+    public float ManualSlewRate = 12f;
+
     /// <summary>Порог «наведено» для безопасного авто-залпа, градусы.</summary>
     [DataField]
     public float AutoReadyTolerance = 1.5f;
@@ -73,6 +99,22 @@ public sealed partial class DHSpaceTurretComponent : Component
     /// <summary>Если ошибка traverse/elevation больше этого — ручной залп считается промахом.</summary>
     [DataField]
     public float ManualMissTolerance = 8f;
+
+    /// <summary>Скорость собственной сетки (м/с), выше которой Laser деградирует / блокируется.</summary>
+    [DataField]
+    public float LaserMotionBlockSpeed = 8f;
+
+    /// <summary>Дальность корабль-корабль в координатах системы, м.</summary>
+    [DataField]
+    public float SpaceRange = 25000f;
+
+    /// <summary>Шанс попадания по гриду цели (как ПКО).</summary>
+    [DataField]
+    public float HitChance = 0.65f;
+
+    /// <summary>Прямой урон корпусу авианосца / кораблю при попадании.</summary>
+    [DataField]
+    public float HullDamage = 8f;
 
     [DataField, AutoNetworkedField]
     public float Traverse;
@@ -156,8 +198,15 @@ public sealed partial class DHSpaceTurretFccComponent : Component
     [DataField, AutoNetworkedField]
     public string? SelectedBody;
 
+    /// <summary>Цель в космосе (грид / шаттл).</summary>
     [DataField, AutoNetworkedField]
-    public DHSpaceTurretAimMode Mode = DHSpaceTurretAimMode.Auto;
+    public EntityUid? SelectedTarget;
+
+    [DataField, AutoNetworkedField]
+    public DHSpaceTurretDomain Domain = DHSpaceTurretDomain.Ground;
+
+    [DataField, AutoNetworkedField]
+    public DHSpaceTurretSolution Solution = DHSpaceTurretSolution.Direct;
 
     /// <summary>Планетарный / глобальный код цели (SECTOR:X:Y или тело:X:Y); MVP хранит строку.</summary>
     [DataField, AutoNetworkedField]
@@ -193,6 +242,14 @@ public sealed class DHSpaceTurretBodyEntry(string id, string name, float altitud
 }
 
 [Serializable, NetSerializable]
+public sealed class DHSpaceTurretShipEntry(NetEntity target, string name, float range)
+{
+    public readonly NetEntity Target = target;
+    public readonly string Name = name;
+    public readonly float Range = range;
+}
+
+[Serializable, NetSerializable]
 public sealed class DHSpaceTurretFccState(
     bool seated,
     int caliber,
@@ -207,13 +264,18 @@ public sealed class DHSpaceTurretFccState(
     bool aimed,
     bool ready,
     string status,
-    DHSpaceTurretAimMode mode,
+    DHSpaceTurretDomain domain,
+    DHSpaceTurretSolution solution,
     List<DHSpaceTurretBodyEntry> bodies,
     string? selectedBody,
+    List<DHSpaceTurretShipEntry> ships,
+    NetEntity? selectedTarget,
     float targetZone,
     string planetaryCode,
     float solutionTraverse,
-    float solutionElevation) : BoundUserInterfaceState
+    float solutionElevation,
+    bool laserBlocked,
+    float ownSpeed) : BoundUserInterfaceState
 {
     public readonly bool Seated = seated;
     public readonly int Caliber = caliber;
@@ -228,13 +290,18 @@ public sealed class DHSpaceTurretFccState(
     public readonly bool Aimed = aimed;
     public readonly bool Ready = ready;
     public readonly string Status = status;
-    public readonly DHSpaceTurretAimMode Mode = mode;
+    public readonly DHSpaceTurretDomain Domain = domain;
+    public readonly DHSpaceTurretSolution Solution = solution;
     public readonly List<DHSpaceTurretBodyEntry> Bodies = bodies;
     public readonly string? SelectedBody = selectedBody;
+    public readonly List<DHSpaceTurretShipEntry> Ships = ships;
+    public readonly NetEntity? SelectedTarget = selectedTarget;
     public readonly float TargetZone = targetZone;
     public readonly string PlanetaryCode = planetaryCode;
     public readonly float SolutionTraverse = solutionTraverse;
     public readonly float SolutionElevation = solutionElevation;
+    public readonly bool LaserBlocked = laserBlocked;
+    public readonly float OwnSpeed = ownSpeed;
 }
 
 [Serializable, NetSerializable]
@@ -255,6 +322,25 @@ public sealed class DHSpaceTurretFccSelectBodyMessage(string body) : BoundUserIn
 }
 
 [Serializable, NetSerializable]
+public sealed class DHSpaceTurretFccSelectTargetMessage(NetEntity target) : BoundUserInterfaceMessage
+{
+    public readonly NetEntity Target = target;
+}
+
+[Serializable, NetSerializable]
+public sealed class DHSpaceTurretFccSetDomainMessage(DHSpaceTurretDomain domain) : BoundUserInterfaceMessage
+{
+    public readonly DHSpaceTurretDomain Domain = domain;
+}
+
+[Serializable, NetSerializable]
+public sealed class DHSpaceTurretFccSetSolutionMessage(DHSpaceTurretSolution solution) : BoundUserInterfaceMessage
+{
+    public readonly DHSpaceTurretSolution Solution = solution;
+}
+
+/// <summary>Совместимость: Auto→Direct, Manual→Manual.</summary>
+[Serializable, NetSerializable]
 public sealed class DHSpaceTurretFccSetModeMessage(DHSpaceTurretAimMode mode) : BoundUserInterfaceMessage
 {
     public readonly DHSpaceTurretAimMode Mode = mode;
@@ -269,14 +355,22 @@ public sealed class DHSpaceTurretFccSetCoordsMessage(string? body, Vector2 posit
     public readonly string PlanetaryCode = planetaryCode;
 }
 
-/// <summary>Авто: начать доворот на решение; ручной — сразу залп (с риском промаха).</summary>
+/// <summary>
+/// Ground: body+position; Space: Target ship. FireNow=false — доворот на решение (Direct/Laser/Lead);
+/// FireNow=true — залп (Manual всегда сразу).
+/// </summary>
 [Serializable, NetSerializable]
-public sealed class DHSpaceTurretFccFireMessage(string? body, Vector2 position, string planetaryCode, bool fireNow)
-    : BoundUserInterfaceMessage
+public sealed class DHSpaceTurretFccFireMessage(
+    string? body,
+    Vector2 position,
+    string planetaryCode,
+    NetEntity? target,
+    bool fireNow) : BoundUserInterfaceMessage
 {
     public readonly string? Body = body;
     public readonly Vector2 Position = position;
     public readonly string PlanetaryCode = planetaryCode;
+    public readonly NetEntity? Target = target;
     public readonly bool FireNow = fireNow;
 }
 

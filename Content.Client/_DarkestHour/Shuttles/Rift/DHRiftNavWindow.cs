@@ -111,6 +111,7 @@ public sealed partial class DHRiftNavWindow : DefaultWindow
         _proto.TryIndex<DHStarSystemPrototype>(state.ViewedSystem, out var system);
         _map.SetSystem(system);
         _map.Grids = state.Grids;
+        _map.Shells = state.Shells;
 
         var viewedName = state.Systems.FirstOrDefault(s => s.Id == state.ViewedSystem)?.Name ?? state.ViewedSystem;
         _systemName.Text = Loc.GetString(state.Rift ? "dh-rift-nav-viewing-rift" : "dh-rift-nav-viewing", ("name", viewedName));

@@ -161,3 +161,10 @@ dh-field-gun-ui-map-outside = The point is outside the traverse sector ({$azimut
 dh-field-gun-ui-map-load = Load a shell: range depends on it. Only the traverse is set.
 dh-field-gun-ui-map-range = {$distance} m — out of range (up to {$max} m).
 dh-field-gun-ui-map-solution = {$distance} m: traverse {$azimuth}°, elevation {$elevation}°.
+
+## System-map shell overlay (siege carrier)
+cmd-dhmapshell-desc = Spawns a predicted shell + trajectory on the system / jump map (test fire; no damage).
+cmd-dhmapshell-help = Usage: dhmapshell [seconds] (default 20, max 600). Stand on a star-system map or have one loaded.
+cmd-dhmapshell-done = System-map shell #{$id} in flight for {$seconds}s ({$system}). Open rift nav to see the trail.
+cmd-dhmapshell-no-system = No star-system map available to aim from.
+cmd-dhmapshell-no-body = Star system has no celestial body to aim at.

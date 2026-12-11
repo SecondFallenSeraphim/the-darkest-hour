@@ -13,16 +13,24 @@ dh-space-turret-reloading = The turret is still cycling.
 dh-space-turret-not-enough-ammo = Need {$need} shells for a salvo (have {$have}).
 dh-space-turret-fired = Salvo: {$count} shells away.
 dh-space-turret-fired-miss = Salvo: {$count} shells away — ballistic miss, impact shifted toward a neighbouring sector.
-dh-space-turret-fired-space = Salvo: {$count} shells spent into space (elevation too high).
+dh-space-turret-fired-space = Salvo: {$count} shells spent into space (wrong bearing / elevation).
+dh-space-turret-fired-ship = Salvo: {$count} shells away at the target ship.
 
 dh-space-turret-status-ammo = Not enough shells: {$ammo}/{$need} for a salvo
 dh-space-turret-status-reloading = Cycling the breech
 dh-space-turret-status-slewing = Auto-slewing onto solution
-dh-space-turret-status-auto-ready = Auto mode: slew, then fire when aimed
-dh-space-turret-status-manual = Manual mode: fire on current traverse/elevation (miss risk)
+dh-space-turret-status-auto-ready = Solution locked: slew, then fire when aimed
+dh-space-turret-status-manual = Manual: fire on current traverse/elevation (miss risk)
 dh-space-turret-tcc-idle = Enter traverse and elevation, then apply.
 
+dh-space-turret-not-in-system = The turret is not on a star-system map.
+dh-space-turret-no-ships = No other ships/grids in system space within reach.
+dh-space-turret-no-ship-target = Select a target ship on the FCC.
+dh-space-turret-laser-blocked = Laser solution blocked: own speed {$speed} m/s (stop or switch to Lead).
+
 dh-space-turret-fcc-title = Space turret fire control
+dh-space-turret-fcc-domain = Domain
+dh-space-turret-fcc-solution-header = Fire solution
 dh-space-turret-fcc-mode = Aim mode
 dh-space-turret-fcc-target = Target
 dh-space-turret-fcc-planetary = Planetary / global code
@@ -34,6 +42,16 @@ dh-space-turret-fcc-gun = {$caliber} mm ×{$barrels}, {$salvo} shells/salvo
 dh-space-turret-fcc-ammo = Ready shells: {$ammo}/{$max}
 dh-space-turret-fcc-angles = Current: traverse {$traverse}°, elevation {$elevation}°
 dh-space-turret-fcc-solution = Solution: traverse {$traverse}°, elevation {$elevation}°
+dh-space-turret-fcc-motion = Own grid speed: {$speed} m/s
+dh-space-turret-fcc-ship-entry = {$name} — {$range} m
+
+dh-space-turret-domain-ground = Ground (surface)
+dh-space-turret-domain-space = Space (ship / grid)
+
+dh-space-turret-solution-direct = Direct (current point)
+dh-space-turret-solution-laser = Laser (poor / blocked while moving)
+dh-space-turret-solution-lead = Lead (relative velocity)
+dh-space-turret-solution-manual = Manual (fast / miss risk)
 
 dh-space-turret-mode-auto = Auto (slow / safe)
 dh-space-turret-mode-manual = Manual ballistic (fast / miss risk)

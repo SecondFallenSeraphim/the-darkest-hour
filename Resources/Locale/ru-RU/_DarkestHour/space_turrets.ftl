@@ -13,16 +13,24 @@ dh-space-turret-reloading = Башня ещё перезаряжается.
 dh-space-turret-not-enough-ammo = Для залпа нужно {$need} снарядов (есть {$have}).
 dh-space-turret-fired = Залп: {$count} снарядов ушло.
 dh-space-turret-fired-miss = Залп: {$count} снарядов ушло — баллистический промах, удар смещён к соседнему сектору.
-dh-space-turret-fired-space = Залп: {$count} снарядов ушло в космос (слишком большое возвышение).
+dh-space-turret-fired-space = Залп: {$count} снарядов ушло в космос (неверный азимут / возвышение).
+dh-space-turret-fired-ship = Залп: {$count} снарядов ушло по цели-кораблю.
 
 dh-space-turret-status-ammo = Мало снарядов: {$ammo}/{$need} на залп
 dh-space-turret-status-reloading = Цикл казённика
 dh-space-turret-status-slewing = Автодоворот на решение
-dh-space-turret-status-auto-ready = Авто: доверните, затем огонь
+dh-space-turret-status-auto-ready = Решение готово: доверните, затем огонь
 dh-space-turret-status-manual = Ручной: огонь по текущим углам (риск промаха)
 dh-space-turret-tcc-idle = Введите траверс и возвышение, затем примените.
 
+dh-space-turret-not-in-system = Турель не на карте звёздной системы.
+dh-space-turret-no-ships = Нет других кораблей/гридов в системе в досягаемости.
+dh-space-turret-no-ship-target = Выберите цель-корабль на FCC.
+dh-space-turret-laser-blocked = Laser заблокирован: скорость {$speed} м/с (остановитесь или возьмите Lead).
+
 dh-space-turret-fcc-title = Управление огнём космической турели
+dh-space-turret-fcc-domain = Домен
+dh-space-turret-fcc-solution-header = Решение огня
 dh-space-turret-fcc-mode = Режим наведения
 dh-space-turret-fcc-target = Цель
 dh-space-turret-fcc-planetary = Планетарный / глобальный код
@@ -34,6 +42,16 @@ dh-space-turret-fcc-gun = {$caliber} мм ×{$barrels}, {$salvo} снарядо�
 dh-space-turret-fcc-ammo = Готовых снарядов: {$ammo}/{$max}
 dh-space-turret-fcc-angles = Сейчас: траверс {$traverse}°, возвышение {$elevation}°
 dh-space-turret-fcc-solution = Решение: траверс {$traverse}°, возвышение {$elevation}°
+dh-space-turret-fcc-motion = Скорость своего грида: {$speed} м/с
+dh-space-turret-fcc-ship-entry = {$name} — {$range} м
+
+dh-space-turret-domain-ground = Грунт (поверхность)
+dh-space-turret-domain-space = Космос (корабль / грид)
+
+dh-space-turret-solution-direct = Direct (текущая точка)
+dh-space-turret-solution-laser = Laser (плохо / блок в движении)
+dh-space-turret-solution-lead = Lead (упреждение по скорости)
+dh-space-turret-solution-manual = Manual (быстро / риск промаха)
 
 dh-space-turret-mode-auto = Авто (медленно / безопасно)
 dh-space-turret-mode-manual = Ручная баллистика (быстро / риск промаха)

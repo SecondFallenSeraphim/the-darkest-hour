@@ -98,6 +98,8 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
     private static readonly TimeSpan InterceptTime = TimeSpan.FromSeconds(2.5);
 
     private readonly List<Strike> _strikes = new();
+    private readonly List<MapShell> _mapShells = new();
+    private int _nextMapShellId = 1;
     private TimeSpan _nextUpdate;
 
     private sealed class Strike
@@ -122,13 +124,32 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
 
         /// <summary>Консоль, с которой стреляли: ей — доклад о результате (перехват, промах, попадание).</summary>
         public EntityUid? Console;
+
+        /// <summary>Оверлей карты системы (предсказанный след); 0 — без оверлея.</summary>
+        public int MapShellId;
+    }
+
+    /// <summary>Дешёвый предсказанный снаряд для карты системы / разрыва.</summary>
+    private sealed class MapShell
+    {
+        public int Id;
+        public string SystemId = string.Empty;
+        public Vector2 Origin;
+        public Vector2 Target;
+        public TimeSpan FiredAt;
+        public TimeSpan ImpactAt;
+        public bool Friendly;
     }
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _strikes.Clear());
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
+        {
+            _strikes.Clear();
+            _mapShells.Clear();
+        });
 
         SubscribeLocalEvent<DHHeavyGunBreechComponent, ComponentInit>(OnBreechInit);
         SubscribeLocalEvent<DHHeavyGunBreechComponent, InteractUsingEvent>(OnBreechInteractUsing);
@@ -832,6 +853,100 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             Muzzle(gun);
     }
 
+    /// <summary>
+    /// Залп космической турели / внешней батареи по гриду в системе (паттерн ПКО: HitChance + HullDamage).
+    /// </summary>
+    public void EnqueueShipStrike(
+        DHWarhead warhead,
+        int caliber,
+        EntityUid targetGrid,
+        float hullDamage,
+        float hitChance,
+        TimeSpan flightTime,
+        DHAssaultFaction? faction,
+        EntityUid? reportTo,
+        EntityUid? muzzleFrom = null,
+        int mapShellId = 0)
+    {
+        _strikes.Add(new Strike
+        {
+            Role = DHGunRole.AntiOrbital,
+            Warhead = warhead,
+            Caliber = caliber,
+            HullDamage = hullDamage,
+            HitChance = Math.Clamp(hitChance, 0.05f, 1f),
+            TargetGrid = targetGrid,
+            Target = _transform.GetMapCoordinates(targetGrid),
+            ImpactAt = _timing.CurTime + flightTime,
+            Faction = faction,
+            Console = reportTo,
+            MapShellId = mapShellId,
+        });
+
+        if (muzzleFrom is { } gun && Exists(gun))
+            Muzzle(gun);
+    }
+
+    /// <summary>
+    /// Живые снаряды для карты системы (предсказанные Origin→Target по времени полёта).
+    /// Космотурели зовут <see cref="RegisterSystemMapShell"/> при выстреле в Space.
+    /// </summary>
+    public void CollectSystemMapShells(string systemId, List<DHSystemMapShell> dest)
+    {
+        var now = _timing.CurTime;
+        foreach (var shell in _mapShells)
+        {
+            if (shell.SystemId != systemId || now >= shell.ImpactAt)
+                continue;
+
+            dest.Add(new DHSystemMapShell(shell.Id, shell.Origin, shell.Target, shell.FiredAt, shell.ImpactAt,
+                shell.Friendly));
+        }
+    }
+
+    public bool HasLiveSystemMapShells()
+    {
+        var now = _timing.CurTime;
+        foreach (var shell in _mapShells)
+        {
+            if (now < shell.ImpactAt)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Тестовый / внешний выстрел: только оверлей карты (без Strike-урона).</summary>
+    public int RegisterSystemMapShell(string systemId, Vector2 origin, Vector2 target, TimeSpan flightTime,
+        bool friendly = true)
+    {
+        var id = _nextMapShellId++;
+        var now = _timing.CurTime;
+        _mapShells.Add(new MapShell
+        {
+            Id = id,
+            SystemId = systemId,
+            Origin = origin,
+            Target = target,
+            FiredAt = now,
+            ImpactAt = now + (flightTime <= TimeSpan.Zero ? TimeSpan.FromSeconds(12) : flightTime),
+            Friendly = friendly,
+        });
+        return id;
+    }
+
+    private void RemoveMapShell(int id)
+    {
+        if (id == 0)
+            return;
+
+        for (var i = _mapShells.Count - 1; i >= 0; i--)
+        {
+            if (_mapShells[i].Id == id)
+                _mapShells.RemoveAt(i);
+        }
+    }
+
     #endregion
 
     #region Полёт и попадание
@@ -842,6 +957,12 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
 
         var now = _timing.CurTime;
         UpdateLaserMarks();
+
+        for (var i = _mapShells.Count - 1; i >= 0; i--)
+        {
+            if (now >= _mapShells[i].ImpactAt)
+                _mapShells.RemoveAt(i);
+        }
 
         for (var i = _strikes.Count - 1; i >= 0; i--)
         {
@@ -861,6 +982,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
                 {
                     InterceptedEffect(strike);
                     Report(strike, "dh-heavy-gun-report-intercepted");
+                    RemoveMapShell(strike.MapShellId);
                     _strikes.RemoveAt(i);
                     continue;
                 }
@@ -869,6 +991,7 @@ public sealed partial class DHHeavyGunSystem : EntitySystem
             if (now < strike.ImpactAt)
                 continue;
 
+            RemoveMapShell(strike.MapShellId);
             _strikes.RemoveAt(i);
             Impact(strike);
         }

@@ -18,11 +18,13 @@ public sealed class DHSpaceTurretFccBoundUserInterface : BoundUserInterface
         base.Open();
         _window = this.CreateWindow<DHSpaceTurretFccWindow>();
         _window.OnSelectBody += body => SendMessage(new DHSpaceTurretFccSelectBodyMessage(body));
-        _window.OnSetMode += mode => SendMessage(new DHSpaceTurretFccSetModeMessage(mode));
+        _window.OnSelectTarget += target => SendMessage(new DHSpaceTurretFccSelectTargetMessage(target));
+        _window.OnSetDomain += domain => SendMessage(new DHSpaceTurretFccSetDomainMessage(domain));
+        _window.OnSetSolution += solution => SendMessage(new DHSpaceTurretFccSetSolutionMessage(solution));
         _window.OnSetCoords += (body, position, code) =>
             SendMessage(new DHSpaceTurretFccSetCoordsMessage(body, position, code));
-        _window.OnFire += (body, position, code, fireNow) =>
-            SendMessage(new DHSpaceTurretFccFireMessage(body, position, code, fireNow));
+        _window.OnFire += (body, position, code, target, fireNow) =>
+            SendMessage(new DHSpaceTurretFccFireMessage(body, position, code, target, fireNow));
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

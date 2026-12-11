@@ -20,6 +20,8 @@ using Content.Shared.Maps;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
 using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -50,6 +52,7 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private Robust.Shared.Physics.Systems.SharedPhysicsSystem _physics = default!;
     [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private ShuttleSystem _shuttle = default!;
     [Dependency] private ITileDefinitionManager _tileDef = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -79,6 +82,9 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
         {
             subs.Event<BoundUIOpenedEvent>(OnFccOpened);
             subs.Event<DHSpaceTurretFccSelectBodyMessage>(OnFccSelectBody);
+            subs.Event<DHSpaceTurretFccSelectTargetMessage>(OnFccSelectTarget);
+            subs.Event<DHSpaceTurretFccSetDomainMessage>(OnFccSetDomain);
+            subs.Event<DHSpaceTurretFccSetSolutionMessage>(OnFccSetSolution);
             subs.Event<DHSpaceTurretFccSetModeMessage>(OnFccSetMode);
             subs.Event<DHSpaceTurretFccSetCoordsMessage>(OnFccSetCoords);
             subs.Event<DHSpaceTurretFccFireMessage>(OnFccFire);
@@ -530,11 +536,11 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
     }
 
     /// <summary>
-    /// Решение баллистики MVP: азимут от «носа» корпуса к точке, elevation — грубо по дальности.
-    /// Секторы ещё нет — planetary code хранится и влияет на ручной промах.
+    /// Ground: азимут к точке поверхности, elevation по дальности.
+    /// Space: traverse+elevation от мировой позы башни к (упреждённой) точке цели.
     /// </summary>
-    private bool TrySolve(Entity<DHSpaceTurretComponent> turret, string? bodyId, Vector2 position, string planetaryCode,
-        out float traverse, out float elevation, out MapCoordinates impact, out string? error)
+    private bool TrySolveGround(Entity<DHSpaceTurretComponent> turret, string? bodyId, Vector2 position, string planetaryCode,
+        DHSpaceTurretSolution solution, out float traverse, out float elevation, out MapCoordinates impact, out string? error)
     {
         traverse = 0f;
         elevation = 45f;
@@ -554,12 +560,17 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
 
         impact = new MapCoordinates(position, Transform(surface).MapID);
 
-        // Азимут: направление от башни (в мире корабля) к точке на поверхности — упрощённо XY цели.
         traverse = NormalizeDegrees(MathF.Atan2(position.Y, position.X) * 180f / MathF.PI);
         var range = position.Length();
         elevation = Math.Clamp(25f + range / turret.Comp.TargetZone * 45f, 15f, 75f);
 
-        // Планетарный код с сектором / чужим телом в MVP: если задан и не совпадает с выбранным телом — помечаем как «чужой сектор».
+        if (solution == DHSpaceTurretSolution.Laser && IsMovingFast(turret))
+        {
+            // Laser на грунте тоже деградирует в движении: сдвигаем решение.
+            traverse = NormalizeDegrees(traverse + 12f);
+            elevation = Math.Clamp(elevation + 8f, 15f, 85f);
+        }
+
         if (!string.IsNullOrWhiteSpace(planetaryCode))
         {
             var parts = planetaryCode.Split(':', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
@@ -569,13 +580,122 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
                 !parts[0].Equals("A", StringComparison.OrdinalIgnoreCase) &&
                 !parts[0].Equals(Loc.GetString(reachable.Body.Name), StringComparison.OrdinalIgnoreCase))
             {
-                // Сдвиг «в сосед» уже на этапе решения — ручной режим ещё усилит.
                 traverse = NormalizeDegrees(traverse + 90f);
             }
         }
 
         return true;
     }
+
+    private bool TrySolveSpace(
+        Entity<DHSpaceTurretComponent> turret,
+        EntityUid targetGrid,
+        DHSpaceTurretSolution solution,
+        out float traverse,
+        out float elevation,
+        out Vector2 systemOrigin,
+        out Vector2 systemTarget,
+        out string systemId,
+        out string? error)
+    {
+        traverse = 0f;
+        elevation = 45f;
+        systemOrigin = default;
+        systemTarget = default;
+        systemId = string.Empty;
+        error = null;
+
+        if (!TryGetSystemPose(turret, out var systemMap, out var mapOrigin, out systemId))
+        {
+            error = Loc.GetString("dh-space-turret-not-in-system");
+            return false;
+        }
+
+        if (!Exists(targetGrid) || !HasComp<MapGridComponent>(targetGrid) ||
+            Transform(targetGrid).MapUid != systemMap)
+        {
+            error = Loc.GetString("dh-heavy-gun-bad-target");
+            return false;
+        }
+
+        var turretPos = _transform.GetWorldPosition(turret);
+        var targetPos = _transform.GetWorldPosition(targetGrid);
+        var ownVel = GridVelocity(Transform(turret).GridUid);
+        var targetVel = GridVelocity(targetGrid);
+        var flightSec = (float) turret.Comp.FlightTime.TotalSeconds;
+
+        var aim = targetPos;
+        switch (solution)
+        {
+            case DHSpaceTurretSolution.Lead:
+                aim = targetPos + (targetVel - ownVel) * flightSec;
+                break;
+            case DHSpaceTurretSolution.Laser:
+                if (IsMovingFast(turret))
+                {
+                    error = Loc.GetString("dh-space-turret-laser-blocked",
+                        ("speed", OwnSpeed(turret).ToString("0.0")));
+                    return false;
+                }
+
+                aim = targetPos; // точная текущая точка, только стоя
+                break;
+            case DHSpaceTurretSolution.Direct:
+            case DHSpaceTurretSolution.Manual:
+            default:
+                aim = targetPos;
+                break;
+        }
+
+        var delta = aim - turretPos;
+        var range = delta.Length();
+        if (range > turret.Comp.SpaceRange || range < 1f)
+        {
+            error = Loc.GetString("dh-heavy-gun-bad-target");
+            return false;
+        }
+
+        // Traverse относительно мировой ориентации башни (нос = local +X после world rot).
+        var worldRot = _transform.GetWorldRotation(turret);
+        var local = (-worldRot).RotateVec(delta);
+        traverse = NormalizeDegrees(MathF.Atan2(local.Y, local.X) * 180f / MathF.PI);
+        // Elevation: ближе — ниже, дальше — выше (плоская карта; «высота» эмулируется дальностью).
+        elevation = Math.Clamp(20f + range / turret.Comp.SpaceRange * 50f, 10f, 80f);
+
+        systemOrigin = turretPos - mapOrigin;
+        systemTarget = aim - mapOrigin;
+        return true;
+    }
+
+    private bool TryGetSystemPose(Entity<DHSpaceTurretComponent> turret, out EntityUid systemMap, out Vector2 origin,
+        out string systemId)
+    {
+        systemMap = default;
+        origin = default;
+        systemId = string.Empty;
+
+        var shipMap = _carrierDecks.BaseMap(Transform(turret).MapUid);
+        if (shipMap == null || !_celestial.TryGetSystem(shipMap.Value, out var system, out origin))
+            return false;
+
+        systemMap = shipMap.Value;
+        systemId = system.ID;
+        return true;
+    }
+
+    private Vector2 GridVelocity(EntityUid? grid)
+    {
+        // Physics LinearVelocity — на #29 Transit тоже ползёт медленно; порог Laser ловит оба случая.
+        return grid is { } g && TryComp<PhysicsComponent>(g, out var physics)
+            ? physics.LinearVelocity
+            : Vector2.Zero;
+    }
+
+    private float OwnSpeed(Entity<DHSpaceTurretComponent> turret) =>
+        GridVelocity(Transform(turret).GridUid).Length();
+
+    private bool IsMovingFast(Entity<DHSpaceTurretComponent> turret) =>
+        OwnSpeed(turret) >= turret.Comp.LaserMotionBlockSpeed;
 
     private List<(DHStarSystemPrototype System, DHCelestialBody Body, float Altitude)> ArtilleryBodies(
         Entity<DHSpaceTurretComponent> ent)
@@ -654,9 +774,34 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
         UpdateFccUi(ent);
     }
 
+    private void OnFccSelectTarget(Entity<DHSpaceTurretFccComponent> ent, ref DHSpaceTurretFccSelectTargetMessage args)
+    {
+        if (TryGetEntity(args.Target, out var target))
+            ent.Comp.SelectedTarget = target;
+        Dirty(ent);
+        UpdateFccUi(ent);
+    }
+
+    private void OnFccSetDomain(Entity<DHSpaceTurretFccComponent> ent, ref DHSpaceTurretFccSetDomainMessage args)
+    {
+        ent.Comp.Domain = args.Domain;
+        Dirty(ent);
+        UpdateFccUi(ent);
+    }
+
+    private void OnFccSetSolution(Entity<DHSpaceTurretFccComponent> ent, ref DHSpaceTurretFccSetSolutionMessage args)
+    {
+        ent.Comp.Solution = args.Solution;
+        Dirty(ent);
+        UpdateFccUi(ent);
+    }
+
     private void OnFccSetMode(Entity<DHSpaceTurretFccComponent> ent, ref DHSpaceTurretFccSetModeMessage args)
     {
-        ent.Comp.Mode = args.Mode;
+        // Совместимость: Auto → Direct, Manual → Manual.
+        ent.Comp.Solution = args.Mode == DHSpaceTurretAimMode.Manual
+            ? DHSpaceTurretSolution.Manual
+            : DHSpaceTurretSolution.Direct;
         Dirty(ent);
         UpdateFccUi(ent);
     }
@@ -669,6 +814,9 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
         Dirty(ent);
         UpdateFccUi(ent);
     }
+
+    private static bool NeedsSlew(DHSpaceTurretSolution solution) =>
+        solution is DHSpaceTurretSolution.Direct or DHSpaceTurretSolution.Laser or DHSpaceTurretSolution.Lead;
 
     private void OnTccSetAngles(Entity<DHSpaceTurretTccComponent> ent, ref DHSpaceTurretTccSetAnglesMessage args)
     {
@@ -702,18 +850,25 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
         if (args.Body != null)
             ent.Comp.SelectedBody = args.Body;
         ent.Comp.PlanetaryCode = args.PlanetaryCode ?? string.Empty;
+        if (args.Target is { } targetNet && TryGetEntity(targetNet, out var selected))
+            ent.Comp.SelectedTarget = selected;
         Dirty(ent);
 
-        if (!TrySolve(turret, ent.Comp.SelectedBody, args.Position, ent.Comp.PlanetaryCode,
+        if (ent.Comp.Domain == DHSpaceTurretDomain.Space)
+        {
+            HandleSpaceFire(ent, turret, args.Actor, args.FireNow);
+            return;
+        }
+
+        if (!TrySolveGround(turret, ent.Comp.SelectedBody, args.Position, ent.Comp.PlanetaryCode, ent.Comp.Solution,
                 out var solutionTraverse, out var solutionElevation, out var impact, out var error))
         {
             _popup.PopupEntity(error ?? Loc.GetString("dh-heavy-gun-bad-target"), ent, args.Actor);
             return;
         }
 
-        if (ent.Comp.Mode == DHSpaceTurretAimMode.Auto && !args.FireNow)
+        if (NeedsSlew(ent.Comp.Solution) && !args.FireNow)
         {
-            // Авто: только доворот; залп — отдельной кнопкой FireNow, когда aimed.
             turretComp.AutoTraverseTarget = solutionTraverse;
             turretComp.AutoElevationTarget = solutionElevation;
             Dirty(turretUid, turretComp);
@@ -724,7 +879,7 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             return;
         }
 
-        if (ent.Comp.Mode == DHSpaceTurretAimMode.Auto && args.FireNow)
+        if (NeedsSlew(ent.Comp.Solution) && args.FireNow)
         {
             var stillSlewing = turretComp.AutoTraverseTarget != null;
             var offSolution = AngleError(turretComp.Traverse, solutionTraverse) > turretComp.AutoReadyTolerance ||
@@ -737,18 +892,65 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             }
         }
 
-        FireSalvo(turret, ent, args.Actor, impact, solutionTraverse, solutionElevation, ent.Comp.Mode);
+        FireGroundSalvo(turret, ent, args.Actor, impact, solutionTraverse, solutionElevation, ent.Comp.Solution);
         UpdateFccUi(ent);
     }
 
-    private void FireSalvo(
+    private void HandleSpaceFire(Entity<DHSpaceTurretFccComponent> ent, Entity<DHSpaceTurretComponent> turret,
+        EntityUid actor, bool fireNow)
+    {
+        if (ent.Comp.SelectedTarget is not { } target || !Exists(target))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-space-turret-no-ship-target"), ent, actor);
+            return;
+        }
+
+        if (!TrySolveSpace(turret, target, ent.Comp.Solution,
+                out var solutionTraverse, out var solutionElevation,
+                out var systemOrigin, out var systemTarget, out var systemId, out var error))
+        {
+            _popup.PopupEntity(error ?? Loc.GetString("dh-heavy-gun-bad-target"), ent, actor);
+            return;
+        }
+
+        if (NeedsSlew(ent.Comp.Solution) && !fireNow)
+        {
+            turret.Comp.AutoTraverseTarget = solutionTraverse;
+            turret.Comp.AutoElevationTarget = solutionElevation;
+            Dirty(turret);
+            _popup.PopupEntity(Loc.GetString("dh-space-turret-auto-slewing",
+                ("traverse", solutionTraverse.ToString("0.0")),
+                ("elevation", solutionElevation.ToString("0.0"))), ent, actor);
+            UpdateFccUi(ent);
+            return;
+        }
+
+        if (NeedsSlew(ent.Comp.Solution) && fireNow)
+        {
+            var stillSlewing = turret.Comp.AutoTraverseTarget != null;
+            var offSolution = AngleError(turret.Comp.Traverse, solutionTraverse) > turret.Comp.AutoReadyTolerance ||
+                              MathF.Abs(turret.Comp.Elevation - solutionElevation) > turret.Comp.AutoReadyTolerance;
+            if (stillSlewing || offSolution)
+            {
+                _popup.PopupEntity(Loc.GetString("dh-space-turret-not-aimed"), ent, actor);
+                UpdateFccUi(ent);
+                return;
+            }
+        }
+
+        FireSpaceSalvo(turret, ent, actor, target, solutionTraverse, solutionElevation, ent.Comp.Solution,
+            systemId, systemOrigin, systemTarget);
+        UpdateFccUi(ent);
+    }
+
+    private void FireGroundSalvo(
         Entity<DHSpaceTurretComponent> turret,
         EntityUid fcc,
         EntityUid actor,
         MapCoordinates impact,
         float solutionTraverse,
         float solutionElevation,
-        DHSpaceTurretAimMode mode)
+        DHSpaceTurretSolution solution)
     {
         if (_timing.CurTime < turret.Comp.NextShot)
         {
@@ -765,10 +967,8 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
 
         var traverseError = AngleError(turret.Comp.Traverse, solutionTraverse);
         var elevationError = MathF.Abs(turret.Comp.Elevation - solutionElevation);
-        var miss = mode == DHSpaceTurretAimMode.Manual &&
+        var miss = solution == DHSpaceTurretSolution.Manual &&
                    (traverseError > turret.Comp.ManualMissTolerance || elevationError > turret.Comp.ManualMissTolerance);
-
-        // Грубый промах по elevation вверх — «в космос»: снаряды потрачены, удара нет.
         var intoSpace = miss && turret.Comp.Elevation > solutionElevation + turret.Comp.ManualMissTolerance * 2f;
 
         var faction = _heavyGuns.FactionOf(actor);
@@ -787,7 +987,6 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             var spread = turret.Comp.Spread;
             if (miss)
             {
-                // Соседний сектор / мимо: большой сдвиг по азимуту ошибки.
                 var dir = Angle.FromDegrees(turret.Comp.Traverse).ToVec();
                 target = new MapCoordinates(impact.Position + dir * turret.Comp.ManualMissSpread, impact.MapId);
                 spread = turret.Comp.Spread * 4f;
@@ -821,6 +1020,125 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             : Loc.GetString("dh-space-turret-fired", ("count", fired)), fcc, actor);
     }
 
+    private void FireSpaceSalvo(
+        Entity<DHSpaceTurretComponent> turret,
+        EntityUid fcc,
+        EntityUid actor,
+        EntityUid targetGrid,
+        float solutionTraverse,
+        float solutionElevation,
+        DHSpaceTurretSolution solution,
+        string systemId,
+        Vector2 systemOrigin,
+        Vector2 systemTarget)
+    {
+        if (_timing.CurTime < turret.Comp.NextShot)
+        {
+            _popup.PopupEntity(Loc.GetString("dh-space-turret-reloading"), fcc, actor);
+            return;
+        }
+
+        if (!TryTakeShells(turret, turret.Comp.ShellsPerSalvo, out var shells))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-space-turret-not-enough-ammo",
+                ("need", turret.Comp.ShellsPerSalvo), ("have", AmmoCount(turret))), fcc, actor);
+            return;
+        }
+
+        var traverseError = AngleError(turret.Comp.Traverse, solutionTraverse);
+        var elevationError = MathF.Abs(turret.Comp.Elevation - solutionElevation);
+        var miss = solution == DHSpaceTurretSolution.Manual &&
+                   (traverseError > turret.Comp.ManualMissTolerance || elevationError > turret.Comp.ManualMissTolerance);
+        var intoSpace = miss && turret.Comp.Elevation > solutionElevation + turret.Comp.ManualMissTolerance * 2f;
+
+        var hitChance = turret.Comp.HitChance;
+        if (solution == DHSpaceTurretSolution.Lead)
+            hitChance = MathF.Min(0.95f, hitChance + 0.15f);
+        else if (solution == DHSpaceTurretSolution.Direct && IsMovingFast(turret))
+            hitChance *= 0.55f;
+        else if (solution == DHSpaceTurretSolution.Manual)
+            hitChance *= miss ? 0.15f : 0.7f;
+
+        if (miss && !intoSpace)
+        {
+            // Промах ручного: снаряд уходит «мимо» — RegisterSystemMapShell в пустоту, без урона.
+            intoSpace = true;
+        }
+
+        var faction = _heavyGuns.FactionOf(actor);
+        var friendly = faction != DHAssaultFaction.Republic;
+        var fired = 0;
+        for (var i = 0; i < shells.Count; i++)
+        {
+            var (shellUid, shellComp) = shells[i];
+            var flight = turret.Comp.FlightTime + TimeSpan.FromSeconds(fired * 0.4);
+
+            // След на карте системы всегда (в т.ч. ушедший в космос — чуть мимо цели).
+            var trailTarget = intoSpace
+                ? systemTarget + Angle.FromDegrees(turret.Comp.Traverse).ToVec() * 4000f
+                : systemTarget;
+            var shellId = _heavyGuns.RegisterSystemMapShell(systemId, systemOrigin, trailTarget, flight, friendly);
+
+            if (!intoSpace)
+            {
+                _heavyGuns.EnqueueShipStrike(
+                    shellComp.Warhead,
+                    turret.Comp.Caliber,
+                    targetGrid,
+                    turret.Comp.HullDamage,
+                    hitChance,
+                    flight,
+                    faction,
+                    fcc,
+                    fired == 0 ? turret.Owner : null,
+                    shellId);
+            }
+
+            Del(shellUid);
+            fired++;
+        }
+
+        turret.Comp.NextShot = _timing.CurTime + turret.Comp.ReloadTime;
+        Dirty(turret);
+
+        _popup.PopupEntity(intoSpace
+            ? Loc.GetString("dh-space-turret-fired-space", ("count", fired))
+            : Loc.GetString("dh-space-turret-fired-ship", ("count", fired)), fcc, actor);
+    }
+
+    private List<DHSpaceTurretShipEntry> SpaceTargets(Entity<DHSpaceTurretComponent> turret)
+    {
+        var result = new List<DHSpaceTurretShipEntry>();
+        if (!TryGetSystemPose(turret, out var systemMap, out var origin, out _))
+            return result;
+
+        var selfGrid = Transform(turret).GridUid;
+        var selfGroup = selfGrid != null
+            ? _carrierDecks.Group(selfGrid.Value).ToHashSet()
+            : null;
+        var query = EntityQueryEnumerator<ShuttleComponent, TransformComponent, MapGridComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform, out _))
+        {
+            if (xform.MapUid != systemMap || uid == selfGrid)
+                continue;
+
+            // Не целимся в собственные палубы авианосца.
+            if (selfGroup != null && selfGroup.Contains(uid))
+                continue;
+
+            var delta = _transform.GetWorldPosition(xform) - _transform.GetWorldPosition(turret);
+            var range = delta.Length();
+            if (range > turret.Comp.SpaceRange)
+                continue;
+
+            var label = _shuttle.GetIFFLabel(uid) ?? Name(uid);
+            result.Add(new DHSpaceTurretShipEntry(GetNetEntity(uid), label, range));
+        }
+
+        result.Sort((a, b) => a.Range.CompareTo(b.Range));
+        return result;
+    }
+
     private void UpdateFccUi(Entity<DHSpaceTurretFccComponent> ent)
     {
         if (ent.Comp.Turret is not { } turretUid || !TryComp<DHSpaceTurretComponent>(turretUid, out var turretComp))
@@ -830,38 +1148,71 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
         var bodies = ArtilleryBodies(turret)
             .Select(b => new DHSpaceTurretBodyEntry(b.Body.Id, Loc.GetString(b.Body.Name), b.Altitude))
             .ToList();
+        var ships = SpaceTargets(turret);
 
         if (ent.Comp.SelectedBody == null && bodies.Count > 0)
             ent.Comp.SelectedBody = bodies[0].Id;
 
+        if (ent.Comp.SelectedTarget == null && ships.Count > 0 &&
+            TryGetEntity(ships[0].Target, out var firstShip))
+            ent.Comp.SelectedTarget = firstShip;
+
         float solutionT = turretComp.Traverse;
         float solutionE = turretComp.Elevation;
-        // Для отображения решения без выстрела — нулевая точка; реальные coords приходят с клиента при fire/set.
-        TrySolve(turret, ent.Comp.SelectedBody, Vector2.Zero, ent.Comp.PlanetaryCode, out solutionT, out solutionE,
-            out _, out _);
+        if (ent.Comp.Domain == DHSpaceTurretDomain.Space && ent.Comp.SelectedTarget is { } ship)
+        {
+            TrySolveSpace(turret, ship, ent.Comp.Solution, out solutionT, out solutionE, out _, out _, out _, out _);
+        }
+        else
+        {
+            TrySolveGround(turret, ent.Comp.SelectedBody, Vector2.Zero, ent.Comp.PlanetaryCode, ent.Comp.Solution,
+                out solutionT, out solutionE, out _, out _);
+        }
 
         var ammo = AmmoCount(turret);
         var max = 0;
         if (turretComp.AmmoCrate is { } crate && TryComp<DHSpaceTurretAmmoCrateComponent>(crate, out var crateComp))
             max = crateComp.MaxShells;
 
+        var laserBlocked = ent.Comp.Solution == DHSpaceTurretSolution.Laser && IsMovingFast(turret);
+        var ownSpeed = OwnSpeed(turret);
+
         string status;
-        if (bodies.Count == 0)
+        if (ent.Comp.Domain == DHSpaceTurretDomain.Space)
+        {
+            if (ships.Count == 0)
+                status = Loc.GetString("dh-space-turret-no-ships");
+            else if (laserBlocked)
+                status = Loc.GetString("dh-space-turret-laser-blocked", ("speed", ownSpeed.ToString("0.0")));
+            else if (ammo < turretComp.ShellsPerSalvo)
+                status = Loc.GetString("dh-space-turret-status-ammo", ("ammo", ammo), ("need", turretComp.ShellsPerSalvo));
+            else if (_timing.CurTime < turretComp.NextShot)
+                status = Loc.GetString("dh-space-turret-status-reloading");
+            else if (NeedsSlew(ent.Comp.Solution) && turretComp.AutoTraverseTarget != null)
+                status = Loc.GetString("dh-space-turret-status-slewing");
+            else if (NeedsSlew(ent.Comp.Solution))
+                status = Loc.GetString("dh-space-turret-status-auto-ready");
+            else
+                status = Loc.GetString("dh-space-turret-status-manual");
+        }
+        else if (bodies.Count == 0)
             status = Loc.GetString("dh-heavy-gun-not-in-orbit");
         else if (ammo < turretComp.ShellsPerSalvo)
             status = Loc.GetString("dh-space-turret-status-ammo", ("ammo", ammo), ("need", turretComp.ShellsPerSalvo));
         else if (_timing.CurTime < turretComp.NextShot)
             status = Loc.GetString("dh-space-turret-status-reloading");
-        else if (ent.Comp.Mode == DHSpaceTurretAimMode.Auto && turretComp.AutoTraverseTarget != null)
+        else if (NeedsSlew(ent.Comp.Solution) && turretComp.AutoTraverseTarget != null)
             status = Loc.GetString("dh-space-turret-status-slewing");
-        else if (ent.Comp.Mode == DHSpaceTurretAimMode.Auto)
+        else if (NeedsSlew(ent.Comp.Solution))
             status = Loc.GetString("dh-space-turret-status-auto-ready");
         else
             status = Loc.GetString("dh-space-turret-status-manual");
 
-        var ready = ammo >= turretComp.ShellsPerSalvo && _timing.CurTime >= turretComp.NextShot &&
-                    (ent.Comp.Mode != DHSpaceTurretAimMode.Auto ||
+        var ready = ammo >= turretComp.ShellsPerSalvo && _timing.CurTime >= turretComp.NextShot && !laserBlocked &&
+                    (!NeedsSlew(ent.Comp.Solution) ||
                      (turretComp.AutoTraverseTarget == null && Aimed(turret)));
+
+        NetEntity? selectedNet = ent.Comp.SelectedTarget is { } t ? GetNetEntity(t) : null;
 
         _ui.SetUiState(ent.Owner, DHSpaceTurretFccUiKey.Key, new DHSpaceTurretFccState(
             AnySeated(ent) || IsOperatorSeatedNear(ent),
@@ -877,13 +1228,18 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             Aimed(turret) && turretComp.AutoTraverseTarget == null,
             ready,
             status,
-            ent.Comp.Mode,
+            ent.Comp.Domain,
+            ent.Comp.Solution,
             bodies,
             ent.Comp.SelectedBody,
+            ships,
+            selectedNet,
             turretComp.TargetZone,
             ent.Comp.PlanetaryCode,
             solutionT,
-            solutionE));
+            solutionE,
+            laserBlocked,
+            ownSpeed));
     }
 
     private void UpdateTccUi(Entity<DHSpaceTurretTccComponent> ent)
