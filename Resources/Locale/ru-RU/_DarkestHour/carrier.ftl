@@ -20,3 +20,5 @@ tiles-rmc-underplating-no-weeds = обшивка
 tiles-dh-vehicle-interior-floor = пол отсека
 cmd-dhcarrierdecks-desc = Показывает корпус авианосца, его уровни и челноки с ярусами: карту, уровень, сдвиг и поворот относительно корпуса, тип тела.
 cmd-dhcarrierdecks-help = Использование: dhcarrierdecks
+
+dh-republic-destroyer-name = РЭС-1 «Страйкер» (тестовый эсминец)

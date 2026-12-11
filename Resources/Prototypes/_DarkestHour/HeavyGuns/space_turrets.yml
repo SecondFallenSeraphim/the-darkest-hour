@@ -87,12 +87,11 @@
     spread: 4
     autoSlewRate: 5
 
-# --- интерьер: люк, кресло, FCC, TCC, ящик БК, огнетушитель, смотровые щели ---
+# --- интерьер: два люка (корпус / космос), кресло, FCC, TCC, ящик БК ---
 
 - type: entity
   id: DHSpaceTurretHatch
-  name: turret ladder hatch
-  description: The ladder hatch out of the space turret.
+  abstract: true
   categories: [ HideSpawnMenu ]
   placement:
     mode: SnapgridCenter
@@ -118,7 +117,24 @@
         layer:
         - WallLayer
   - type: DHSpaceTurretHatch
-    exit: true
+
+- type: entity
+  parent: DHSpaceTurretHatch
+  id: DHSpaceTurretHatchHull
+  name: hatch to ship interior
+  description: Ladder hatch back down into the pressurized hull.
+  components:
+  - type: DHSpaceTurretHatch
+    destination: Hull
+
+- type: entity
+  parent: DHSpaceTurretHatch
+  id: DHSpaceTurretHatchExterior
+  name: hatch to exterior
+  description: Ladder hatch out onto the vacuum roof beside the turret.
+  components:
+  - type: DHSpaceTurretHatch
+    destination: Exterior
 
 - type: entity
   parent: DHInteriorSeatBase
@@ -241,7 +257,8 @@
   wall: WallPlastitaniumIndestructible
   light: "#9aa3b0"
   entities:
-  - { proto: DHSpaceTurretHatch, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchHull, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: 5,0, onWall: true }
   - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
   - { proto: DHComputerSpaceTurretFcc, pos: 3,2 }
   - { proto: DHComputerSpaceTurretTcc, pos: 4,2 }
@@ -259,7 +276,98 @@
   wall: WallPlastitaniumIndestructible
   light: "#a0a8b4"
   entities:
-  - { proto: DHSpaceTurretHatch, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchHull, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: 5,0, onWall: true }
+  - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
+  - { proto: DHComputerSpaceTurretFcc, pos: 3,2 }
+  - { proto: DHComputerSpaceTurretTcc, pos: 4,2 }
+  - { proto: DHSpaceTurretAmmoCrate, pos: 1,3 }
+  - { proto: ExtinguisherCabinetFilled, pos: 5,3, onWall: true }
+  - { proto: DHInteriorViewport, pos: 2,5, onWall: true }
+  - { proto: DHInteriorViewport, pos: 3,5, onWall: true }
+  - { proto: DHInteriorViewport, pos: 4,5, onWall: true }
+
+# --- Республика: ПКОшные калибры 400 / 700 (аналоги IG-300 / IG-570 для корабль-корабль) ---
+
+- type: entity
+  parent: DHSpaceTurretBase
+  id: DHSpaceTurretRepublicHeavy
+  name: RAO-700 twin space turret
+  description: A crewed twin 700 mm Republican anti-orbital turret. Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends two shells. Calibre matches planetary ПКО / ship-strike guns.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_republic_heavy.rsi
+    noRot: true
+    drawdepth: Overdoors
+    layers:
+    - state: turret
+      map: [ "turret" ]
+  - type: DHSpaceTurret
+    caliber: 700
+    barrels: 2
+    shellsPerSalvo: 2
+    interior: DHInteriorSpaceTurretRepublicHeavy
+    reloadTime: 60
+    flightTime: 14
+    spread: 2.5
+    autoSlewRate: 3
+    hitChance: 0.7
+    hullDamage: 12
+
+- type: entity
+  parent: DHSpaceTurretBase
+  id: DHSpaceTurretRepublicLight
+  name: RAO-400 triple space turret
+  description: A crewed triple 400 mm Republican anti-orbital turret (IG-300 silhouette, Republic olive). Climb the ladder into the turret; fire control and turret control computers are inside. Each salvo spends three shells. Calibre matches planetary ПКО / ship-strike guns.
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Structures/HeavyGuns/space_turret_republic_light.rsi
+    noRot: true
+    drawdepth: Overdoors
+    layers:
+    - state: turret
+      map: [ "turret" ]
+  - type: DHSpaceTurret
+    caliber: 400
+    barrels: 3
+    shellsPerSalvo: 3
+    interior: DHInteriorSpaceTurretRepublicLight
+    reloadTime: 45
+    flightTime: 11
+    spread: 3.5
+    autoSlewRate: 4.5
+    hitChance: 0.65
+    hullDamage: 9
+
+- type: dhVehicleInterior
+  id: DHInteriorSpaceTurretRepublicHeavy
+  size: 7,6
+  entry: 1,1
+  floor: FloorSteel
+  wall: WallPlastitaniumIndestructible
+  light: "#8a9a7a"
+  entities:
+  - { proto: DHSpaceTurretHatchHull, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: 5,0, onWall: true }
+  - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
+  - { proto: DHComputerSpaceTurretFcc, pos: 3,2 }
+  - { proto: DHComputerSpaceTurretTcc, pos: 4,2 }
+  - { proto: DHSpaceTurretAmmoCrate, pos: 1,3 }
+  - { proto: ExtinguisherCabinetFilled, pos: 5,3, onWall: true }
+  - { proto: DHInteriorViewport, pos: 2,5, onWall: true }
+  - { proto: DHInteriorViewport, pos: 3,5, onWall: true }
+  - { proto: DHInteriorViewport, pos: 4,5, onWall: true }
+
+- type: dhVehicleInterior
+  id: DHInteriorSpaceTurretRepublicLight
+  size: 7,6
+  entry: 1,1
+  floor: FloorSteel
+  wall: WallPlastitaniumIndestructible
+  light: "#8fa08a"
+  entities:
+  - { proto: DHSpaceTurretHatchHull, pos: 1,0, onWall: true }
+  - { proto: DHSpaceTurretHatchExterior, pos: 5,0, onWall: true }
   - { proto: DHSpaceTurretSeat, at: "2.5,2.5", rot: 0 }
   - { proto: DHComputerSpaceTurretFcc, pos: 3,2 }
   - { proto: DHComputerSpaceTurretTcc, pos: 4,2 }

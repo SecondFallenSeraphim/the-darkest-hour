@@ -169,3 +169,9 @@ cmd-dhmapshell-help = Использование: dhmapshell [секунды] (�
 cmd-dhmapshell-done = Снаряд #{$id} на карте системы на {$seconds} с ({$system}). Откройте консоль разрыва, чтобы увидеть след.
 cmd-dhmapshell-no-system = Нет карты звёздной системы для прицеливания.
 cmd-dhmapshell-no-body = В системе нет небесного тела для цели.
+
+cmd-dhrepublicdestroyer-desc = Спавнит двухуровневый тестовый эсминец Республики (космические турели RAO-400/700) рядом с имперским авианосцем на карте системы.
+cmd-dhrepublicdestroyer-help = Использование: dhrepublicdestroyer [смещениеМ] (по умолчанию 350, диапазон 50–5000). Нужна загруженная карта системы; предпочтительно смещение от авианосца Осады.
+cmd-dhrepublicdestroyer-done = Заспавнен {$name} в ({$x}, {$y}) системы {$system}, ~{$offset} м от авианосца/опоры.
+cmd-dhrepublicdestroyer-no-system = Нет карты звёздной системы для спавна эсминца.
+cmd-dhrepublicdestroyer-load-failed = Не удалось загрузить карту эсминца {$path}.

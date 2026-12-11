@@ -2,10 +2,12 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._DarkestHour.Assault;
 using Content.Server._DarkestHour.Carrier;
+using Content.Server._DarkestHour.Levels;
 using Content.Server._DarkestHour.Shuttles.Rift;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.HeavyGuns;
+using Content.Shared._DarkestHour.Levels;
 using Content.Shared._DarkestHour.Shuttles.Rift;
 using Content.Shared._DarkestHour.Vehicles;
 using Content.Shared.Atmos;
@@ -46,6 +48,9 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private DHHeavyGunSystem _heavyGuns = default!;
     [Dependency] private DHLandingSystem _landing = default!;
+    [Dependency] private DHZLadderSystem _ladders = default!;
+    [Dependency] private DHZTransitSystem _zTransit = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private Robust.Shared.EntitySerialization.Systems.MapLoaderSystem _loader = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -59,7 +64,10 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
 
     private static readonly TimeSpan UiInterval = TimeSpan.FromSeconds(0.5);
+    private static readonly TimeSpan AccessLinkInterval = TimeSpan.FromSeconds(1);
+    private const float AccessLadderRange = 2.25f;
     private TimeSpan _nextUi;
+    private TimeSpan _nextAccessLink;
 
     public override void Initialize()
     {
@@ -72,6 +80,9 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
         SubscribeLocalEvent<DHSpaceTurretComponent, ExaminedEvent>(OnTurretExamined);
 
         SubscribeLocalEvent<DHSpaceTurretHatchComponent, InteractHandEvent>(OnHatchInteract);
+        SubscribeLocalEvent<DHSpaceTurretHatchComponent, ExaminedEvent>(OnHatchExamined);
+        SubscribeLocalEvent<DHSpaceTurretLadderComponent, DHZLadderDoAfterEvent>(OnTurretLadderDoAfter,
+            before: [typeof(DHZLadderSystem)]);
 
         SubscribeLocalEvent<DHSpaceTurretAmmoCrateComponent, ComponentInit>(OnAmmoInit);
         SubscribeLocalEvent<DHSpaceTurretAmmoCrateComponent, InteractUsingEvent>(OnAmmoInteractUsing);
@@ -108,6 +119,21 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             Slew((uid, comp), frameTime);
         }
 
+        if (now >= _nextAccessLink)
+        {
+            _nextAccessLink = now + AccessLinkInterval;
+            var access = EntityQueryEnumerator<DHSpaceTurretComponent>();
+            while (access.MoveNext(out var uid, out var comp))
+            {
+                if (comp.HullLadder == null || comp.ExteriorLadder == null ||
+                    TerminatingOrDeleted(comp.HullLadder.Value) ||
+                    TerminatingOrDeleted(comp.ExteriorLadder.Value))
+                {
+                    LinkAccess((uid, comp));
+                }
+            }
+        }
+
         if (now < _nextUi)
             return;
 
@@ -133,6 +159,7 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
     private void OnMapInit(Entity<DHSpaceTurretComponent> ent, ref MapInitEvent args)
     {
         CreateInterior(ent);
+        LinkAccess(ent);
     }
 
     private void CreateInterior(Entity<DHSpaceTurretComponent> ent)
@@ -196,7 +223,15 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             if (TryComp<DHSpaceTurretHatchComponent>(uid, out var hatch))
             {
                 hatch.Turret = ent;
-                hatch.Exit = true;
+                // Legacy YAML `exit: true/false` → Destination, if still present.
+                if (hatch.Exit is { } legacyExit)
+                {
+                    hatch.Destination = legacyExit
+                        ? DHSpaceTurretHatchDestination.Exterior
+                        : DHSpaceTurretHatchDestination.Enter;
+                    hatch.Exit = null;
+                }
+
                 Dirty(uid, hatch);
             }
 
@@ -286,6 +321,65 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
 
     #region Вход / выход
 
+    /// <summary>
+    /// Привязывает лестницы у башни: подъём/спуск по ним ведёт в интерьер;
+    /// люки интерьера выводят к корпусной или крышевой лестнице.
+    /// </summary>
+    private void LinkAccess(Entity<DHSpaceTurretComponent> ent)
+    {
+        var exterior = FindNearestLadder(ent) ?? ent.Comp.ExteriorLadder;
+        if (exterior is not { } roof || TerminatingOrDeleted(roof))
+            return;
+
+        BindLadder(roof, ent);
+        ent.Comp.ExteriorLadder = roof;
+
+        if (_ladders.Neighbour(roof, -1) is { } hull && !TerminatingOrDeleted(hull))
+        {
+            BindLadder(hull, ent);
+            ent.Comp.HullLadder = hull;
+        }
+        else if (ent.Comp.HullLadder is { } existingHull && !TerminatingOrDeleted(existingHull))
+        {
+            BindLadder(existingHull, ent);
+        }
+    }
+
+    private void BindLadder(EntityUid ladder, EntityUid turret)
+    {
+        var access = EnsureComp<DHSpaceTurretLadderComponent>(ladder);
+        access.Turret = turret;
+        Dirty(ladder, access);
+    }
+
+    private EntityUid? FindNearestLadder(Entity<DHSpaceTurretComponent> ent)
+    {
+        var xform = Transform(ent);
+        var rotation = _transform.GetWorldRotation(xform);
+        var exitWorld = _transform.GetWorldPosition(xform) + rotation.RotateVec(ent.Comp.ExitOffset);
+        if (xform.MapUid == null)
+            return null;
+
+        var mapId = _transform.GetMapId(ent.Owner);
+        EntityUid? best = null;
+        var bestDist = float.MaxValue;
+        foreach (var origin in new[] { exitWorld, _transform.GetWorldPosition(xform) })
+        {
+            foreach (var ladder in _lookup.GetEntitiesInRange<DHZLadderComponent>(
+                         new MapCoordinates(origin, mapId), AccessLadderRange,
+                         LookupFlags.Static | LookupFlags.Sundries | LookupFlags.Approximate))
+            {
+                var dist = ( _transform.GetWorldPosition(ladder.Owner) - exitWorld).LengthSquared();
+                if (dist >= bestDist)
+                    continue;
+                bestDist = dist;
+                best = ladder.Owner;
+            }
+        }
+
+        return best;
+    }
+
     private void OnTurretInteract(Entity<DHSpaceTurretComponent> ent, ref InteractHandEvent args)
     {
         if (args.Handled || ent.Comp.InteriorGrid == null)
@@ -311,16 +405,99 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
         MoveWithPulled(args.User, new EntityCoordinates(grid, ent.Comp.InteriorEntry));
     }
 
+    private void OnTurretLadderDoAfter(Entity<DHSpaceTurretLadderComponent> ent, ref DHZLadderDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled)
+            return;
+
+        if (ent.Comp.Turret is not { } turret ||
+            !TryComp<DHSpaceTurretComponent>(turret, out var turComp) ||
+            turComp.InteriorGrid is not { } grid)
+        {
+            return;
+        }
+
+        args.Handled = true;
+
+        if (TryComp<DHZViewerComponent>(args.User, out var viewer))
+            _zTransit.StopViewing((args.User, viewer), false);
+
+        _popup.PopupEntity(Loc.GetString("dh-space-turret-entering", ("turret", turret)), ent, args.User);
+        MoveWithPulled(args.User, new EntityCoordinates(grid, turComp.InteriorEntry));
+    }
+
     private void OnHatchInteract(Entity<DHSpaceTurretHatchComponent> ent, ref InteractHandEvent args)
     {
         if (args.Handled || ent.Comp.Turret is not { } turret || !TryComp<DHSpaceTurretComponent>(turret, out var comp))
             return;
 
+        // Resolve legacy exit flag if still set on a live entity.
+        var destination = ent.Comp.Destination;
+        if (ent.Comp.Exit is { } legacyExit)
+            destination = legacyExit ? DHSpaceTurretHatchDestination.Exterior : DHSpaceTurretHatchDestination.Enter;
+
         args.Handled = true;
-        if (ent.Comp.Exit)
-            MoveWithPulled(args.User, ExitCoordinates((turret, comp)));
-        else if (comp.InteriorGrid is { } grid)
-            MoveWithPulled(args.User, new EntityCoordinates(grid, comp.InteriorEntry));
+        switch (destination)
+        {
+            case DHSpaceTurretHatchDestination.Enter:
+                if (comp.InteriorGrid is { } grid)
+                    MoveWithPulled(args.User, new EntityCoordinates(grid, comp.InteriorEntry));
+                break;
+
+            case DHSpaceTurretHatchDestination.Hull:
+                if (ResolveExitLadder((turret, comp), hull: true) is { } hullCoords)
+                {
+                    _popup.PopupEntity(Loc.GetString("dh-space-turret-exit-hull"), ent, args.User);
+                    MoveWithPulled(args.User, hullCoords);
+                }
+                else
+                {
+                    _popup.PopupEntity(Loc.GetString("dh-space-turret-exit-blocked"), ent, args.User);
+                }
+
+                break;
+
+            case DHSpaceTurretHatchDestination.Exterior:
+            default:
+                if (ResolveExitLadder((turret, comp), hull: false) is { } exteriorCoords)
+                {
+                    _popup.PopupEntity(Loc.GetString("dh-space-turret-exit-exterior"), ent, args.User);
+                    MoveWithPulled(args.User, exteriorCoords);
+                }
+                else
+                {
+                    MoveWithPulled(args.User, ExitCoordinates((turret, comp)));
+                }
+
+                break;
+        }
+    }
+
+    private void OnHatchExamined(Entity<DHSpaceTurretHatchComponent> ent, ref ExaminedEvent args)
+    {
+        var destination = ent.Comp.Destination;
+        if (ent.Comp.Exit is { } legacyExit)
+            destination = legacyExit ? DHSpaceTurretHatchDestination.Exterior : DHSpaceTurretHatchDestination.Enter;
+
+        var key = destination switch
+        {
+            DHSpaceTurretHatchDestination.Hull => "dh-space-turret-hatch-examine-hull",
+            DHSpaceTurretHatchDestination.Enter => "dh-space-turret-hatch-examine-enter",
+            _ => "dh-space-turret-hatch-examine-exterior",
+        };
+        args.PushMarkup(Loc.GetString(key));
+    }
+
+    private EntityCoordinates? ResolveExitLadder(Entity<DHSpaceTurretComponent> turret, bool hull)
+    {
+        if (turret.Comp.HullLadder == null || turret.Comp.ExteriorLadder == null)
+            LinkAccess(turret);
+
+        var ladder = hull ? turret.Comp.HullLadder : turret.Comp.ExteriorLadder;
+        if (ladder is not { } uid || TerminatingOrDeleted(uid))
+            return null;
+
+        return _transform.GetMoverCoordinates(uid);
     }
 
     private EntityCoordinates ExitCoordinates(Entity<DHSpaceTurretComponent> turret)

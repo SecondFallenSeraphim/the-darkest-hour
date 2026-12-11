@@ -141,6 +141,14 @@ public sealed partial class DHSpaceTurretComponent : Component
     [ViewVariables]
     public Vector2 InteriorEntry;
 
+    /// <summary>Лестница на вакуумной крыше у башни — выход в космос и вход снаружи.</summary>
+    [ViewVariables]
+    public EntityUid? ExteriorLadder;
+
+    /// <summary>Парная лестница в герметичном корпусе — выход вниз в корабль.</summary>
+    [ViewVariables]
+    public EntityUid? HullLadder;
+
     [ViewVariables]
     public EntityUid? AmmoCrate;
 
@@ -159,16 +167,42 @@ public sealed partial class DHSpaceTurretInteriorComponent : Component
     public EntityUid Turret;
 }
 
-/// <summary>Люк / лестница: выход из башни или вход снаружи.</summary>
+/// <summary>Куда ведёт люк космической турели.</summary>
+[Serializable, NetSerializable]
+public enum DHSpaceTurretHatchDestination : byte
+{
+    /// <summary>Вход снаружи в интерьер (если люк стоит снаружи).</summary>
+    Enter = 0,
+
+    /// <summary>Выход в герметичный корпус (к лестнице внизу).</summary>
+    Hull = 1,
+
+    /// <summary>Выход на вакуумную крышу / в космос у башни.</summary>
+    Exterior = 2,
+}
+
+/// <summary>Люк: вход в башню или выход в корпус / на крышу.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class DHSpaceTurretHatchComponent : Component
 {
     [DataField, AutoNetworkedField]
     public EntityUid? Turret;
 
-    /// <summary>true — люк в интерьере (выход); false — лестница снаружи (вход).</summary>
-    [DataField]
-    public bool Exit;
+    /// <summary>Куда телепортирует люк при клике.</summary>
+    [DataField, AutoNetworkedField]
+    public DHSpaceTurretHatchDestination Destination = DHSpaceTurretHatchDestination.Exterior;
+
+    /// <summary>Устарело: true ≡ Exterior, false ≡ Enter. Читается только если Destination не задан явно в YAML через legacy.</summary>
+    [DataField("exit")]
+    public bool? Exit;
+}
+
+/// <summary>Лестница у космической турели: подъём/спуск ведёт в интерьер башни, а не на соседний Z.</summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class DHSpaceTurretLadderComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public EntityUid? Turret;
 }
 
 /// <summary>Ящик БК турели: сюда кладут снаряды калибра башни.</summary>

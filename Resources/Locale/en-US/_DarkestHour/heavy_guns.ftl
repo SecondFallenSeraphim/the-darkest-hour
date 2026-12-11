@@ -168,3 +168,9 @@ cmd-dhmapshell-help = Usage: dhmapshell [seconds] (default 20, max 600). Stand o
 cmd-dhmapshell-done = System-map shell #{$id} in flight for {$seconds}s ({$system}). Open rift nav to see the trail.
 cmd-dhmapshell-no-system = No star-system map available to aim from.
 cmd-dhmapshell-no-body = Star system has no celestial body to aim at.
+
+cmd-dhrepublicdestroyer-desc = Spawns the two-level Republic test destroyer (RAO-400/700 space turrets) near the Imperial carrier on the star-system map.
+cmd-dhrepublicdestroyer-help = Usage: dhrepublicdestroyer [offsetMeters] (default 350, range 50–5000). Needs a loaded star-system map; prefers offset from the Assault carrier.
+cmd-dhrepublicdestroyer-done = Spawned {$name} at ({$x}, {$y}) in {$system}, ~{$offset} m from the carrier/reference.
+cmd-dhrepublicdestroyer-no-system = No star-system map available to spawn the destroyer.
+cmd-dhrepublicdestroyer-load-failed = Failed to load destroyer map {$path}.

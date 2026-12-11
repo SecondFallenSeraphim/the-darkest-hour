@@ -1,7 +1,13 @@
 ## Carrier space turrets (Siege S3)
 
 dh-space-turret-entering = You climb the ladder into {THE($turret)}...
-dh-space-turret-examine = [color=yellow]{$caliber} mm ×{$barrels}[/color]. Traverse {$traverse}°, elevation {$elevation}°. Ready shells in the crate: {$ammo}.
+dh-space-turret-exit-hull = You climb down into the ship...
+dh-space-turret-exit-exterior = You climb out onto the exterior...
+dh-space-turret-exit-blocked = The hatch is blocked.
+dh-space-turret-hatch-examine-hull = Leads [color=cyan]down into the pressurized hull[/color].
+dh-space-turret-hatch-examine-exterior = Leads [color=yellow]out onto the vacuum roof / exterior[/color].
+dh-space-turret-hatch-examine-enter = Leads [color=green]into the turret[/color].
+dh-space-turret-examine = [color=yellow]{$caliber} mm ×{$barrels}[/color]. Traverse {$traverse}°, elevation {$elevation}°. Ready shells in the crate: {$ammo}. Climb the Z-ladder into the turret; use the hull hatch or exterior hatch to leave.
 dh-space-turret-wrong-caliber = This crate takes {$caliber} mm shells.
 dh-space-turret-ammo-full = The ammunition crate is full.
 dh-space-turret-ammo-loaded = Shell loaded into the turret crate.
