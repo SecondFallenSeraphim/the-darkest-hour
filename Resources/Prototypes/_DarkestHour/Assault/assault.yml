@@ -546,7 +546,7 @@
 - type: startingGear
   id: DHCarrierCrewGearBase
   equipment:
-    jumpsuit: DHImperialClothingUniformFatigues
+    jumpsuit: DHImperialClothingUniformField
     back: DHImperialClothingBackpack
     ears: ClothingHeadsetAltSyndicate
     gloves: DHImperialClothingHandsGlovesCombat

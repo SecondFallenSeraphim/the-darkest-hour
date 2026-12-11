@@ -1,0 +1,38 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Resprite/recolour of RMC14/CMU Marine standard jungle uniform for The Darkest Hour Imperial Marine field fatigues (white/black/yellow). Source: cmss13 (https://github.com/cmss13-devs/cmss13) via RMC14.",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "equipped-INNERCLOTHING",
+            "directions": 4
+        },
+        {
+            "name": "sleeves-equipped-INNERCLOTHING",
+            "directions": 4
+        },
+        {
+            "name": "sleeveless-equipped-INNERCLOTHING",
+            "directions": 4
+        },
+        {
+            "name": "jacket-equipped-INNERCLOTHING",
+            "directions": 4
+        },
+        {
+            "name": "inhand-left",
+            "directions": 4
+        },
+        {
+            "name": "inhand-right",
+            "directions": 4
+        },
+        {
+            "name": "icon"
+        }
+    ]
+}

@@ -729,8 +729,18 @@ public sealed partial class DHZTransitSystem : EntitySystem
         gravity.Inherent = true;
         Dirty(map, gravity);
 
+        // Космос / небо / map-atmo — с земли на каждый +Z (палубы авианосца, воздух, этажи), не только на L0.
         if (TryComp<Content.Shared.Atmos.Components.MapAtmosphereComponent>(ground, out var air))
             _atmos.SetMapAtmosphere(map, air.Space, new Content.Shared.Atmos.GasMixture(air.Mixture));
+
+        // Параллакс только над землёй: под землёй звёзды/небо не нужны (сквозь пустоту — нижние уровни / темнота).
+        if (level > 0 &&
+            TryComp<Content.Shared.Parallax.ParallaxComponent>(ground, out var groundParallax))
+        {
+            var parallax = EnsureComp<Content.Shared.Parallax.ParallaxComponent>(map);
+            parallax.Parallax = groundParallax.Parallax;
+            Dirty(map, parallax);
+        }
 
         var light = EnsureComp<MapLightComponent>(map);
         light.AmbientLightColor = level < 0

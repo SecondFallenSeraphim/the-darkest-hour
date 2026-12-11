@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "Modified by Sigma Draconis from cmss13 sprites at https://github.com/cmss13-devs/cmss13/blob/06d35efb20e830eacc57d3c77fea047dadbcdee3/icons/mob/humans/onmob/suit_1.dmi, https://github.com/cmss13-devs/cmss13/blob/06d35efb20e830eacc57d3c77fea047dadbcdee3/icons/obj/items/clothing/cm_suits.dmi | Recoloured for The Darkest Hour (Tools/_DarkestHour/recolor)",
+    "copyright": "Resprite/recolour of RMC14/cmss13 ASO coat for The Darkest Hour Imperial officer greatcoat/tunic (white/black/yellow). Source: cmss13 (https://github.com/cmss13-devs/cmss13) via RMC14 ASO coat.",
     "size": {
         "x": 32,
         "y": 32

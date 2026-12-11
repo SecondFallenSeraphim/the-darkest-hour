@@ -1,0 +1,18 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Resprite of cmss13/RMC14 Royal light armour for The Darkest Hour Imperial flak vest (contrast shading + yellow rank stripe). Source: cmss13 (https://github.com/cmss13-devs/cmss13) via RMC14; previously recoloured for TDH.",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "icon"
+        },
+        {
+            "name": "equipped-OUTERCLOTHING",
+            "directions": 4
+        }
+    ]
+}

@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared._DarkestHour.CCVar;
 using Content.Shared._DarkestHour.Levels;
+using Content.Shared.Parallax;
 using Robust.Shared.Configuration;
 using Robust.Client.ComponentTrees;
 using Robust.Client.GameObjects;
@@ -76,6 +77,12 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
     public double DebugCacheAgeMilliseconds => HasCachedVisibility
         ? Math.Max(0, (_timing.RealTime - _cachedAt).TotalMilliseconds)
         : 0;
+
+    /// <summary>
+    /// Основной проход поверх уже нарисованных нижних Z: не рисовать параллакс текущего уровня, иначе звёзды/небо
+    /// закрасят look-through. Палубы/крыши со своим <see cref="ParallaxComponent"/> рисуют фон в одиночном проходе.
+    /// </summary>
+    public bool SuppressUpperParallax { get; set; }
 
     public override void Initialize()
     {
@@ -165,6 +172,15 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
         _debugPlannedLowerPasses = passes.Count;
         _debugFog = _cachedFog;
         if (passes.Count == 0 && !_cachedFog)
+        {
+            _debugReason = DHZRenderDebugReason.NoVisibleOpening;
+            return false;
+        }
+
+        // Только «дыра в пустоту» без пола ниже, но у карты свой космос/небо — обычный кадр с параллаксом
+        // (палубы авианосца, атмосфера), а не серая дымка Lost Angeles.
+        if (passes.Count == 0 && _cachedFog &&
+            HasComp<ParallaxComponent>(_map.GetMapOrInvalid(at.MapId)))
         {
             _debugReason = DHZRenderDebugReason.NoVisibleOpening;
             return false;

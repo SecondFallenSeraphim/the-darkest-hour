@@ -52,10 +52,11 @@
   name: Imperial flak vest
   description: An Imperial Marine Corps webbing vest with soft armour panels. Class 1 protection for the torso only.
   components:
+  # Отдельный RSI (не Royal/light): resprite cmss13/RMC Royal light, CC-BY-SA-3.0 (2026-12-11).
   - type: Sprite
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/OuterClothing/Royal/light.rsi # DarkestHour: RMC-вид (2026-11-05)
+    sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_flak.rsi
   - type: Clothing
-    sprite: _DarkestHour/_RMC14/Objects/Clothing/OuterClothing/Royal/light.rsi # DarkestHour: RMC-вид (2026-11-05)
+    sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_flak.rsi
   - type: DHPartArmor
     parts: [ Torso ]
     armorClass: 1

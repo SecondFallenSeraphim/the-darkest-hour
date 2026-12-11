@@ -13,6 +13,7 @@ using Content.Shared.Atmos.Components;
 using Content.Shared.Gravity;
 using Content.Shared.Light.Components;
 using Content.Shared.Maps;
+using Content.Shared.Parallax;
 using Content.Shared.Parallax.Biomes;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
@@ -155,6 +156,11 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         gravity.Inherent = true;
         Dirty(map, gravity);
 
+        // Небо атмосферы на поверхности (и дальше копируется на +Z через CreateEmptyLevel / CreateLevelMap).
+        var parallax = EnsureComp<ParallaxComponent>(map);
+        parallax.Parallax = body.Sky ?? DHLandingSystem.DefaultSky;
+        Dirty(map, parallax);
+
         var light = EnsureComp<MapLightComponent>(map);
         light.AmbientLightColor = body.SurfaceLight;
         Dirty(map, light);
@@ -286,6 +292,14 @@ public sealed partial class DHPlanetBaseSystem : EntitySystem
         }
 
         _atmos.SetMapAtmosphere(mapUid, body.SurfaceGases.Count == 0, new GasMixture(moles, body.SurfaceTemperature));
+
+        // +Z крыши/этажи: то же небо, что у поверхности (не только L0). Подземка — без параллакса.
+        if (!underground)
+        {
+            var parallax = EnsureComp<ParallaxComponent>(mapUid);
+            parallax.Parallax = body.Sky ?? DHLandingSystem.DefaultSky;
+            Dirty(mapUid, parallax);
+        }
 
         var light = EnsureComp<MapLightComponent>(mapUid);
         light.AmbientLightColor = underground ? ent.Comp.UndergroundLight : body.SurfaceLight;

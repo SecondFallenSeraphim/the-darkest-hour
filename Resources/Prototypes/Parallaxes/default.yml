@@ -1,8 +1,9 @@
 - type: parallax
   id: Blank
 
-# DarkestHour: Default / FastSpace use the approved cinematic space plate instead of
-# generated 1px starfield configs (what carriers/ops actually show through Space tiles).
+# DarkestHour: Default / FastSpace use D1 Void Black space_base.png (gloomy seamless starfield)
+# instead of generated 1px starfield configs (what carriers/ops show through Space tiles).
+# DHRiftSpace keeps purple Torn Fabric (rift_*) — do not point it at space_base.
 - type: parallax
   id: Default
   layers:

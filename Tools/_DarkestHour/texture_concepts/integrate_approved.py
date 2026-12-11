@@ -7,8 +7,9 @@ Source plates (Project store, not in git):
 Outputs:
   Resources/Textures/_DarkestHour/Effects/rastar_spores.rsi/
   Resources/Textures/_DarkestHour/Rastar/spore_cloud.rsi/smoke.png
-  Resources/Textures/_DarkestHour/Parallaxes/rift_*.png
+  Resources/Textures/_DarkestHour/Parallaxes/space_base.png
   Resources/Textures/_DarkestHour/Parallaxes/sky_desert_*.png
+  (DHRiftSpace rift_* layers are separate — not rewritten here)
 
 Run from repo root (Pillow + numpy required):
   python3 Tools/_DarkestHour/texture_concepts/integrate_approved.py \\
@@ -140,39 +141,10 @@ def build_spore(approved: Path) -> None:
 def build_space(approved: Path) -> None:
     PARA.mkdir(parents=True, exist_ok=True)
     space_full = Image.open(approved / "space-approved.png").convert("RGB")
-    # Default / FastSpace / DHRiftSpace base (carrier + ops view).
+    # Default / FastSpace only — DHRiftSpace uses its own purple Torn Fabric layers
+    # (rift_base / rift_streaks_* / rift_tears); do not overwrite those here.
     space_full.save(PARA / "space_base.png", "PNG", optimize=True)
-    space_full.resize((512, 512), Image.Resampling.LANCZOS).save(PARA / "rift_base.png", "PNG", optimize=True)
-
-    rng = np.random.default_rng(2741)
-
-    def noise(size, power, stretch=(1.0, 1.0)):
-        h, w = size
-        fy = np.fft.fftfreq(h)[:, None] * stretch[1]
-        fx = np.fft.fftfreq(w)[None, :] * stretch[0]
-        f = np.sqrt(fx * fx + fy * fy)
-        f[0, 0] = 1.0
-        spectrum = (rng.normal(size=(h, w)) + 1j * rng.normal(size=(h, w))) / f ** power
-        spectrum[0, 0] = 0
-        n = np.real(np.fft.ifft2(spectrum))
-        n -= n.min()
-        return n / n.max()
-
-    def streaks(name, density, length, color, alpha_max):
-        size = (1024, 512)
-        n = noise(size, 1.0, stretch=(1.0, length))
-        n2 = noise(size, 0.8, stretch=(1.0, length * 0.5))
-        v = n * 0.7 + n2 * 0.3
-        q = np.percentile(v, 100 * (1 - density))
-        m = np.clip((v - q) / (v.max() - q), 0, 1) ** 1.4
-        rgba = np.zeros(size + (4,))
-        rgba[..., :3] = np.array(color)[None, None, :] * (0.6 + 0.4 * m[..., None])
-        rgba[..., 3] = m * alpha_max
-        Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA").save(PARA / name, "PNG", optimize=True)
-
-    streaks("rift_streaks_far.png", 0.18, 10.0, (170, 200, 235), 140)
-    streaks("rift_streaks_near.png", 0.10, 18.0, (220, 230, 245), 180)
-    print("space parallax OK")
+    print("space parallax OK (Default/FastSpace); rift layers left unchanged")
 
 
 def build_atmo(approved: Path) -> None:
@@ -196,7 +168,7 @@ def write_attributions() -> None:
     (PARA / "attributions.yml").write_text(
         """- files: ["space_base.png"]
   license: "CC-BY-SA-3.0"
-  copyright: "The Darkest Hour — default/carrier space parallax from approved concept (media/texture-concepts/approved/space-approved.png)"
+  copyright: "The Darkest Hour — default/carrier space parallax D1 Void Black (media/texture-concepts/space-dark/d01-void-black.png → approved/space-approved.png)"
   source: "https://github.com/Fallen-Seraphim/the-darkest-hour"
 
 - files: ["sky_desert_base.png", "sky_desert_clouds_far.png", "sky_desert_clouds_near.png"]
@@ -204,9 +176,9 @@ def write_attributions() -> None:
   copyright: "The Darkest Hour — sky/atmosphere from approved concept (media/texture-concepts/approved/atmo-approved.png); cloud layers derived from Tools/_DarkestHour/sky/build.py"
   source: "https://github.com/Fallen-Seraphim/the-darkest-hour"
 
-- files: ["rift_base.png", "rift_streaks_far.png", "rift_streaks_near.png"]
+- files: ["rift_base.png", "rift_streaks_far.png", "rift_streaks_near.png", "rift_tears.png"]
   license: "CC-BY-SA-3.0"
-  copyright: "The Darkest Hour — space/rift parallax from approved concept (media/texture-concepts/approved/space-approved.png); streak layers regenerated for cool star trails"
+  copyright: "The Darkest Hour — DHRiftSpace purple Torn Fabric (P02) from media/texture-concepts/rift/rift-p02-torn-fabric-*; gamma from Tools/_DarkestHour/rift_space/build.py"
   source: "https://github.com/Fallen-Seraphim/the-darkest-hour"
 """
     )
