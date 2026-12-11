@@ -4,6 +4,7 @@ using Content.Server._DarkestHour.Assault;
 using Content.Server._DarkestHour.Carrier;
 using Content.Server._DarkestHour.Levels;
 using Content.Server._DarkestHour.Shuttles.Rift;
+using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Aviation;
@@ -204,10 +205,8 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             BuildBox(grid, layout);
         }
 
-        var gridAtmos = EnsureComp<GridAtmosphereComponent>(grid.Owner);
-        EnsureComp<GasTileOverlayComponent>(grid.Owner);
-        _atmos.RebuildGridAtmosphere((grid.Owner, gridAtmos, grid.Comp));
-
+        // Spawn airtight hatches / wallmounts BEFORE filling air — RebuildGridAtmosphere
+        // samples anchored Airtight on each tile; early rebuild left viewport holes as vents.
         foreach (var entry in layout.Entities)
         {
             if (!_proto.HasIndex(entry.Proto))
@@ -221,6 +220,12 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
             if (entry.Rot != 0f)
                 _transform.SetLocalRotation(uid, Angle.FromDegrees(entry.Rot));
         }
+
+        SealPerimeter(grid, layout);
+
+        var gridAtmos = EnsureComp<GridAtmosphereComponent>(grid.Owner);
+        EnsureComp<GasTileOverlayComponent>(grid.Owner);
+        _atmos.RebuildGridAtmosphere((grid.Owner, gridAtmos, grid.Comp));
 
         var children = Transform(grid.Owner).ChildEnumerator;
         while (children.MoveNext(out var uid))
@@ -283,6 +288,8 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
 
     private void BuildBox(Entity<MapGridComponent> grid, DHVehicleInteriorPrototype layout)
     {
+        // Floor only on the cabin footprint. Perimeter wall tiles still get floor under the
+        // wall entity (SS14 standard); no floor is placed outside Size.
         var floor = new Tile(((ContentTileDefinition) _tileDef[layout.Floor]).TileId);
         var tiles = new List<(Vector2i, Tile)>();
         for (var x = 0; x < layout.Size.X; x++)
@@ -293,6 +300,8 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
 
         _map.SetTiles(grid.Owner, grid.Comp, tiles);
 
+        // Wall-replacing entities (hatches without onWall) skip the plastitanium wall.
+        // Wallmounts (onWall) keep the airtight wall underneath.
         var occupied = new HashSet<Vector2i>();
         foreach (var entry in layout.Entities)
         {
@@ -309,6 +318,43 @@ public sealed partial class DHSpaceTurretSystem : EntitySystem
                 {
                     Spawn(layout.Wall, new EntityCoordinates(grid.Owner, x + 0.5f, y + 0.5f));
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Any perimeter tile without an airtight entity gets a wall. Catches layout mistakes
+    /// (e.g. non-airtight viewport replacing a wall) so the cabin cannot vent to map space.
+    /// </summary>
+    private void SealPerimeter(Entity<MapGridComponent> grid, DHVehicleInteriorPrototype layout)
+    {
+        if (layout.Size.X <= 0 || layout.Size.Y <= 0)
+            return;
+
+        for (var x = 0; x < layout.Size.X; x++)
+        {
+            for (var y = 0; y < layout.Size.Y; y++)
+            {
+                if (x != 0 && y != 0 && x != layout.Size.X - 1 && y != layout.Size.Y - 1)
+                    continue;
+
+                var indices = new Vector2i(x, y);
+                var sealedTile = false;
+                foreach (var uid in _map.GetAnchoredEntities(grid.Owner, grid.Comp, indices))
+                {
+                    if (HasComp<AirtightComponent>(uid))
+                    {
+                        sealedTile = true;
+                        break;
+                    }
+                }
+
+                if (sealedTile)
+                    continue;
+
+                Log.Warning(
+                    $"Space turret interior {layout.ID}: perimeter {indices} lacked Airtight; spawning {layout.Wall}");
+                Spawn(layout.Wall, new EntityCoordinates(grid.Owner, x + 0.5f, y + 0.5f));
             }
         }
     }
