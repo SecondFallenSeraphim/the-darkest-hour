@@ -1,0 +1,22 @@
+# In-world celestial disks (Monolith-style planets in space). Spawned on star-system maps at body centers.
+# Large disks are drawn by DHCelestialWorldOverlaySystem; this entity anchors BodyId + wires the RSI.
+# Sprite stays invisible in play (overlay owns the km-scale plate); enable for editor previews.
+
+- type: entity
+  id: DHCelestialBodyVisual
+  name: celestial body
+  description: A star-system body drawn in space.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: Sprite
+    visible: false
+    noRot: true
+    shader: unshaded
+    drawdepth: LowFloors
+    sprite: _DarkestHour/Effects/celestial_bodies.rsi
+    state: planet
+  - type: DHCelestialVisual
+  - type: Tag
+    tags:
+    - HideContextMenu

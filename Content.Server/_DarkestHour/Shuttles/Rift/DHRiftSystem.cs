@@ -35,6 +35,7 @@ namespace Content.Server._DarkestHour.Shuttles.Rift;
 public sealed partial class DHRiftSystem : EntitySystem
 {
     [Dependency] private DHCarrierDecksSystem _carrierDecks = default!;
+    [Dependency] private DHCelestialSystem _celestial = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private DHDoseSystem _dose = default!;
     [Dependency] private LightningSystem _lightning = default!;
@@ -84,8 +85,11 @@ public sealed partial class DHRiftSystem : EntitySystem
 
             var mapUid = _map.CreateMap(out _);
             _meta.SetEntityName(mapUid, Loc.GetString(system.Name));
-            EnsureComp<DHStarSystemMapComponent>(mapUid).System = system.ID;
+            var starMap = EnsureComp<DHStarSystemMapComponent>(mapUid);
+            starMap.System = system.ID;
             EnsureComp<FTLDestinationComponent>(mapUid);
+            // Monolith-style in-world planet disks: markers + Default parallax for the empty system map.
+            _celestial.EnsureBodyVisuals(mapUid, starMap);
         }
 
         _shuttleConsole.RefreshShuttleConsoles();

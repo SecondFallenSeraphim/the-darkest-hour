@@ -4,12 +4,13 @@ using Content.Shared.Parallax.Biomes;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Utility;
 
 namespace Content.Shared._DarkestHour.Shuttles.Rift;
 
-// Небесные тела звёздной системы (этап 5). Тела — не сущности, а данные прототипа системы: карта несёт только id
-// системы и начало отсчёта, клиент рисует тела по прототипу. Тела неподвижны; орбиты рисуются линиями вокруг
-// родительского тела. Огромные тела не загружаются гридами: долететь до поверхности нельзя (сажает посадочная
+// Небесные тела звёздной системы (этап 5). Тела — данные прототипа системы: карта несёт id системы и начало
+// отсчёта. Физика/навигация читают прототип; визуалы — крупные спрайты в космосе (оверлей + маркеры) на
+// Origin + Position. Огромные тела не загружаются гридами: долететь до поверхности нельзя (посадочная
 // консоль), у звезды и газовых гигантов — радиация, в верхние слои гигантов можно нырнуть за газом.
 
 [Serializable, NetSerializable]
@@ -47,6 +48,20 @@ public sealed partial class DHCelestialBody
 
     [DataField]
     public Color Color = Color.Gray;
+
+    /// <summary>
+    /// Спрайт диска тела в космосе (Monolith-стиль: простая планета за бортом). Пусто — состояние RSI по
+    /// <see cref="Kind"/> из celestial_bodies.rsi.
+    /// </summary>
+    [DataField]
+    public SpriteSpecifier? Sprite;
+
+    /// <summary>
+    /// Видимый радиус спрайта в метрах. Пусто — <see cref="Radius"/> (настоящий размер тела). Для крошечных
+    /// лун можно чуть увеличить, чтобы диск читался с орбиты.
+    /// </summary>
+    [DataField]
+    public float? VisualRadius;
 
     /// <summary>Тело, вокруг которого рисуется орбита. Нет — орбиты нет.</summary>
     [DataField]
@@ -130,6 +145,35 @@ public sealed partial class DHCelestialBody
 
 public static class DHCelestial
 {
+    /// <summary>RSI дисков тел в космосе (звезда / гигант / планета / луна).</summary>
+    public static readonly ResPath BodiesRsi = new("/Textures/_DarkestHour/Effects/celestial_bodies.rsi");
+
+    /// <summary>
+    /// Доля радиуса диска внутри квадратной текстуры (см. Tools/_DarkestHour/celestial_bodies/build.py).
+    /// Нужна, чтобы спрайт совпал с физическим <see cref="DHCelestialBody.Radius"/>.
+    /// </summary>
+    public const float SpriteDiskRadiusFraction = 0.42f;
+
+    public static float EffectiveVisualRadius(DHCelestialBody body)
+    {
+        return body.VisualRadius ?? body.Radius;
+    }
+
+    public static SpriteSpecifier SpriteFor(DHCelestialBody body)
+    {
+        if (body.Sprite != null)
+            return body.Sprite;
+
+        var state = body.Kind switch
+        {
+            DHCelestialKind.Star => "star",
+            DHCelestialKind.GasGiant => "gas_giant",
+            DHCelestialKind.Moon => "moon",
+            _ => "planet",
+        };
+        return new SpriteSpecifier.Rsi(BodiesRsi, state);
+    }
+
     /// <summary>
     /// Мощность радиации тела в точке на расстоянии <paramref name="distance"/> от центра, рад/с: излучение тела,
     /// спадающее с высотой, плюс радиационный пояс магнитосферы. В облаках гиганта атмосфера экранирует —
@@ -218,6 +262,20 @@ public static class DHCelestial
 
         return meters < 10000f ? $"{meters:0} m" : $"{meters / 1000f:0.0} km";
     }
+}
+
+/// <summary>
+/// Маркер визуала небесного тела на карте звёздной системы: крупный диск в космосе у Origin+Position.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class DHCelestialVisualComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public string BodyId = string.Empty;
+
+    /// <summary>Радиус непрозрачного диска, м (для оверлея / сверки со спрайтом).</summary>
+    [DataField, AutoNetworkedField]
+    public float VisualRadius;
 }
 
 /// <summary>

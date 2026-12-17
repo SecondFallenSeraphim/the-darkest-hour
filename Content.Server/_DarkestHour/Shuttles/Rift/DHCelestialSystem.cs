@@ -7,6 +7,7 @@ using Content.Shared.Parallax;
 using Content.Shared.Popups;
 using Content.Server.Radiation.Components;
 using Content.Server.Shuttles.Components;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -28,11 +29,13 @@ public sealed partial class DHHomeStarSystemComponent : Component
 
 /// <summary>
 /// Небесные тела на картах звёздных систем: привязка домашней системы к карте станции, радиация звезды и газовых
-/// гигантов, выталкивание кораблей из недр тел (садиться — только через посадочную консоль).
+/// гигантов, выталкивание кораблей из недр тел (садиться — только через посадочную консоль), маркеры визуалов
+/// планет в космосе (оверлей рисует диски по прототипу).
 /// </summary>
 public sealed partial class DHCelestialSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -41,6 +44,7 @@ public sealed partial class DHCelestialSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
 
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(1);
+    private static readonly EntProtoId VisualProto = "DHCelestialBodyVisual";
 
     /// <summary>Скорость, с которой тело выталкивает корабль из своих недр, м/с.</summary>
     private const float RepelSpeed = 12f;
@@ -52,6 +56,8 @@ public sealed partial class DHCelestialSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<DHHomeStarSystemComponent, StationPostInitEvent>(OnStationPostInit);
+        SubscribeLocalEvent<DHStarSystemMapComponent, MapInitEvent>(OnStarMapInit);
+        SubscribeLocalEvent<DHStarSystemMapComponent, ComponentStartup>(OnStarMapStartup);
     }
 
     private void OnStationPostInit(Entity<DHHomeStarSystemComponent> ent, ref StationPostInitEvent args)
@@ -87,7 +93,79 @@ public sealed partial class DHCelestialSystem : EntitySystem
             Dirty(mapUid.Value, parallax);
         }
 
+        EnsureBodyVisuals(mapUid.Value, comp);
         return mapUid;
+    }
+
+    private void OnStarMapInit(Entity<DHStarSystemMapComponent> ent, ref MapInitEvent args)
+    {
+        EnsureBodyVisuals(ent.Owner, ent.Comp);
+    }
+
+    private void OnStarMapStartup(Entity<DHStarSystemMapComponent> ent, ref ComponentStartup args)
+    {
+        EnsureBodyVisuals(ent.Owner, ent.Comp);
+    }
+
+    /// <summary>
+    /// Маркеры небесных тел на карте системы: клиентский оверлей рисует диски по прототипу; сущности держат
+    /// BodyId и RSI (невидимый спрайт) у Origin + Position.
+    /// </summary>
+    public void EnsureBodyVisuals(EntityUid mapUid, DHStarSystemMapComponent map)
+    {
+        if (map.System == null || !_proto.TryIndex(map.System.Value, out var system))
+            return;
+
+        // Default space plate on rift-created system maps too (not only home bind).
+        var parallax = EnsureComp<ParallaxComponent>(mapUid);
+        if (parallax.Parallax != "Default")
+        {
+            parallax.Parallax = "Default";
+            Dirty(mapUid, parallax);
+        }
+
+        if (!TryComp<MapComponent>(mapUid, out var mapComp))
+            return;
+
+        var mapId = mapComp.MapId;
+        var existing = new HashSet<string>();
+        var visuals = EntityQueryEnumerator<DHCelestialVisualComponent, TransformComponent>();
+        while (visuals.MoveNext(out var uid, out var visual, out var xform))
+        {
+            if (xform.MapID != mapId)
+                continue;
+
+            existing.Add(visual.BodyId);
+            // Keep marker parked on the body center if origin/proto moved.
+            foreach (var body in system.Bodies)
+            {
+                if (body.Id != visual.BodyId)
+                    continue;
+
+                var target = map.Origin + body.Position;
+                if ((_transform.GetWorldPosition(xform) - target).LengthSquared() > 0.25f)
+                    _transform.SetWorldPosition(uid, target);
+
+                visual.VisualRadius = DHCelestial.EffectiveVisualRadius(body);
+                Dirty(uid, visual);
+                break;
+            }
+        }
+
+        foreach (var body in system.Bodies)
+        {
+            if (existing.Contains(body.Id))
+                continue;
+
+            var coords = new MapCoordinates(map.Origin + body.Position, mapId);
+            var uid = Spawn(VisualProto, coords);
+            _meta.SetEntityName(uid, Loc.GetString(body.Name));
+
+            var visual = EnsureComp<DHCelestialVisualComponent>(uid);
+            visual.BodyId = body.Id;
+            visual.VisualRadius = DHCelestial.EffectiveVisualRadius(body);
+            Dirty(uid, visual);
+        }
     }
 
     /// <summary>

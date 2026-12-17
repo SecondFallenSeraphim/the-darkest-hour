@@ -1,0 +1,4 @@
+- files: ["celestial_bodies.rsi"]
+  license: "CC-BY-SA-3.0"
+  copyright: "The Darkest Hour — Monolith-style in-world celestial disks (Tools/_DarkestHour/celestial_bodies/build.py); concepts under media/space-planets/"
+  source: "https://github.com/SecondFallenSeraphim/the-darkest-hour"
