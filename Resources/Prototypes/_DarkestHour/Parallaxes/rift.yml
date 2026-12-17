@@ -1,6 +1,6 @@
-# Разрывное пространство: purple Torn Fabric (P02) — own base + streaks + energy tears.
-# Carrier/ops maps use Default/FastSpace (space_base.png); rift maps use this only.
-# Concept: media/texture-concepts/rift/rift-p02-torn-fabric-*.png
+# Разрывное пространство: R2 Clean Razor Fabric — own base + streaks + energy tears.
+# Carrier/ops maps use Default/FastSpace (space_base.png = D1 Void Black); rift maps use this only.
+# Concept: media/texture-concepts/rift-jump-v2/r2-clean-razor-fabric-* (replaces P02 Torn Fabric).
 - type: parallax
   id: DHRiftSpace
   layers:

@@ -10,5 +10,5 @@
 
 - files: ["rift_base.png", "rift_streaks_far.png", "rift_streaks_near.png", "rift_tears.png"]
   license: "CC-BY-SA-3.0"
-  copyright: "The Darkest Hour — DHRiftSpace purple Torn Fabric (P02) from media/texture-concepts/rift/rift-p02-torn-fabric-*; gamma from Tools/_DarkestHour/rift_space/build.py"
+  copyright: "The Darkest Hour — DHRiftSpace R2 Clean Razor Fabric (rift_base + rift_tears from media/texture-concepts/rift-jump-v2/r2-clean-razor-fabric-*; streaks retained from prior purple parallax stack / Tools/_DarkestHour/rift_space/build.py)"
   source: "https://github.com/Fallen-Seraphim/the-darkest-hour"
