@@ -37,4 +37,15 @@ public sealed class DHCVars
     /// <summary>Через сколько секунд после открытия лобби запускать эти голосования (чтобы игроки успели зайти).</summary>
     public static readonly CVarDef<float> LobbyAutoVoteDelay =
         CVarDef.Create("dh.lobby_auto_vote_delay", 20f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// После Preset/Map в лобби запускать голосование за конфликт Вальдена (VAL-18-E / VAL-7-B / VAL-24-2f),
+    /// если выбран режим Осады (siege total overhaul §8 / §13).
+    /// </summary>
+    public static readonly CVarDef<bool> WaldenConflictVote =
+        CVarDef.Create("dh.walden_conflict_vote", true, CVar.SERVERONLY);
+
+    /// <summary>Длительность голосования за конфликт Вальдена (секунды).</summary>
+    public static readonly CVarDef<float> WaldenConflictVoteTimer =
+        CVarDef.Create("dh.walden_conflict_vote_timer", 45f, CVar.SERVERONLY);
 }

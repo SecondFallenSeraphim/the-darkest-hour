@@ -574,11 +574,14 @@ dh-job-marine-combat-engineer-name = Combat Engineer
 dh-job-abbrev-marine-combat-engineer = CE
 dh-job-marine-combat-engineer-desc = Fortify the landing, breach defences and repair vehicles.
 
-## Walden (stub)
-dh-walden-conflict-val18-name = VAL-18 — Coronada
-dh-walden-conflict-val18-desc = ONC EC defends VAL-18-E; Empire attacks.
-dh-walden-conflict-val7-name = VAL-7 — Snow lab
-dh-walden-conflict-val7-desc = Republic defends VAL-7-B; Empire attacks.
-dh-walden-conflict-val24-name = VAL-24 — Chronite
-dh-walden-conflict-val24-desc = Republic defends VAL-24-2f; ONC attacks.
+## Walden conflict vote (VAL-18-E / VAL-7-B / VAL-24-2f)
+dh-walden-conflict-vote-title = Walden sector — choose the conflict
+dh-walden-conflict-vote-win = Walden conflict: { $winner }
+dh-walden-conflict-vote-tie = Walden conflict tied — selected { $picked }
+dh-walden-conflict-val18-name = VAL-18-E
+dh-walden-conflict-val18-desc = ONC EC defends; Empire attacks (Coronada).
+dh-walden-conflict-val7-name = VAL-7-B
+dh-walden-conflict-val7-desc = Republic defends; Empire attacks (snow lab).
+dh-walden-conflict-val24-name = VAL-24-2f
+dh-walden-conflict-val24-desc = Republic defends; ONC attacks (chronite moon).
 dh-vehicle-lift-tank-key-spawned = A tank key appeared by the raised vehicle.

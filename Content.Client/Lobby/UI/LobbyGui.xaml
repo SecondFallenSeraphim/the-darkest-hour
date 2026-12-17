@@ -82,14 +82,16 @@
             <!-- This is injected on startup. Funky! -->
             <Control Access="Public" Visible="False" Name="CharacterSetupState" VerticalExpand="True" />
         </BoxContainer>
-        <!-- Справа — личное дело сверху, чат снизу (классическая раскладка SS14/CMU) -->
+        <!-- Справа — текущее личное дело (спрайт-превью + кнопка «Изменить») сверху, чат снизу. -->
         <PanelContainer Name="RightSide" Access="Public" HorizontalAlignment="Right" VerticalExpand="True"
                         VerticalAlignment="Stretch">
             <PanelContainer.PanelOverride>
                 <gfx:StyleBoxFlat BackgroundColor="#0B0A07F2" BorderColor="#5A4120" BorderThickness="2" />
             </PanelContainer.PanelOverride>
             <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="22 18 22 18" SeparationOverride="12">
-                <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview" Access="Public" />
+                <!-- Keep the existing character sprite preview + edit button; chat must not replace them. -->
+                <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview" Access="Public"
+                                                    VerticalExpand="True" SizeFlagsStretchRatio="2" />
                 <!-- Текст о сервере (welcome) — не показывается, но его по-прежнему обновляет LobbyState. -->
                 <info:ServerInfo Name="ServerInfo" Access="Public" Visible="False" />
                 <PanelContainer MinSize="0 1">
@@ -97,7 +99,8 @@
                         <gfx:StyleBoxFlat BackgroundColor="#5A4120" />
                     </PanelContainer.PanelOverride>
                 </PanelContainer>
-                <widgets:ChatBox Name="Chat" Access="Public" VerticalExpand="True" MinHeight="120" />
+                <widgets:ChatBox Name="Chat" Access="Public" VerticalExpand="True" MinHeight="120"
+                                 SizeFlagsStretchRatio="1" />
             </BoxContainer>
         </PanelContainer>
     </BoxContainer>

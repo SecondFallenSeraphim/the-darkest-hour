@@ -4,8 +4,8 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._DarkestHour.Assault;
 
 /// <summary>
-/// Walden sector conflict vote + lore Attacker/Defender stubs (siege total overhaul §8 / §15).
-/// Full lobby vote UI is deferred; roles and Atk/Def slot mapping can already key off this.
+/// Walden sector conflict vote + lore Attacker/Defender (siege total overhaul §8 / §15).
+/// Lobby vote picks one of VAL-18-E / VAL-7-B / VAL-24-2f before round start.
 /// </summary>
 [Prototype("dhWaldenConflict")]
 public sealed partial class DHWaldenConflictPrototype : IPrototype
@@ -36,7 +36,7 @@ public sealed partial class DHWaldenConflictRuleComponent : Component
     [DataField, AutoNetworkedField]
     public ProtoId<DHWaldenConflictPrototype>? Conflict;
 
-    /// <summary>When true, a lobby vote should run before round start (UI stub).</summary>
+    /// <summary>When true, a lobby vote should run before round start.</summary>
     [DataField]
     public bool EnableVote = true;
 }

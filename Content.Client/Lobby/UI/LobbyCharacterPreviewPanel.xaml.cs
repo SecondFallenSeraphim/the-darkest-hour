@@ -13,8 +13,9 @@ using Robust.Shared.Timing;
 namespace Content.Client.Lobby.UI;
 
 /// <summary>
-/// DarkestHour: compact personnel file in the lobby. Shows identity basics only — no favourite squad / role fluff.
-/// Chat lives under this panel in <see cref="LobbyGui"/> (classic SS14/CMU bottom layout).
+/// DarkestHour lobby personnel file: front/side <see cref="ProfileEditorControls.ProfilePreviewSpriteView"/>
+/// character preview and the CharacterSetup («Изменить») button are kept. Favourite squad/job rows are omitted.
+/// Chat lives under this panel in <see cref="LobbyGui"/>.
 /// </summary>
 [GenerateTypedNameReferences]
 public sealed partial class LobbyCharacterPreviewPanel : Control

@@ -1,10 +1,10 @@
-<!-- DarkestHour: «личное дело» в лобби — компактная сводка (имя, возраст, место рождения, наиграно), без
-     любимых отрядов/должностей. Чат снова внизу правой колонки (LobbyGui), как в классическом SS14/CMU. -->
+<!-- DarkestHour: «личное дело» — keep the existing front/side character sprite preview and «Изменить»
+     (CharacterSetup) button. Trim only favourite squad/job fluff. Chat sits under this panel in LobbyGui. -->
 <Control
     xmlns="https://spacestation14.io"
     xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
     xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls">
-    <BoxContainer Name="VBox" Orientation="Vertical" SeparationOverride="12">
+    <BoxContainer Name="VBox" Orientation="Vertical" SeparationOverride="12" VerticalExpand="True">
         <BoxContainer Orientation="Horizontal">
             <Label Name="Header" Text="{Loc 'dh-lobby-file-header'}" FontColorOverride="#E3A440"
                    StyleClasses="LabelBig" HorizontalExpand="True" />
@@ -15,7 +15,8 @@
                 <gfx:StyleBoxFlat BackgroundColor="#5A4120" />
             </PanelContainer.PanelOverride>
         </PanelContainer>
-        <BoxContainer Name="Loaded" Orientation="Vertical" Visible="False" SeparationOverride="10">
+        <BoxContainer Name="Loaded" Orientation="Vertical" Visible="False" SeparationOverride="10"
+                      VerticalExpand="True">
             <Label Name="Summary" Visible="False" />
             <BoxContainer Orientation="Horizontal" SeparationOverride="10">
                 <Button Name="PrevButton" Access="Public" Text="◀" MinSize="48 48"
@@ -48,6 +49,8 @@
                 <Label Text="{Loc 'dh-lobby-file-playtime'}" FontColorOverride="#9C7A45" />
                 <Label Name="PlaytimeValue" FontColorOverride="#E3A440" />
             </GridContainer>
+            <!-- Spacer keeps the edit button pinned to the bottom of the preview panel. -->
+            <Control VerticalExpand="True" />
             <Button Name="CharacterSetup" Text="{Loc 'dh-lobby-file-edit'}" MinSize="0 48" />
         </BoxContainer>
         <Label Name="Unloaded" Text="{Loc 'lobby-character-preview-panel-unloaded-preferences-label'}"

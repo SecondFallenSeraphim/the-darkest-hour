@@ -1,14 +1,22 @@
-<Control xmlns="https://spacestation14.io" MinWidth="300" MaxWidth="500">
-    <PanelContainer StyleClasses="BackgroundPanel" />
-    <BoxContainer Margin="4" Orientation="Vertical">
-        <Label Name="VoteCaller" />
-        <RichTextLabel Name="VoteTitle" />
-        <Button Margin="4 4" Name="FollowVoteTarget" Text="{Loc 'ui-vote-follow-button-popup'}" Visible="False"></Button>
+<!-- DarkestHour: CMU-style vote popup — dark framed option cards + per-option vote progress. -->
+<Control xmlns="https://spacestation14.io"
+         xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+         MinWidth="340" MaxWidth="440">
+    <PanelContainer>
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BackgroundColor="#0B0D0FF2" BorderColor="#5A6470" BorderThickness="2" />
+        </PanelContainer.PanelOverride>
+        <BoxContainer Margin="10 10" Orientation="Vertical" SeparationOverride="8">
+            <Label Name="VoteCaller" FontColorOverride="#9AA0A8" />
+            <RichTextLabel Name="VoteTitle" />
+            <Button Margin="0 2" Name="FollowVoteTarget" Text="{Loc 'ui-vote-follow-button-popup'}" Visible="False" />
 
-        <GridContainer Columns="3" Name="VoteOptionsContainer"/>
-        <BoxContainer Orientation="Horizontal">
-            <ProgressBar Margin="4" HorizontalExpand="True" Name="TimeLeftBar" MinValue="0" MaxValue="1" />
-            <Label Name="TimeLeftText" />
+            <BoxContainer Orientation="Vertical" Name="VoteOptionsContainer" SeparationOverride="6" />
+
+            <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                <ProgressBar Margin="0" HorizontalExpand="True" Name="TimeLeftBar" MinValue="0" MaxValue="1" MinHeight="14" />
+                <Label Name="TimeLeftText" FontColorOverride="#E3A440" MinWidth="44" />
+            </BoxContainer>
         </BoxContainer>
-    </BoxContainer>
+    </PanelContainer>
 </Control>

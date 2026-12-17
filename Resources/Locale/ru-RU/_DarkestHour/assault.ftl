@@ -578,10 +578,14 @@ dh-job-abbrev-marine-combat-engineer = БИ
 dh-job-marine-combat-engineer-desc = Укрепляйте позиции десанта, пробивайте оборону и чините технику.
 
 ## Вальден (stub)
-dh-walden-conflict-val18-name = VAL-18 — Коронада
-dh-walden-conflict-val18-desc = ЭК ОНК обороняет VAL-18-E; Империя атакует.
-dh-walden-conflict-val7-name = VAL-7 — Снежная лаборатория
-dh-walden-conflict-val7-desc = Республика обороняет VAL-7-B; Империя атакует.
-dh-walden-conflict-val24-name = VAL-24 — Хронит
-dh-walden-conflict-val24-desc = Республика обороняет VAL-24-2f; ОНК атакует.
+## Голосование за конфликт Вальдена (VAL-18-E / VAL-7-B / VAL-24-2f)
+dh-walden-conflict-vote-title = Сектор Вальден — выберите конфликт
+dh-walden-conflict-vote-win = Конфликт Вальдена: { $winner }
+dh-walden-conflict-vote-tie = Ничья по конфликту Вальдена — выбран { $picked }
+dh-walden-conflict-val18-name = VAL-18-E
+dh-walden-conflict-val18-desc = ЭК ОНК обороняет; Империя атакует (Коронада).
+dh-walden-conflict-val7-name = VAL-7-B
+dh-walden-conflict-val7-desc = Республика обороняет; Империя атакует (снежная лаборатория).
+dh-walden-conflict-val24-name = VAL-24-2f
+dh-walden-conflict-val24-desc = Республика обороняет; ОНК атакует (хронитный спутник).
 dh-vehicle-lift-tank-key-spawned = Ключ танка появился у поднятой машины.

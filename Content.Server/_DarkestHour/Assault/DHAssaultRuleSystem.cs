@@ -114,8 +114,8 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             rule.Comp1.NextWave[faction] = now + interval;
         }
 
-        // Walden conflict vote UI is stubbed — apply lore default (VAL-7 Imp atk / Rep def).
-        EntityManager.System<DHWaldenConflictSystem>().EnsureDefault(rule.Owner);
+        // Apply Walden lobby vote (or VAL-7 default) for lore Atk/Def slot mapping.
+        EntityManager.System<DHWaldenConflictSystem>().ApplyPendingOrDefault(rule.Owner);
 
         // Правило добавили посреди раунда — карты систем уже есть.
         if (GameTicker.RunLevel == GameRunLevel.InRound)

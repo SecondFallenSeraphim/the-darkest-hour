@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._DarkestHour.Assault;
 using Content.Server.GameTicking;
 using Content.Server.Maps;
 using Content.Server.Voting;
@@ -16,11 +17,11 @@ using Robust.Shared.Timing;
 namespace Content.Server._DarkestHour.Lobby;
 
 /// <summary>
-/// Лобби «Осады» (план п. 23, решения автора 2026-11-18 и 2026-11-20; polish §12):
+/// Лобби «Осады»:
 /// <list type="bullet">
 /// <item>сообщает клиентам режим и карту — для меню входа (<see cref="DHLobbyInfoEvent"/>);</item>
-/// <item>при открытии лобби сам запускает голосования: сначала режим (preset), после его
-/// завершения — карту из <c>supportedMaps</c> победителя (<c>dh.lobby_auto_vote</c>).</item>
+/// <item>при открытии лобби сам запускает голосования: Preset → Map → Walden conflict
+/// (<c>dh.lobby_auto_vote</c> / <c>dh.walden_conflict_vote</c>).</item>
 /// </list>
 /// </summary>
 public sealed partial class DHLobbySystem : EntitySystem
@@ -40,10 +41,10 @@ public sealed partial class DHLobbySystem : EntitySystem
     private (string Mode, string Map)? _lastInfo;
 
     /// <summary>
-    /// Map vote is deferred to the next tick after the preset vote ends so we do not mutate
-    /// <see cref="IVoteManager"/> while it is finishing the active vote.
+    /// Deferred follow-up votes so we do not mutate <see cref="IVoteManager"/> while finishing one.
     /// </summary>
     private bool _pendingMapVote;
+    private bool _pendingConflictVote;
 
     public override void Initialize()
     {
@@ -58,6 +59,7 @@ public sealed partial class DHLobbySystem : EntitySystem
             ? _timing.CurTime + TimeSpan.FromSeconds(_cfg.GetCVar(DHCVars.LobbyAutoVoteDelay))
             : null;
         _pendingMapVote = false;
+        _pendingConflictVote = false;
         _lastInfo = null;
     }
 
@@ -97,6 +99,13 @@ public sealed partial class DHLobbySystem : EntitySystem
                 TryStartMapVote();
         }
 
+        if (_pendingConflictVote)
+        {
+            _pendingConflictVote = false;
+            if (CanAutoVote())
+                TryStartWaldenConflictVote();
+        }
+
         if (_autoVoteAt is not { } at || now < at)
             return;
 
@@ -115,8 +124,7 @@ public sealed partial class DHLobbySystem : EntitySystem
     }
 
     /// <summary>
-    /// Sequential lobby votes: Preset first; Map only after the winning preset is applied so
-    /// <see cref="IGameMapManager.CurrentlyEligibleMaps"/> reads that preset's pool.
+    /// Sequential lobby votes: Preset → Map → Walden conflict (Assault only).
     /// </summary>
     private void TryStartPresetThenMapVotes()
     {
@@ -155,6 +163,53 @@ public sealed partial class DHLobbySystem : EntitySystem
     private void TryStartMapVote()
     {
         if (_maps.CurrentlyEligibleMaps().Count() > 1)
+        {
             _votes.CreateStandardVote(null, StandardVoteType.Map);
+            var mapVote = _votes.ActiveVotes.OrderByDescending(v => v.Id).FirstOrDefault();
+            if (mapVote != null)
+            {
+                mapVote.OnFinished += OnMapAutoVoteFinished;
+                mapVote.OnCancelled += OnMapAutoVoteCancelled;
+                return;
+            }
+        }
+
+        TryStartWaldenConflictVote();
+    }
+
+    private void OnMapAutoVoteFinished(IVoteHandle _, VoteFinishedEventArgs __)
+    {
+        _pendingConflictVote = true;
+    }
+
+    private void OnMapAutoVoteCancelled(IVoteHandle _)
+    {
+        _pendingConflictVote = true;
+    }
+
+    private void TryStartWaldenConflictVote()
+    {
+        if (!IsAssaultPresetSelected())
+            return;
+
+        EntityManager.System<DHWaldenConflictSystem>().TryStartLobbyVote();
+    }
+
+    private bool IsAssaultPresetSelected()
+    {
+        var preset = _ticker.CurrentPreset ?? _ticker.Preset;
+        if (preset == null)
+            return false;
+
+        if (preset.ID == "DHAssault")
+            return true;
+
+        foreach (var alias in preset.Alias)
+        {
+            if (alias is "assault" or "siege" or "osada" or "shturm")
+                return true;
+        }
+
+        return false;
     }
 }
