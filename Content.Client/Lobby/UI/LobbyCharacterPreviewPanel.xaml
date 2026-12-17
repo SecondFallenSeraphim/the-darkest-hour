@@ -1,11 +1,10 @@
-<!-- DarkestHour: «личное дело» персонажа в лобби «Осады» (план п. 23, решения автора 2026-11-20): терминальный янтарный
-     стиль, персонаж в снаряжении должности с высоким приоритетом, стрелки листают сохранённых персонажей, сводка по
-     должностям обеих сторон, любимым отрядам, месту рождения и наигранному времени. -->
+<!-- DarkestHour: «личное дело» в лобби — компактная сводка (имя, возраст, место рождения, наиграно), без
+     любимых отрядов/должностей. Чат снова внизу правой колонки (LobbyGui), как в классическом SS14/CMU. -->
 <Control
     xmlns="https://spacestation14.io"
     xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
     xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls">
-    <BoxContainer Name="VBox" Orientation="Vertical" SeparationOverride="12" VerticalExpand="True">
+    <BoxContainer Name="VBox" Orientation="Vertical" SeparationOverride="12">
         <BoxContainer Orientation="Horizontal">
             <Label Name="Header" Text="{Loc 'dh-lobby-file-header'}" FontColorOverride="#E3A440"
                    StyleClasses="LabelBig" HorizontalExpand="True" />
@@ -16,8 +15,7 @@
                 <gfx:StyleBoxFlat BackgroundColor="#5A4120" />
             </PanelContainer.PanelOverride>
         </PanelContainer>
-        <BoxContainer Name="Loaded" Orientation="Vertical" Visible="False" SeparationOverride="10"
-                      VerticalExpand="True">
+        <BoxContainer Name="Loaded" Orientation="Vertical" Visible="False" SeparationOverride="10">
             <Label Name="Summary" Visible="False" />
             <BoxContainer Orientation="Horizontal" SeparationOverride="10">
                 <Button Name="PrevButton" Access="Public" Text="◀" MinSize="48 48"
@@ -47,16 +45,9 @@
                 <Label Name="AgeValue" FontColorOverride="#E3A440" />
                 <Label Text="{Loc 'dh-lobby-file-birthplace'}" FontColorOverride="#9C7A45" />
                 <Label Name="BirthplaceValue" FontColorOverride="#E3A440" ClipText="True" HorizontalExpand="True" />
-                <Label Text="{Loc 'dh-lobby-file-empire'}" FontColorOverride="#9C7A45" />
-                <Label Name="EmpireValue" FontColorOverride="#F2C230" ClipText="True" HorizontalExpand="True" />
-                <Label Text="{Loc 'dh-lobby-file-republic'}" FontColorOverride="#9C7A45" />
-                <Label Name="RepublicValue" FontColorOverride="#7FAE46" ClipText="True" HorizontalExpand="True" />
-                <Label Text="{Loc 'dh-lobby-file-squads'}" FontColorOverride="#9C7A45" />
-                <Label Name="SquadsValue" FontColorOverride="#E3A440" ClipText="True" HorizontalExpand="True" />
                 <Label Text="{Loc 'dh-lobby-file-playtime'}" FontColorOverride="#9C7A45" />
                 <Label Name="PlaytimeValue" FontColorOverride="#E3A440" />
             </GridContainer>
-            <Control VerticalExpand="True" />
             <Button Name="CharacterSetup" Text="{Loc 'dh-lobby-file-edit'}" MinSize="0 48" />
         </BoxContainer>
         <Label Name="Unloaded" Text="{Loc 'lobby-character-preview-panel-unloaded-preferences-label'}"

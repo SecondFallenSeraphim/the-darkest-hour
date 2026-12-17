@@ -46,12 +46,13 @@ namespace Content.Client.Lobby
 
             Lobby = (LobbyGui) _userInterfaceManager.ActiveScreen;
 
+            var chatController = _userInterfaceManager.GetUIController<ChatUIController>();
             _gameTicker = _entityManager.System<ClientGameTicker>();
             _contentAudioSystem = _entityManager.System<ContentAudioSystem>();
             _contentAudioSystem.LobbySoundtrackChanged += UpdateLobbySoundtrackInfo;
 
-            // DarkestHour: в лобби «Осады» чата нет (план п. 23, решение автора 2026-11-20).
-            // chatController.SetMainChat(true);
+            // Classic SS14/CMU: lobby chat at the bottom of the right panel.
+            chatController.SetMainChat(true);
 
             _voteManager.SetPopupContainer(Lobby.VoteContainer);
             LayoutContainer.SetAnchorPreset(Lobby, LayoutContainer.LayoutPreset.Wide);
@@ -79,7 +80,8 @@ namespace Content.Client.Lobby
 
         protected override void Shutdown()
         {
-            // chatController.SetMainChat(false); // DarkestHour: чата в лобби нет
+            var chatController = _userInterfaceManager.GetUIController<ChatUIController>();
+            chatController.SetMainChat(false);
             _gameTicker.InfoBlobUpdated -= UpdateLobbyUi;
             _gameTicker.LobbyStatusUpdated -= LobbyStatusUpdated;
             _gameTicker.LobbyLateJoinStatusUpdated -= LobbyLateJoinStatusUpdated;

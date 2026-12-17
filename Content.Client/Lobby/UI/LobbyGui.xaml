@@ -1,7 +1,5 @@
-<!-- DarkestHour: лобби «Осады» (план п. 23, решения автора 2026-11-20): чата и правой панели нет, справа — «личное
-     дело» персонажа в стиле терминала (LobbyCharacterPreviewPanel), поверх всего экрана — шейдер старого монитора
-     (DHCrtOverlay). Имена контролов, на которые ссылается остальной код (ServerName, StationTime, ServerInfo,
-     RightSide, AHelpButton, VoteContainer…), сохранены. -->
+<!-- DarkestHour: лобби «Осады» — слева управление, справа компактное «личное дело» + чат внизу (как SS14/CMU),
+     поверх — шейдер старого монитора (DHCrtOverlay). -->
 <lobbyUi:LobbyGui
     xmlns="https://spacestation14.io"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -10,7 +8,8 @@
     xmlns:vote="clr-namespace:Content.Client.Voting.UI"
     xmlns:lobbyUi="clr-namespace:Content.Client.Lobby.UI"
     xmlns:info="clr-namespace:Content.Client.Info"
-    xmlns:dhui="clr-namespace:Content.Client._DarkestHour.UI">
+    xmlns:dhui="clr-namespace:Content.Client._DarkestHour.UI"
+    xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Chat.Widgets">
     <!-- Background -->
     <TextureRect Access="Public" VerticalExpand="True" HorizontalExpand="True" Name="Background"
                  Stretch="KeepAspectCovered" />
@@ -83,16 +82,22 @@
             <!-- This is injected on startup. Funky! -->
             <Control Access="Public" Visible="False" Name="CharacterSetupState" VerticalExpand="True" />
         </BoxContainer>
-        <!-- Справа — личное дело персонажа -->
+        <!-- Справа — личное дело сверху, чат снизу (классическая раскладка SS14/CMU) -->
         <PanelContainer Name="RightSide" Access="Public" HorizontalAlignment="Right" VerticalExpand="True"
                         VerticalAlignment="Stretch">
             <PanelContainer.PanelOverride>
                 <gfx:StyleBoxFlat BackgroundColor="#0B0A07F2" BorderColor="#5A4120" BorderThickness="2" />
             </PanelContainer.PanelOverride>
-            <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="22 18 22 18">
-                <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview" Access="Public" VerticalExpand="True" />
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="22 18 22 18" SeparationOverride="12">
+                <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview" Access="Public" />
                 <!-- Текст о сервере (welcome) — не показывается, но его по-прежнему обновляет LobbyState. -->
                 <info:ServerInfo Name="ServerInfo" Access="Public" Visible="False" />
+                <PanelContainer MinSize="0 1">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#5A4120" />
+                    </PanelContainer.PanelOverride>
+                </PanelContainer>
+                <widgets:ChatBox Name="Chat" Access="Public" VerticalExpand="True" MinHeight="120" />
             </BoxContainer>
         </PanelContainer>
     </BoxContainer>

@@ -59,7 +59,6 @@ public sealed partial class HumanoidProfileEditor
             mode.Tabs.AddChild(scroll);
             mode.Tabs.SetTabTitle(mode.Tabs.ChildCount - 1, Loc.GetString(sideKey));
             mode.Sides[sideKey] = list;
-            DHAddSquadSelector(list, sideKey);
         }
 
         return list;
