@@ -1,8 +1,13 @@
 using System.Linq;
+using System.Numerics;
 using Content.Server.Popups;
+using Content.Server._DarkestHour.Supply;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Walden;
+using Content.Shared.Mind;
 using Content.Shared.Popups;
+using Content.Shared.Roles;
+using Content.Shared.Roles.Jobs;
 using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
@@ -11,8 +16,8 @@ using Robust.Shared.Timing;
 namespace Content.Server._DarkestHour.Walden;
 
 /// <summary>
-/// Настольная карта сектора Вальден: публикация линий/подписей на консоли одной стороны.
-/// Намеренно без Overwatch — только секторный холст и межсистемные связи.
+/// Настольная карта сектора Вальден: публикация линий/подписей, туман войны и маркеры разведки.
+/// Намеренно без Overwatch — только секторный холст, межсистемные связи и intel FOW.
 /// </summary>
 public sealed class DHWaldenSectorMapSystem : EntitySystem
 {
@@ -20,12 +25,30 @@ public sealed class DHWaldenSectorMapSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private readonly SharedMindSystem _mind = default!;
+    [Dependency] private readonly SharedJobSystem _jobs = default!;
+    [Dependency] private readonly DHCommandPointsSystem _commandPoints = default!;
 
     private readonly Dictionary<DHAssaultFaction, List<DHWaldenMapLine>> _lines = new();
     private readonly Dictionary<DHAssaultFaction, Dictionary<Vector2i, string>> _labels = new();
+    private readonly Dictionary<DHAssaultFaction, HashSet<string>> _revealed = new();
+    private readonly Dictionary<DHAssaultFaction, List<MarkerEntry>> _markers = new();
+    private readonly Dictionary<DHAssaultFaction, HashSet<string>> _rewardedReveals = new();
+
+    private int _nextMarkerId = 1;
 
     /// <summary>Активный конфликт раунда (stub; голосование — отдельно).</summary>
     public string? ActiveConflictId { get; set; } = "VAL-7";
+
+    private sealed class MarkerEntry
+    {
+        public int Id;
+        public string? SystemId;
+        public Vector2 Position;
+        public DHWaldenIntelMarkerKind Kind;
+        public string Label = string.Empty;
+        public TimeSpan Placed;
+    }
 
     public override void Initialize()
     {
@@ -36,11 +59,50 @@ public sealed class DHWaldenSectorMapSystem : EntitySystem
             subs.Event<BoundUIOpenedEvent>(OnOpened);
             subs.Event<DHWaldenSectorMapPublishMessage>(OnPublish);
             subs.Event<DHWaldenSectorMapClearMessage>(OnClear);
+            subs.Event<DHWaldenSectorMapRevealMessage>(OnReveal);
+            subs.Event<DHWaldenSectorMapPlaceMarkerMessage>(OnPlaceMarker);
+            subs.Event<DHWaldenSectorMapClearMarkersMessage>(OnClearMarkers);
         });
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var now = _timing.CurTime;
+        var dirty = false;
+
+        foreach (var (faction, list) in _markers)
+        {
+            foreach (var marker in list)
+            {
+                if (marker.Kind != DHWaldenIntelMarkerKind.Contact)
+                    continue;
+
+                // Stale flag is computed at UI pack time; refresh UIs when contacts age past threshold.
+                var console = FirstConsole(faction);
+                if (console == null)
+                    continue;
+
+                var age = now - marker.Placed;
+                if (age >= console.Value.Comp.ContactStaleAfter &&
+                    age - TimeSpan.FromSeconds(frameTime) < console.Value.Comp.ContactStaleAfter)
+                {
+                    dirty = true;
+                }
+            }
+        }
+
+        if (!dirty)
+            return;
+
+        foreach (var faction in _markers.Keys.ToList())
+            RefreshFaction(faction);
     }
 
     private void OnOpened(Entity<DHWaldenSectorMapComponent> ent, ref BoundUIOpenedEvent args)
     {
+        EnsureActiveConflictRevealed(ent.Comp.Faction);
         UpdateUi(ent);
     }
 
@@ -103,7 +165,145 @@ public sealed class DHWaldenSectorMapSystem : EntitySystem
         var faction = ent.Comp.Faction;
         _lines[faction] = new List<DHWaldenMapLine>();
         _labels[faction] = new Dictionary<Vector2i, string>();
+        RefreshFaction(faction);
+    }
 
+    private void OnReveal(Entity<DHWaldenSectorMapComponent> ent, ref DHWaldenSectorMapRevealMessage args)
+    {
+        if (!TryAuthorizeIntel(ent, args.Actor))
+            return;
+
+        if (!_prototypes.TryIndex(ent.Comp.Sector, out DHWaldenSectorPrototype? sector))
+            return;
+
+        var system = sector.Systems.FirstOrDefault(s => s.Id == args.SystemId);
+        if (system == null)
+            return;
+
+        var faction = ent.Comp.Faction;
+        var revealed = RevealedSet(faction);
+        if (!revealed.Add(system.Id))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-walden-map-already-revealed"), args.Actor, args.Actor, PopupType.Small);
+            UpdateUi(ent);
+            return;
+        }
+
+        var rewarded = RewardedSet(faction);
+        if (rewarded.Add(system.Id) && ent.Comp.RevealPoints > 0)
+        {
+            _commandPoints.Add(faction, ent.Comp.RevealPoints);
+            _popup.PopupEntity(Loc.GetString("dh-walden-map-reveal-reward",
+                    ("system", Loc.GetString(system.Name)),
+                    ("points", (int) ent.Comp.RevealPoints)),
+                args.Actor, args.Actor, PopupType.Medium);
+        }
+        else
+        {
+            _popup.PopupEntity(Loc.GetString("dh-walden-map-revealed",
+                    ("system", Loc.GetString(system.Name))),
+                args.Actor, args.Actor, PopupType.Medium);
+        }
+
+        RefreshFaction(faction);
+    }
+
+    private void OnPlaceMarker(Entity<DHWaldenSectorMapComponent> ent, ref DHWaldenSectorMapPlaceMarkerMessage args)
+    {
+        if (!TryAuthorizeIntel(ent, args.Actor))
+            return;
+
+        if (!_prototypes.TryIndex(ent.Comp.Sector, out DHWaldenSectorPrototype? sector))
+            return;
+
+        var faction = ent.Comp.Faction;
+        var list = MarkerList(faction);
+        if (list.Count >= ent.Comp.MaxMarkers)
+        {
+            _popup.PopupEntity(Loc.GetString("dh-walden-map-markers-full"), args.Actor, args.Actor, PopupType.SmallCaution);
+            return;
+        }
+
+        string? systemId = args.SystemId;
+        var position = ClampNorm(args.Position);
+
+        if (systemId != null)
+        {
+            var system = sector.Systems.FirstOrDefault(s => s.Id == systemId);
+            if (system == null)
+                return;
+
+            position = system.Position;
+            // Pinning a marker on a system also reveals it (intel contact).
+            if (RevealedSet(faction).Add(system.Id))
+            {
+                var rewarded = RewardedSet(faction);
+                if (rewarded.Add(system.Id) && ent.Comp.RevealPoints > 0)
+                    _commandPoints.Add(faction, ent.Comp.RevealPoints);
+            }
+        }
+
+        var label = args.Label.Trim();
+        if (label.Length > ent.Comp.MaxMarkerLabelLength)
+            label = label[..ent.Comp.MaxMarkerLabelLength];
+
+        list.Add(new MarkerEntry
+        {
+            Id = _nextMarkerId++,
+            SystemId = systemId,
+            Position = position,
+            Kind = args.Kind,
+            Label = label,
+            Placed = _timing.CurTime,
+        });
+
+        _popup.PopupEntity(Loc.GetString("dh-walden-map-marker-placed"), args.Actor, args.Actor, PopupType.Small);
+        RefreshFaction(faction);
+    }
+
+    private void OnClearMarkers(Entity<DHWaldenSectorMapComponent> ent, ref DHWaldenSectorMapClearMarkersMessage args)
+    {
+        if (!TryAuthorizeIntel(ent, args.Actor))
+            return;
+
+        _markers[ent.Comp.Faction] = new List<MarkerEntry>();
+        _popup.PopupEntity(Loc.GetString("dh-walden-map-markers-cleared"), args.Actor, args.Actor, PopupType.Small);
+        RefreshFaction(ent.Comp.Faction);
+    }
+
+    private bool TryAuthorizeIntel(Entity<DHWaldenSectorMapComponent> ent, EntityUid actor)
+    {
+        if (!ent.Comp.CanIntel)
+        {
+            _popup.PopupEntity(Loc.GetString("dh-walden-map-intel-denied"), actor, actor, PopupType.SmallCaution);
+            return false;
+        }
+
+        if (!ent.Comp.RestrictIntelToJobs || ent.Comp.IntelJobs.Count == 0)
+            return true;
+
+        if (_mind.TryGetMind(actor, out var mindId, out _) &&
+            _jobs.MindTryGetJobId(mindId, out var jobId) &&
+            jobId is { } id &&
+            ent.Comp.IntelJobs.Contains(id))
+        {
+            return true;
+        }
+
+        _popup.PopupEntity(Loc.GetString("dh-walden-map-intel-officer-only"), actor, actor, PopupType.SmallCaution);
+        return false;
+    }
+
+    private void EnsureActiveConflictRevealed(DHAssaultFaction faction)
+    {
+        if (ActiveConflictId is not { } active)
+            return;
+
+        RevealedSet(faction).Add(active);
+    }
+
+    private void RefreshFaction(DHAssaultFaction faction)
+    {
         var query = EntityQueryEnumerator<DHWaldenSectorMapComponent>();
         while (query.MoveNext(out var uid, out var console))
         {
@@ -118,6 +318,8 @@ public sealed class DHWaldenSectorMapSystem : EntitySystem
     {
         if (!_prototypes.TryIndex(ent.Comp.Sector, out DHWaldenSectorPrototype? sector))
             return;
+
+        EnsureActiveConflictRevealed(ent.Comp.Faction);
 
         var faction = ent.Comp.Faction;
         if (!_lines.TryGetValue(faction, out var lines))
@@ -138,6 +340,11 @@ public sealed class DHWaldenSectorMapSystem : EntitySystem
             }
         }
 
+        // CanIntel in BUI state is console capability only; job gate is enforced on messages
+        // (shared UI state cannot be per-actor when multiple people share a console).
+        var revealed = new HashSet<string>(RevealedSet(faction));
+        var markers = PackMarkers(faction, ent.Comp.ContactStaleAfter);
+
         var state = new DHWaldenSectorMapState(
             sector.ID,
             Loc.GetString(sector.Name),
@@ -148,10 +355,78 @@ public sealed class DHWaldenSectorMapSystem : EntitySystem
             ActiveConflictId,
             conflictLabel,
             ent.Comp.CanDraw,
+            ent.Comp.CanIntel,
             ent.Comp.NextPublish,
-            faction);
+            faction,
+            revealed,
+            markers);
 
         _ui.SetUiState(ent.Owner, DHWaldenSectorMapUiKey.Key, state);
+    }
+
+    private List<DHWaldenIntelMarker> PackMarkers(DHAssaultFaction faction, TimeSpan staleAfter)
+    {
+        var now = _timing.CurTime;
+        var packed = new List<DHWaldenIntelMarker>();
+        foreach (var entry in MarkerList(faction))
+        {
+            packed.Add(new DHWaldenIntelMarker
+            {
+                Id = entry.Id,
+                SystemId = entry.SystemId,
+                Position = entry.Position,
+                Kind = entry.Kind,
+                Label = entry.Label,
+                Stale = entry.Kind == DHWaldenIntelMarkerKind.Contact && now - entry.Placed >= staleAfter,
+            });
+        }
+
+        return packed;
+    }
+
+    private HashSet<string> RevealedSet(DHAssaultFaction faction)
+    {
+        if (!_revealed.TryGetValue(faction, out var set))
+        {
+            set = new HashSet<string>();
+            _revealed[faction] = set;
+        }
+
+        return set;
+    }
+
+    private HashSet<string> RewardedSet(DHAssaultFaction faction)
+    {
+        if (!_rewardedReveals.TryGetValue(faction, out var set))
+        {
+            set = new HashSet<string>();
+            _rewardedReveals[faction] = set;
+        }
+
+        return set;
+    }
+
+    private List<MarkerEntry> MarkerList(DHAssaultFaction faction)
+    {
+        if (!_markers.TryGetValue(faction, out var list))
+        {
+            list = new List<MarkerEntry>();
+            _markers[faction] = list;
+        }
+
+        return list;
+    }
+
+    private Entity<DHWaldenSectorMapComponent>? FirstConsole(DHAssaultFaction faction)
+    {
+        var query = EntityQueryEnumerator<DHWaldenSectorMapComponent>();
+        while (query.MoveNext(out var uid, out var console))
+        {
+            if (console.Faction == faction)
+                return (uid, console);
+        }
+
+        return null;
     }
 
     private static Vector2i ClampCanvas(Vector2i pos)
@@ -159,5 +434,12 @@ public sealed class DHWaldenSectorMapSystem : EntitySystem
         return new Vector2i(
             Math.Clamp(pos.X, 0, 1000),
             Math.Clamp(pos.Y, 0, 1000));
+    }
+
+    private static Vector2 ClampNorm(Vector2 pos)
+    {
+        return new Vector2(
+            Math.Clamp(pos.X, 0f, 1f),
+            Math.Clamp(pos.Y, 0f, 1f));
     }
 }

@@ -10,7 +10,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._DarkestHour.Walden;
 
 /// <summary>
-/// Холст сектора Вальден: системы, межсистемные связи, рисование и подписи в духе CMU tacmap canvas.
+/// Холст сектора Вальден: системы, межсистемные связи, рисование, подписи, туман войны и маркеры разведки.
 /// </summary>
 public sealed class DHWaldenSectorMapControl : Control
 {
@@ -21,19 +21,29 @@ public sealed class DHWaldenSectorMapControl : Control
     private static readonly Color Cyan = Color.FromHex("#8FA6C8");
     private static readonly Color ActiveRing = Color.FromHex("#7CF0A0");
     private static readonly Color Caution = Color.FromHex("#F07860");
+    private static readonly Color Fog = Color.FromHex("#1A2230");
+    private static readonly Color Friendly = Color.FromHex("#7CF0A0");
+    private static readonly Color Hostile = Color.FromHex("#F07860");
+    private static readonly Color Objective = Color.FromHex("#E3A440");
+    private static readonly Color Contact = Color.FromHex("#6B8CFF");
+    private static readonly Color Waypoint = Color.FromHex("#E8E2D4");
 
     public event Action<string>? OnSystemSelected;
     public event Action<Vector2i>? OnWriteAt;
+    public event Action<Vector2, string?>? OnMarkAt;
 
     public DHWaldenMapTool Tool { get; set; } = DHWaldenMapTool.Pan;
     public Color DrawColor { get; set; } = Amber;
     public float DrawThickness { get; set; } = 2.5f;
     public bool CanDraw { get; set; } = true;
+    public bool CanIntel { get; set; } = true;
 
     public List<DHWaldenSystemEntry> Systems { get; private set; } = new();
     public List<DHWaldenSystemLink> Links { get; private set; } = new();
     public List<DHWaldenMapLine> Lines { get; } = new();
     public Dictionary<Vector2i, string> Labels { get; } = new();
+    public HashSet<string> RevealedSystems { get; private set; } = new();
+    public List<DHWaldenIntelMarker> Markers { get; private set; } = new();
     public string? ActiveConflictId { get; set; }
     public string? SelectedSystemId { get; private set; }
 
@@ -80,6 +90,15 @@ public sealed class DHWaldenSectorMapControl : Control
             Labels[pos] = text;
     }
 
+    public void SetIntel(HashSet<string> revealed, List<DHWaldenIntelMarker> markers)
+    {
+        RevealedSystems = revealed;
+        Markers = markers;
+    }
+
+    public bool IsRevealed(string systemId) =>
+        RevealedSystems.Contains(systemId) || systemId == ActiveConflictId;
+
     public void ResetView()
     {
         _pan = Vector2.Zero;
@@ -106,6 +125,7 @@ public sealed class DHWaldenSectorMapControl : Control
         DrawLinks(handle);
         DrawUserLines(handle);
         DrawSystems(handle);
+        DrawMarkers(handle);
         DrawLabels(handle);
         DrawDraft(handle);
         DrawHud(handle);
@@ -140,11 +160,19 @@ public sealed class DHWaldenSectorMapControl : Control
             if (from == null || to == null)
                 continue;
 
+            var fromKnown = IsRevealed(from.Id);
+            var toKnown = IsRevealed(to.Id);
+            var color = fromKnown && toKnown
+                ? LinkColor
+                : LinkColor.WithAlpha(0.22f);
+
             var a = ToPixel(from.Position);
             var b = ToPixel(to.Position);
-            DrawThickLine(handle, a, b, LinkColor, 1.6f);
+            DrawThickLine(handle, a, b, color, 1.6f);
 
-            // Direction ticks along the link
+            if (!fromKnown || !toKnown)
+                continue;
+
             var mid = (a + b) * 0.5f;
             var dir = b - a;
             if (dir.LengthSquared() < 1f)
@@ -189,7 +217,21 @@ public sealed class DHWaldenSectorMapControl : Control
             var p = ToPixel(system.Position);
             var active = system.Id == ActiveConflictId;
             var selected = system.Id == SelectedSystemId;
+            var revealed = IsRevealed(system.Id);
             var radius = (selected ? 18f : 15f) * _zoom;
+
+            if (!revealed)
+            {
+                handle.DrawCircle(p, radius + 10f, Fog.WithAlpha(0.55f));
+                handle.DrawCircle(p, radius + 4f, Cyan.WithAlpha(0.08f));
+                handle.DrawCircle(p, radius, Cyan.WithAlpha(0.35f), false);
+                handle.DrawCircle(p, radius * 0.25f, Fog);
+
+                var fogTitle = Loc.GetString("dh-walden-map-fogged-system");
+                var fogDims = handle.GetDimensions(_font, fogTitle, 1f);
+                handle.DrawString(_font, p + new Vector2(-fogDims.X * 0.5f, radius + 6f), fogTitle, Cyan.WithAlpha(0.55f));
+                continue;
+            }
 
             handle.DrawCircle(p, radius + 4f, system.Color.WithAlpha(0.18f));
             handle.DrawCircle(p, radius, system.Color.WithAlpha(0.9f), false);
@@ -214,6 +256,90 @@ public sealed class DHWaldenSectorMapControl : Control
         }
     }
 
+    private void DrawMarkers(DrawingHandleScreen handle)
+    {
+        foreach (var marker in Markers)
+        {
+            var p = ToPixel(marker.Position);
+            var color = MarkerColor(marker.Kind);
+            if (marker.Stale)
+                color = color.WithAlpha(0.4f);
+
+            var size = 7f * _zoom;
+            switch (marker.Kind)
+            {
+                case DHWaldenIntelMarkerKind.Hostile:
+                    DrawDiamond(handle, p, size, color, filled: !marker.Stale);
+                    break;
+                case DHWaldenIntelMarkerKind.Friendly:
+                    handle.DrawCircle(p, size, color, !marker.Stale);
+                    if (!marker.Stale)
+                        handle.DrawCircle(p, size, Color.Black, false);
+                    break;
+                case DHWaldenIntelMarkerKind.Objective:
+                    DrawTriangle(handle, p, size, color, filled: !marker.Stale);
+                    break;
+                case DHWaldenIntelMarkerKind.Contact:
+                    handle.DrawCircle(p, size, color, false);
+                    handle.DrawCircle(p, size * 0.45f, color.WithAlpha(marker.Stale ? 0.35f : 0.85f));
+                    break;
+                default:
+                    handle.DrawRect(new UIBox2(p - new Vector2(size), p + new Vector2(size)), color, !marker.Stale);
+                    break;
+            }
+
+            if (string.IsNullOrWhiteSpace(marker.Label))
+                continue;
+
+            var dims = handle.GetDimensions(_fontSmall, marker.Label, 1f);
+            handle.DrawString(_fontSmall, p + new Vector2(-dims.X * 0.5f, size + 4f), marker.Label,
+                color.WithAlpha(marker.Stale ? 0.45f : 0.9f));
+        }
+    }
+
+    private static Color MarkerColor(DHWaldenIntelMarkerKind kind) => kind switch
+    {
+        DHWaldenIntelMarkerKind.Hostile => Hostile,
+        DHWaldenIntelMarkerKind.Friendly => Friendly,
+        DHWaldenIntelMarkerKind.Objective => Objective,
+        DHWaldenIntelMarkerKind.Contact => Contact,
+        _ => Waypoint,
+    };
+
+    private static void DrawDiamond(DrawingHandleScreen handle, Vector2 p, float size, Color color, bool filled)
+    {
+        var top = p + new Vector2(0f, -size);
+        var right = p + new Vector2(size, 0f);
+        var bottom = p + new Vector2(0f, size);
+        var left = p + new Vector2(-size, 0f);
+        if (filled)
+        {
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, new[] { p, top, right, bottom, left, top }, color);
+        }
+        else
+        {
+            handle.DrawLine(top, right, color);
+            handle.DrawLine(right, bottom, color);
+            handle.DrawLine(bottom, left, color);
+            handle.DrawLine(left, top, color);
+        }
+    }
+
+    private static void DrawTriangle(DrawingHandleScreen handle, Vector2 p, float size, Color color, bool filled)
+    {
+        var a = p + new Vector2(0f, -size);
+        var b = p + new Vector2(size * 0.9f, size * 0.7f);
+        var c = p + new Vector2(-size * 0.9f, size * 0.7f);
+        if (filled)
+            handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, new[] { a, b, c }, color);
+        else
+        {
+            handle.DrawLine(a, b, color);
+            handle.DrawLine(b, c, color);
+            handle.DrawLine(c, a, color);
+        }
+    }
+
     private void DrawLabels(DrawingHandleScreen handle)
     {
         foreach (var (pos, text) in Labels)
@@ -233,6 +359,7 @@ public sealed class DHWaldenSectorMapControl : Control
         {
             DHWaldenMapTool.Draw => Loc.GetString("dh-walden-map-tool-draw"),
             DHWaldenMapTool.Write => Loc.GetString("dh-walden-map-tool-write"),
+            DHWaldenMapTool.Mark => Loc.GetString("dh-walden-map-tool-mark"),
             _ => Loc.GetString("dh-walden-map-tool-pan"),
         };
         handle.DrawString(_fontSmall, new Vector2(10f, 8f), tool, Cyan.WithAlpha(0.9f));
@@ -342,6 +469,11 @@ public sealed class DHWaldenSectorMapControl : Control
 
         if (Tool == DHWaldenMapTool.Write && CanDraw && args.Function == EngineKeyFunctions.UIClick)
             OnWriteAt?.Invoke(ToCanvasKey(FromPixel(end)));
+        else if (Tool == DHWaldenMapTool.Mark && CanIntel && args.Function == EngineKeyFunctions.UIClick)
+        {
+            var pos = FromPixel(end);
+            OnMarkAt?.Invoke(pos, HitSystem(pos));
+        }
         else if (args.Function == EngineKeyFunctions.UIClick)
             TrySelectSystem(FromPixel(end));
 
@@ -377,7 +509,7 @@ public sealed class DHWaldenSectorMapControl : Control
         args.Handle();
     }
 
-    private void TrySelectSystem(Vector2 normalized)
+    private string? HitSystem(Vector2 normalized)
     {
         string? best = null;
         var bestDist = 0.045f;
@@ -391,6 +523,12 @@ public sealed class DHWaldenSectorMapControl : Control
             }
         }
 
+        return best;
+    }
+
+    private void TrySelectSystem(Vector2 normalized)
+    {
+        var best = HitSystem(normalized);
         if (best == null)
             return;
 

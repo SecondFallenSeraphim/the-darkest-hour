@@ -11,7 +11,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._DarkestHour.Walden;
 
 /// <summary>
-/// Окно настольной карты сектора Вальден: Naval Plot chrome, инструменты Pan/Draw/Write, без Overwatch.
+/// Окно настольной карты сектора Вальден: Naval Plot chrome, Draw/Write, intel FOW/маркеры, без Overwatch.
 /// </summary>
 public sealed class DHWaldenSectorMapWindow : DefaultWindow
 {
@@ -33,6 +33,9 @@ public sealed class DHWaldenSectorMapWindow : DefaultWindow
 
     public event Action<List<DHWaldenMapLine>, Dictionary<Vector2i, string>>? OnPublish;
     public event Action? OnClear;
+    public event Action<string>? OnReveal;
+    public event Action<DHWaldenIntelMarkerKind, Vector2, string?, string>? OnPlaceMarker;
+    public event Action? OnClearMarkers;
 
     private readonly Label _status = new();
     private readonly Label _systemReadout = new() { HorizontalExpand = true };
@@ -48,6 +51,11 @@ public sealed class DHWaldenSectorMapWindow : DefaultWindow
         Text = Loc.GetString("dh-walden-map-label-commit"),
         Visible = false,
     };
+    private readonly LineEdit _markerLabel = new()
+    {
+        PlaceHolder = Loc.GetString("dh-walden-map-marker-placeholder"),
+        HorizontalExpand = true,
+    };
     private readonly DHWaldenSectorMapControl _map = new()
     {
         HorizontalExpand = true,
@@ -56,23 +64,33 @@ public sealed class DHWaldenSectorMapWindow : DefaultWindow
     };
 
     private readonly ButtonGroup _toolGroup = new();
+    private readonly ButtonGroup _markerKindGroup = new();
     private readonly Button _draw;
     private readonly Button _write;
+    private readonly Button _mark;
     private readonly Button _publish;
     private readonly Button _clearLocal;
     private readonly Button _clearAll;
+    private readonly Button _reveal;
+    private readonly Button _clearMarkers;
+    private readonly BoxContainer _intelRail = new()
+    {
+        Orientation = BoxContainer.LayoutOrientation.Vertical,
+        SeparationOverride = 4,
+    };
     private readonly List<Button> _colorButtons = new();
     private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
 
     private Vector2i? _pendingLabel;
     private DHWaldenSectorMapState? _state;
+    private DHWaldenIntelMarkerKind _markerKind = DHWaldenIntelMarkerKind.Contact;
 
     public DHWaldenSectorMapWindow()
     {
         DHFonts.RegisterTerminal(this);
         Title = Loc.GetString("dh-walden-map-title");
-        MinSize = new Vector2(860, 620);
-        SetSize = new Vector2(960, 700);
+        MinSize = new Vector2(900, 640);
+        SetSize = new Vector2(1000, 720);
 
         var root = new BoxContainer
         {
@@ -95,7 +113,7 @@ public sealed class DHWaldenSectorMapWindow : DefaultWindow
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
             SeparationOverride = 4,
-            MinWidth = 148,
+            MinWidth = 160,
         };
 
         rail.AddChild(Section(Loc.GetString("dh-walden-map-section-tools")));
@@ -104,6 +122,8 @@ public sealed class DHWaldenSectorMapWindow : DefaultWindow
         rail.AddChild(_draw);
         _write = MakeToolButton(Loc.GetString("dh-walden-map-tool-write"), DHWaldenMapTool.Write);
         rail.AddChild(_write);
+        _mark = MakeToolButton(Loc.GetString("dh-walden-map-tool-mark"), DHWaldenMapTool.Mark);
+        rail.AddChild(_mark);
 
         rail.AddChild(Section(Loc.GetString("dh-walden-map-section-ink")));
         rail.AddChild(ColorRow());
@@ -121,12 +141,15 @@ public sealed class DHWaldenSectorMapWindow : DefaultWindow
         _clearAll.OnPressed += _ => OnClear?.Invoke();
         rail.AddChild(_clearAll);
 
+        BuildIntelRail();
+        rail.AddChild(_intelRail);
+
         rail.AddChild(Section(Loc.GetString("dh-walden-map-section-note")));
         rail.AddChild(new Label
         {
             Text = Loc.GetString("dh-walden-map-no-overwatch"),
             FontColorOverride = Caution.WithAlpha(0.9f),
-            MaxWidth = 140,
+            MaxWidth = 150,
         });
 
         _labelEdit.OnTextEntered += args => CommitLabel(args.Text);
@@ -164,6 +187,35 @@ public sealed class DHWaldenSectorMapWindow : DefaultWindow
             _labelEdit.Text = _map.Labels.GetValueOrDefault(pos, string.Empty);
             _labelEdit.GrabKeyboardFocus();
         };
+        _map.OnMarkAt += (pos, systemId) =>
+        {
+            OnPlaceMarker?.Invoke(_markerKind, pos, systemId, _markerLabel.Text);
+        };
+    }
+
+    private void BuildIntelRail()
+    {
+        _intelRail.AddChild(Section(Loc.GetString("dh-walden-map-section-intel")));
+
+        _reveal = new Button { Text = Loc.GetString("dh-walden-map-reveal"), HorizontalExpand = true };
+        _reveal.OnPressed += _ =>
+        {
+            if (_map.SelectedSystemId is { } id)
+                OnReveal?.Invoke(id);
+        };
+        _intelRail.AddChild(_reveal);
+
+        _intelRail.AddChild(MakeMarkerKindButton(Loc.GetString("dh-walden-map-marker-hostile"), DHWaldenIntelMarkerKind.Hostile));
+        _intelRail.AddChild(MakeMarkerKindButton(Loc.GetString("dh-walden-map-marker-friendly"), DHWaldenIntelMarkerKind.Friendly));
+        _intelRail.AddChild(MakeMarkerKindButton(Loc.GetString("dh-walden-map-marker-objective"), DHWaldenIntelMarkerKind.Objective));
+        _intelRail.AddChild(MakeMarkerKindButton(Loc.GetString("dh-walden-map-marker-contact"), DHWaldenIntelMarkerKind.Contact, pressed: true));
+        _intelRail.AddChild(MakeMarkerKindButton(Loc.GetString("dh-walden-map-marker-waypoint"), DHWaldenIntelMarkerKind.Waypoint));
+
+        _intelRail.AddChild(_markerLabel);
+
+        _clearMarkers = new Button { Text = Loc.GetString("dh-walden-map-clear-markers"), HorizontalExpand = true };
+        _clearMarkers.OnPressed += _ => OnClearMarkers?.Invoke();
+        _intelRail.AddChild(_clearMarkers);
     }
 
     private Control StatusStrip()
@@ -234,6 +286,26 @@ public sealed class DHWaldenSectorMapWindow : DefaultWindow
         return button;
     }
 
+    private Button MakeMarkerKindButton(string text, DHWaldenIntelMarkerKind kind, bool pressed = false)
+    {
+        var button = new Button
+        {
+            Text = text,
+            ToggleMode = true,
+            Group = _markerKindGroup,
+            Pressed = pressed,
+            HorizontalExpand = true,
+        };
+        button.OnPressed += _ =>
+        {
+            _markerKind = kind;
+            _map.Tool = DHWaldenMapTool.Mark;
+            _mark.Pressed = true;
+            HideLabelEditor();
+        };
+        return button;
+    }
+
     private Control PlotWell()
     {
         var panel = new PanelContainer
@@ -299,6 +371,15 @@ public sealed class DHWaldenSectorMapWindow : DefaultWindow
         if (system == null)
             return;
 
+        var revealed = _map.IsRevealed(id);
+        if (!revealed)
+        {
+            _systemReadout.Text = Loc.GetString("dh-walden-map-fogged-readout",
+                ("hint", Loc.GetString("dh-walden-map-fogged-hint")));
+            _systemReadout.FontColorOverride = Cyan.WithAlpha(0.75f);
+            return;
+        }
+
         var parts = new List<string> { Loc.GetString(system.Name) };
         if (system.Body is { } body)
             parts.Add(Loc.GetString(body));
@@ -321,8 +402,10 @@ public sealed class DHWaldenSectorMapWindow : DefaultWindow
         Title = Loc.GetString("dh-walden-map-title-named", ("sector", state.SectorName));
         _map.SetLayout(state.Systems, state.Links);
         _map.SetCanvas(state.Lines, state.Labels);
+        _map.SetIntel(state.RevealedSystems, state.Markers);
         _map.ActiveConflictId = state.ActiveConflictId;
         _map.CanDraw = state.CanDraw;
+        _map.CanIntel = state.CanIntel;
 
         _draw.Disabled = !state.CanDraw;
         _write.Disabled = !state.CanDraw;
@@ -330,13 +413,29 @@ public sealed class DHWaldenSectorMapWindow : DefaultWindow
         _clearLocal.Disabled = !state.CanDraw;
         _clearAll.Disabled = !state.CanDraw;
 
+        _intelRail.Visible = true;
+        _mark.Disabled = !state.CanIntel;
+        _reveal.Disabled = !state.CanIntel;
+        _clearMarkers.Disabled = !state.CanIntel;
+        _markerLabel.Editable = state.CanIntel;
+        foreach (var child in _intelRail.Children)
+        {
+            if (child is Button button && button != _reveal && button != _clearMarkers)
+                button.Disabled = !state.CanIntel;
+        }
+
         var conflict = state.ActiveConflictLabel ?? Loc.GetString("dh-walden-map-conflict-none");
         var cool = state.NextPublish > _timing.CurTime
             ? Loc.GetString("dh-walden-map-status-cooldown",
                 ("seconds", (int) Math.Ceiling((state.NextPublish - _timing.CurTime).TotalSeconds)))
             : Loc.GetString("dh-walden-map-status-ready");
+        var intel = Loc.GetString("dh-walden-map-status-intel",
+            ("revealed", state.RevealedSystems.Count),
+            ("markers", state.Markers.Count));
 
-        _status.Text = Loc.GetString("dh-walden-map-status", ("conflict", conflict), ("ready", cool));
+        _status.Text = Loc.GetString("dh-walden-map-status",
+            ("conflict", conflict),
+            ("ready", cool)) + " · " + intel;
         _status.FontColorOverride = state.NextPublish > _timing.CurTime ? Caution : Ready;
 
         if (_map.SelectedSystemId is { } selected)

@@ -1,9 +1,9 @@
 ent-DHComputerWaldenSectorMapRepublic = Walden sector plot computer
-    .desc = Sector tabletop for the Walden theatre — star systems, jump links, and a shared draw/write canvas. Not an overwatch console.
+    .desc = Sector tabletop for the Walden theatre — star systems, jump links, draw/write canvas, and scout fog-of-war markers. Not an overwatch console.
 ent-DHComputerWaldenSectorMapEmpire = Walden sector plot computer
-    .desc = Sector tabletop for the Walden theatre — star systems, jump links, and a shared draw/write canvas. Not an overwatch console.
+    .desc = Sector tabletop for the Walden theatre — star systems, jump links, draw/write canvas, and scout fog-of-war markers. Not an overwatch console.
 ent-DHComputerWaldenSectorMapONC = Walden sector plot computer
-    .desc = Sector tabletop for the Walden theatre — star systems, jump links, and a shared draw/write canvas. Not an overwatch console.
+    .desc = Sector tabletop for the Walden theatre — star systems, jump links, draw/write canvas, and scout fog-of-war markers. Not an overwatch console.
 ent-DHWaldenSectorMapRepublicCircuitboard = Walden sector plot computer board
     .desc = A computer printed circuit board for a Walden sector plot computer.
 ent-DHWaldenSectorMapEmpireCircuitboard = Walden sector plot computer board

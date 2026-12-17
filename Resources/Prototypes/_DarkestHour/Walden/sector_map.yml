@@ -1,4 +1,4 @@
-# Настольная карта сектора Вальден (CMU-style canvas). Без Overwatch: только сектор, связи систем, рисунок/текст.
+# Настольная карта сектора Вальден (CMU-style canvas). Без Overwatch: сектор, связи, рисунок/текст, туман войны и маркеры разведки.
 
 - type: dhWaldenSector
   id: DHWaldenSector
@@ -55,7 +55,7 @@
   parent: [ BaseComputer, DHWaldenSectorMapBase ]
   id: DHComputerWaldenSectorMapRepublic
   name: Walden sector plot computer
-  description: Sector tabletop for the Walden theatre — star systems, jump links, and a shared draw/write canvas. Not an overwatch console.
+  description: Sector tabletop for the Walden theatre — star systems, jump links, draw/write canvas, and scout fog-of-war markers. Not an overwatch console.
   components:
   - type: ComputerVisuals
     stateScreen: helm
@@ -63,6 +63,7 @@
   - type: DHWaldenSectorMap
     faction: Republic
     canDraw: true
+    canIntel: true
   - type: UserInterface
     interfaces:
       enum.DHWaldenSectorMapUiKey.Key:
@@ -83,7 +84,7 @@
   parent: [ BaseComputer, DHWaldenSectorMapBase ]
   id: DHComputerWaldenSectorMapEmpire
   name: Walden sector plot computer
-  description: Sector tabletop for the Walden theatre — star systems, jump links, and a shared draw/write canvas. Not an overwatch console.
+  description: Sector tabletop for the Walden theatre — star systems, jump links, draw/write canvas, and scout fog-of-war markers. Not an overwatch console.
   components:
   - type: ComputerVisuals
     stateScreen: helm
@@ -91,6 +92,7 @@
   - type: DHWaldenSectorMap
     faction: Empire
     canDraw: true
+    canIntel: true
   - type: UserInterface
     interfaces:
       enum.DHWaldenSectorMapUiKey.Key:
@@ -111,7 +113,7 @@
   parent: [ BaseComputer, DHWaldenSectorMapBase ]
   id: DHComputerWaldenSectorMapONC
   name: Walden sector plot computer
-  description: Sector tabletop for the Walden theatre — star systems, jump links, and a shared draw/write canvas. Not an overwatch console.
+  description: Sector tabletop for the Walden theatre — star systems, jump links, draw/write canvas, and scout fog-of-war markers. Not an overwatch console.
   components:
   - type: ComputerVisuals
     stateScreen: helm
@@ -119,6 +121,7 @@
   - type: DHWaldenSectorMap
     faction: Expedition
     canDraw: true
+    canIntel: true
   - type: UserInterface
     interfaces:
       enum.DHWaldenSectorMapUiKey.Key:

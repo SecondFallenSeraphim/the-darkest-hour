@@ -20,6 +20,10 @@ public sealed class DHWaldenSectorMapBoundUserInterface : BoundUserInterface
         _window = this.CreateWindow<DHWaldenSectorMapWindow>();
         _window.OnPublish += (lines, labels) => SendMessage(new DHWaldenSectorMapPublishMessage(lines, labels));
         _window.OnClear += () => SendMessage(new DHWaldenSectorMapClearMessage());
+        _window.OnReveal += systemId => SendMessage(new DHWaldenSectorMapRevealMessage(systemId));
+        _window.OnPlaceMarker += (kind, pos, systemId, label) =>
+            SendMessage(new DHWaldenSectorMapPlaceMarkerMessage(kind, pos, systemId, label));
+        _window.OnClearMarkers += () => SendMessage(new DHWaldenSectorMapClearMarkersMessage());
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
