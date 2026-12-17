@@ -1,5 +1,8 @@
 # Съёмные пластины бронежилетов классов 1–3 (осада 2026-12-17, фаза A).
 # Жилет без пластины своего класса не даёт защиты.
+# Sprites: Monolith `_Mono/Clothing/ArmorPlate` (NEV-Northern-Light / Onezero0), not invented MB4 torso icons.
+# Class map: 1→armor_light · 2→armor_medium · 3→armor_tactical
+# (Higher tiers reserved: 4 armor_plastitanium · 5 pierce · 6 armor_refractive; modular 4–6 uses module RSIs.)
 
 - type: entity
   abstract: true
@@ -9,8 +12,8 @@
   - type: Item
     size: Small
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4l.rsi
-    state: icon_torso
+    sprite: _Mono/Clothing/ArmorPlate/armor_light.rsi
+    state: icon
 
 - type: entity
   parent: DHArmorPlateBase
@@ -19,8 +22,8 @@
   description: "A soft ultra-light plate insert (class 1). Fits class-1 flak carriers only; without it the vest gives no ballistic protection."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4l.rsi
-    state: icon_torso
+    sprite: _Mono/Clothing/ArmorPlate/armor_light.rsi
+    state: icon
   - type: DHArmorPlate
     plateClass: 1
     maxIntegrity: 90
@@ -33,8 +36,8 @@
   description: "A light ceramic plate insert (class 2). Fits class-2 vest carriers only; without it the vest gives no ballistic protection."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4.rsi
-    state: icon_torso
+    sprite: _Mono/Clothing/ArmorPlate/armor_medium.rsi
+    state: icon
   - type: DHArmorPlate
     plateClass: 2
     maxIntegrity: 120
@@ -47,8 +50,8 @@
   description: "A heavy ceramic plate insert (class 3). Fits class-3 plated vest carriers only; without it the vest gives no ballistic protection."
   components:
   - type: Sprite
-    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4t.rsi
-    state: icon_torso
+    sprite: _Mono/Clothing/ArmorPlate/armor_tactical.rsi
+    state: icon
   - type: DHArmorPlate
     plateClass: 3
     maxIntegrity: 160

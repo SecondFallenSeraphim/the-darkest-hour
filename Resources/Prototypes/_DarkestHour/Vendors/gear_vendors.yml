@@ -309,6 +309,11 @@
         - type: DHFieldRole
           actions: [ DHActionAimedFire ]
           spreadMultiplier: 0.9
+      - set: DHImperialSetWeaponsSpecialistRail
+        components:
+        - type: DHFieldRole
+          actions: [ DHActionAimedFire ]
+          spreadMultiplier: 0.8
       - set: DHImperialSetWeaponsSpecialistFlamer
         components:
         - type: DHFieldRole
