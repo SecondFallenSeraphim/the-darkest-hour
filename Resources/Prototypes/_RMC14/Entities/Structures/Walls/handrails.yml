@@ -103,3 +103,13 @@
     state: wire_rail
   - type: Icon
     state: wire_rail
+
+- type: entity
+  parent: RMCBarricadeHandrail
+  id: RMCBarricadeHandrailKutjevo
+  suffix: Kutjevo
+  components:
+  - type: Sprite
+    state: hr_kutjevo
+  - type: Icon
+    state: hr_kutjevo

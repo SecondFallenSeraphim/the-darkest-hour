@@ -1,4 +1,4 @@
-# CMU / RMC mapping placeables (TDH-89)
+# CMU / RMC mapping placeables (TDH-89 / TDH-104)
 
 Geometry and map-editor placeables for colony / ship / ops maps. Clothing and weapons are out of scope.
 
@@ -9,8 +9,10 @@ Geometry and map-editor placeables for colony / ship / ops maps. Clothing and we
 | Almayer / ship walls | `CMWallMetalAlmayer`, `CMWallMetalAlmayerWhite`, `CMWallReinforced`, `CMWallReinforcedAlmayer*`, `CMWallReinforcedHeavy*`, `RMCWallAlmayerDeco*` | `_RMC14/Structures/Walls/almayer_*.rsi`, `metal.rsi`, `rwall.rsi` |
 | Colony / planet walls | `CMWallWood`, `CMWallStone`, `CMWallRock`, `CMWallHangar`, `CMWallBunker`, `CMWallJungle`, `CMWallForest`, `CMWallShuttle*`, `RMCWallContainment*`, `CMGrille` | wood/stone/cave/hangar/bunker/jungle/forest/shuttle/containment/grille |
 | Prison / SPP / Strata | `RMCWallPrison*`, `RMCWallSPP*`, `RMCWallStrata*` | prison_*, spp_*, strata_* |
-| Windows | `CMWindowReinforcedAlmayer`, `CMWindowReinforcedAlmayerHull` | `almayer_window.rsi` |
-| Handrails | `RMCBarricadeHandrail*`, `RMCBarricadeHybrisa`, `RMCBarricadeWireRail` | Barricades/`barricade.rsi` |
+| Corsat / Kutjevo / Solaris / Shiva | `RMCWallCorsat*`, `RMCWallKutjevo*`, `CMWallSolaris*`, `RCMWallShiva*` | corsat_*, kutjevo_*, solaris_*, shiva_* |
+| Remaining walls | `RMCWallRockForest*`, `RMCWallElevator*`, `RMCWallBoneResin`, `CMWallCult`, `RMCWallStrataIce*` | rock_forest*, elevator*, bone_resin, cult, strata_ice* |
+| Windows | `CMWindowReinforcedAlmayer*`, `RMCWindowCorsat*`, `RMCWindowKutjevo*`, `CMWindowSolaris*`, `CMWindowShiva*` | almayer / corsat / kutjevo / solaris / shiva / ice |
+| Handrails | `RMCBarricadeHandrail*`, `RMCBarricadeHandrailKutjevo`, `RMCBarricadeHybrisa`, `RMCBarricadeWireRail` | Barricades/`barricade.rsi` |
 | CMU railings | `DHCMURailing*` | `_CMU14/.../midway/railing.rsi` |
 | Personal door | `DHAirlockRMCPersonal` | `_RMC14/.../personal_door.rsi` |
 | Mapping aliases | `DHMapping*` | thin parents of the above + fences/barricades/Z |
@@ -26,7 +28,7 @@ Geometry and map-editor placeables for colony / ship / ops maps. Clothing and we
 
 ## Gaps / not in this PR
 
-- Full RMC wall sets that still lack textures in-tree (corsat, kutjevo, solaris, shiva ice/fab, rock_forest, elevator labels, bone resin, cult).
+- Full pack **tiles** (`Tiles/corsat`, `kutjevo`, expanded `shiva`) — walls/windows only here.
 - Native RMC door entity tree (`CMAirlock` / RMC door components) — DH uses vanilla Door + RSI.
 - Access/locked Empire–ONC airlock families from PR #76 (separate mapping-foundation PR).
 - Pipe markers / atmos pipe overlays beyond vanilla + existing RMC props.

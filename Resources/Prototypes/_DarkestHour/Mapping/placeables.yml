@@ -73,3 +73,59 @@
   name: hatch (down)
   description: CMU hatch sprite wired for Z travel.
   suffix: Mapping, CMU, Z
+
+- type: entity
+  parent: RMCWallCorsat
+  id: DHMappingWallCorsat
+  name: Corsat wall
+  description: Corsat dome metal wall for mapping.
+  suffix: Mapping, Corsat
+
+- type: entity
+  parent: RMCWallKutjevo
+  id: DHMappingWallKutjevo
+  name: Kutjevo colony wall
+  description: Dusty Kutjevo colony wall for mapping.
+  suffix: Mapping, Kutjevo
+
+- type: entity
+  parent: CMWallSolaris
+  id: DHMappingWallSolaris
+  name: Solaris colony wall
+  description: Sandblasted Solaris colony wall for mapping.
+  suffix: Mapping, Solaris
+
+- type: entity
+  parent: RCMWallShivaFab
+  id: DHMappingWallShivaFab
+  name: Shiva prefab wall
+  description: Shiva poly-kevlon prefabricated wall for mapping.
+  suffix: Mapping, Shiva
+
+- type: entity
+  parent: RCMWallShivaIce
+  id: DHMappingWallShivaIce
+  name: Shiva ice wall
+  description: Black ice slab columns for ice-colony mapping.
+  suffix: Mapping, Shiva
+
+- type: entity
+  parent: RMCBarricadeHandrailKutjevo
+  id: DHMappingHandrailKutjevo
+  name: Kutjevo handrail
+  description: Kutjevo-styled climbable handrail.
+  suffix: Mapping, Kutjevo, Railing
+
+- type: entity
+  parent: RMCWindowKutjevo
+  id: DHMappingWindowKutjevo
+  name: Kutjevo window
+  description: Colony window for Kutjevo-style interiors.
+  suffix: Mapping, Kutjevo
+
+- type: entity
+  parent: CMWindowShiva
+  id: DHMappingWindowShiva
+  name: Shiva window
+  description: Poly-kevlon framed Shiva window.
+  suffix: Mapping, Shiva

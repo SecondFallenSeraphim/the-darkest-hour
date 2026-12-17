@@ -1,0 +1,307 @@
+# Shiva poly-kevlon windows / frames + ice pane from RMC-14 (cmss13 CC-BY-SA-3.0). DH mapping placeables.
+
+- type: entity
+  parent: RMCBaseWindowFrame
+  id: RMCWindowFrameShiva
+  suffix: Shiva
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame.rsi
+    state: shiva_frame0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame.rsi
+    state: shiva_frame0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shiva_frame
+
+- type: entity
+  parent: CMBaseWindow
+  id: CMWindowShiva
+  name: poly-kevlon framed window
+  description: A semi-transparent (not entirely opaque) pane of material set into a poly-kevlon frame. Very smashable.
+  suffix: Shiva
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/shiva_window.rsi
+    state: shiva_window0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/shiva_window.rsi
+    state: shiva_window0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shiva_window
+  - type: Repairable
+  - type: Destructible
+    thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 600
+        behaviors:
+          - !type:PlaySoundBehavior
+            sound:
+              collection: WindowShatter
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+      - trigger:
+          !type:DamageTrigger
+          damage: 40
+        behaviors:
+          - !type:PlaySoundBehavior
+            sound:
+              collection: WindowShatter
+          - !type:SpawnEntitiesBehavior
+            spawn:
+              ShardGlass:
+                min: 1
+                max: 1
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+
+- type: entity
+  parent: CMWindowShiva
+  id: CMWindowShivaOrange
+  suffix: Shiva, Orange
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/shiva_window_orng.rsi
+    state: shivaoj_window0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/shiva_window_orng.rsi
+    state: shivaoj_window0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shivaoj_window
+
+- type: entity
+  parent: RMCBaseWindowFrame
+  id: RMCWindowFrameShivaOrange
+  suffix: Shiva, Orange
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame_orng.rsi
+    state: shivaoj_frame0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame_orng.rsi
+    state: shivaoj_frame0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shivaoj_frame
+
+- type: entity
+  parent: CMWindowShiva
+  id: CMWindowShivaBlue
+  suffix: Shiva, Blue
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/shiva_window_blu.rsi
+    state: shivablu_window0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/shiva_window_blu.rsi
+    state: shivablu_window0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shivablu_window
+
+- type: entity
+  parent: RMCBaseWindowFrame
+  id: RMCWindowFrameShivaBlue
+  suffix: Shiva, Blue
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame_blu.rsi
+    state: shivablu_frame0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame_blu.rsi
+    state: shivablu_frame0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shivablu_frame
+
+- type: entity
+  parent: CMWindowShiva
+  id: CMWindowShivaPink
+  suffix: Shiva, Pink
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/shiva_window_pnk.rsi
+    state: shivapnk_window0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/shiva_window_pnk.rsi
+    state: shivapnk_window0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shivapnk_window
+
+- type: entity
+  parent: RMCBaseWindowFrame
+  id: RMCWindowFrameShivaPink
+  suffix: Shiva, Pink
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame_pnk.rsi
+    state: shivapnk_frame0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame_pnk.rsi
+    state: shivapnk_frame0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shivapnk_frame
+
+- type: entity
+  parent: CMWindowShiva
+  id: CMWindowShivaRed
+  suffix: Shiva, Red
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/shiva_window_red.rsi
+    state: shivared_window0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/shiva_window_red.rsi
+    state: shivared_window0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shivared_window
+
+- type: entity
+  parent: RMCBaseWindowFrame
+  id: RMCWindowFrameShivaRed
+  suffix: Shiva, Red
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame_red.rsi
+    state: shivared_frame0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame_red.rsi
+    state: shivared_frame0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shivared_frame
+
+- type: entity
+  parent: CMWindowShiva
+  id: CMWindowShivaGrey
+  suffix: Shiva, Grey
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/shiva_window_gr.rsi
+    state: shivagr_window0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/shiva_window_gr.rsi
+    state: shivagr_window0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shivagr_window
+
+- type: entity
+  parent: RMCBaseWindowFrame
+  id: RMCWindowFrameShivaGrey
+  suffix: Shiva, Grey
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame_gr.rsi
+    state: shivagr_frame0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame_gr.rsi
+    state: shivagr_frame0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shivagr_frame
+
+- type: entity
+  parent: CMWindowShiva
+  id: CMWindowShivaWhite
+  suffix: Shiva, White
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/shiva_window_wht.rsi
+    state: shivawht_window0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/shiva_window_wht.rsi
+    state: shivawht_window0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shivawht_window
+
+- type: entity
+  parent: RMCBaseWindowFrame
+  id: RMCWindowFrameShivaWhite
+  suffix: Shiva, White
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame_wht.rsi
+    state: shivawht_frame0
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/Frames/shiva_frame_wht.rsi
+    state: shivawht_frame0
+  - type: IconSmooth
+    key: windows
+    states:
+    - !type:DHCardinalFlagsSpriteSmoothing
+      mask: [ windows, walls ]
+      base: shivawht_frame
+
+- type: entity
+  parent: CMBaseWindow
+  id: CMWindowShivaIce
+  name: thin ice wall
+  description: It is very thin.
+  suffix: Shiva, Ice
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Windows/ice.rsi
+    state: ice_wall
+  - type: Icon
+    sprite: _RMC14/Structures/Windows/ice.rsi
+    state: ice_wall
+  - type: Repairable
+  - type: Destructible
+    thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 40
+        behaviors:
+          - !type:PlaySoundBehavior
+            sound:
+              collection: WindowShatter
+          - !type:DoActsBehavior
+            acts: ["Destruction"]

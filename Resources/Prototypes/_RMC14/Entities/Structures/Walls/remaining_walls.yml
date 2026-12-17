@@ -1,0 +1,269 @@
+# Remaining RMC-14 wall placeables called out after PR #92 (cmss13 CC-BY-SA-3.0).
+# rock_forest, elevator labels, bone resin, cult, strata ice.
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: RMCWallRockForest
+  name: rock columns
+  description: Exceptionally dense rock formations.
+  suffix: Forest
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/rock_forest.rsi
+    state: rock_forest
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/rock_forest.rsi
+    state: rock_forest
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: rock_forest
+
+- type: entity
+  parent: RMCWallRockForest
+  id: RMCWallRockForestDirty
+  suffix: Forest, Dirty
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/rock_forest_dirty.rsi
+    state: rock_forest_dirty
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/rock_forest_dirty.rsi
+    state: rock_forest_dirty
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: rock_forest_dirty
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: RMCWallElevator
+  name: elevator wall
+  suffix: Elevator
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/elevator.rsi
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/elevator.rsi
+    state: full
+  - type: Tag
+    tags:
+    - Wall
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: wall
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: RMCWallElevatorBroken
+  name: elevator wall
+  suffix: Elevator, Broken
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/elevator.rsi
+    state: wall_broke
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/elevator.rsi
+    state: wall_broke
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: RMCWallElevatorNoConnect1
+  name: elevator wall
+  suffix: Elevator, 1
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_1
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_1
+
+- type: entity
+  parent: RMCWallElevatorNoConnect1
+  id: RMCWallElevatorNoConnect2
+  name: elevator wall
+  suffix: Elevator, 2
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_2
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_2
+
+- type: entity
+  parent: RMCWallElevatorNoConnect1
+  id: RMCWallElevatorNoConnect3
+  name: elevator wall
+  suffix: Elevator, 3
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_3
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_3
+
+- type: entity
+  parent: RMCWallElevatorNoConnect1
+  id: RMCWallElevatorNoConnect4
+  name: elevator wall
+  suffix: Elevator, 4
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_4
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_4
+
+- type: entity
+  parent: RMCWallElevatorNoConnect1
+  id: RMCWallElevatorNoConnect5
+  name: elevator wall
+  suffix: Elevator, 5
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_5
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_5
+
+- type: entity
+  parent: RMCWallElevatorNoConnect1
+  id: RMCWallElevatorNoConnect6
+  name: elevator wall
+  suffix: Elevator, 6
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_6
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_6
+
+- type: entity
+  parent: RMCWallElevatorNoConnect1
+  id: RMCWallElevatorNoConnect7
+  name: elevator wall
+  suffix: Elevator, 7
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_7
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_7
+
+- type: entity
+  parent: RMCWallElevatorNoConnect1
+  id: RMCWallElevatorNoConnect8
+  name: elevator wall
+  suffix: Elevator, 8
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_8
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/elevator_single.rsi
+    state: elevator_8
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: RMCWallBoneResin
+  name: skeletal resin
+  description: A wall made of molted old resin. This place is more alive than you are.
+  suffix: Bone
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/bone_resin.rsi
+    state: bone_resin
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/bone_resin.rsi
+    state: bone_resin
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: bone_resin
+
+- type: entity
+  parent: CMBaseWall
+  id: CMWallCult
+  name: wall
+  description: The patterns engraved on the wall seem to shift as you try to focus on them. You feel sick.
+  suffix: Cult
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/cult.rsi
+    color: "#3C3434"
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/cult.rsi
+    state: cult0
+  - type: Tag
+    tags:
+    - Wall
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 3000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: cult
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: RMCWallStrataIce
+  name: ice columns
+  description: An absolutely massive collection of columns made of ice. The longer you stare, the deeper the ice seems to go.
+  suffix: Strata, Ice
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/strata_ice.rsi
+    state: strata_ice
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/strata_ice.rsi
+    state: strata_ice
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: strata_ice
+
+- type: entity
+  parent: RMCWallStrataIce
+  id: RMCWallStrataIceDirty
+  suffix: Strata, Ice, Dirty
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/strata_ice_dirty.rsi
+    state: strata_ice_dirty
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/strata_ice_dirty.rsi
+    state: strata_ice_dirty
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:DHLegacyCornerSpriteSmoothing
+      mask: [ walls, windows, grilles, marble, doors ]
+      base: strata_ice_dirty
