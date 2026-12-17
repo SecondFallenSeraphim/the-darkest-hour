@@ -25,3 +25,5 @@ dh-blood-pack-poke-self = You poke {$target} with {$pack}.
 dh-blood-pack-poke-others = {$user} pokes {$target} with {$pack}.
 dh-blood-pack-contains = It contains: [color=#BB0000FF]{$units} units[/color] of liquid.
 dh-blood-pack-reagent = — [color={$color}]{$reagent}[/color]: {$units} u.
+dh-blood-pack-blood-type = Labeled blood type: [color=red]{$bloodtype}[/color].
+dh-blood-transfusion-reject = Your veins burn as the transfusion takes hold.

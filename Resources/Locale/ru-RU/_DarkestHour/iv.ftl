@@ -25,3 +25,5 @@ dh-blood-pack-poke-self = Вы вводите иглу { $pack } в руку { $
 dh-blood-pack-poke-others = { $user } вводит иглу { $pack } в руку { $target }.
 dh-blood-pack-contains = Внутри: [color=#BB0000FF]{ $units } ед.[/color] жидкости.
 dh-blood-pack-reagent = — [color={$color}]{$reagent}[/color]: {$units} ед.
+dh-blood-pack-blood-type = Группа на бирке: [color=red]{$bloodtype}[/color].
+dh-blood-transfusion-reject = Вены жжёт — переливание идёт плохо.

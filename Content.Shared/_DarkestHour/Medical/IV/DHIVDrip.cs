@@ -122,6 +122,14 @@ public sealed partial class DHBloodPackComponent : Component
 
     [DataField, AutoNetworkedField]
     public string[] TransferableReagents = [];
+
+    /// <summary>
+    /// ABO+Rh метка содержимого (CM blood bag). Пусто — без группы (хим. кровь / смесь):
+    /// при вливании восстанавливает объём, как untyped blood в CM-SS13.
+    /// Префабы корпусмена — <c>O-</c> (универсальный донор).
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string BloodType = string.Empty;
 }
 
 [Serializable, NetSerializable]

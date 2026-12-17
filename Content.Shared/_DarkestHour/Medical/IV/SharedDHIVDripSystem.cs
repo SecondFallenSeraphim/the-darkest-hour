@@ -309,6 +309,11 @@ public abstract partial class SharedDHIVDripSystem : EntitySystem
                 ? Loc.GetString("dh-iv-examine-attached", ("attached", attached))
                 : Loc.GetString("dh-iv-examine-attached-none"));
 
+            if (!string.IsNullOrEmpty(pack.Comp.BloodType))
+            {
+                args.PushMarkup(Loc.GetString("dh-blood-pack-blood-type", ("bloodtype", pack.Comp.BloodType)));
+            }
+
             if (_solutionContainer.TryGetSolution(pack.Owner, pack.Comp.Solution, out _, out var solution))
             {
                 args.PushMarkup(Loc.GetString("dh-blood-pack-contains", ("units", solution.Volume.Int())));

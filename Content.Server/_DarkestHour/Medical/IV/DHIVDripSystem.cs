@@ -1,25 +1,41 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server.Chat.Systems;
+using Content.Shared._DarkestHour.Medical.Blood;
 using Content.Shared._DarkestHour.Medical.IV;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
+using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
+using Content.Shared.Popups;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._DarkestHour.Medical.IV;
 
-/// <summary>DarkestHour: переливание через капельницу и пакеты крови (порт RMC-14 IVDripSystem).</summary>
+/// <summary>DarkestHour: переливание через капельницу и пакеты крови (порт RMC-14 IVDripSystem + CM-SS13 ABO).</summary>
 public sealed partial class DHIVDripSystem : SharedDHIVDripSystem
 {
-    [Dependency] private ChatSystem _chat = default!;
-    [Dependency] private ItemSlotsSystem _itemSlots = default!;
-    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    private static readonly ProtoId<ReagentPrototype> BloodReagent = "Blood";
+    private static readonly ProtoId<DamageTypePrototype> Poison = "Poison";
+
+    [Dependency] private readonly BloodstreamSystem _bloodstream = default!;
+    [Dependency] private readonly DHBloodTypeSystem _bloodType = default!;
+    [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+
+    /// <summary>Не спамить popup гемолиза на каждом тике переливания.</summary>
+    private readonly Dictionary<EntityUid, TimeSpan> _rejectPopupAt = new();
 
     private bool TryGetBloodstream(EntityUid attachedTo,
         [NotNullWhen(true)] out Entity<SolutionComponent>? solEnt,
@@ -38,7 +54,11 @@ public sealed partial class DHIVDripSystem : SharedDHIVDripSystem
         _chat.TryEmoteWithoutChat(attached, ripEmote);
     }
 
-    /// <summary>Перелить порцию: в кровь — только кровь из пакета, из крови — в пакет.</summary>
+    /// <summary>
+    /// Перелить порцию. Кровь (Blood) идёт через матрицу ABO+Rh (CM <c>inject_blood</c>):
+    /// совместимо → <see cref="BloodstreamSystem.TryModifyBloodLevel"/>; иначе Poison ×0.5, без объёма.
+    /// Прочие реагенты — как раньше, в кровоток.
+    /// </summary>
     private void Transfer(EntityUid pack, DHBloodPackComponent packComp, EntityUid attachedTo, bool injecting,
         FixedPoint2 amount)
     {
@@ -53,26 +73,102 @@ public sealed partial class DHIVDripSystem : SharedDHIVDripSystem
             if (streamSol.Volume >= streamSol.MaxVolume)
                 return;
 
-            // Переливается всё содержимое (кровь, физраствор, лекарства — в кровоток), если у пакета не задан
-            // список переливаемого; иначе прочее остаётся в пакете.
-            if (packComp.TransferableReagents.Length == 0)
+            var remaining = amount;
+            var bloodQty = packSol.GetTotalPrototypeQuantity(BloodReagent);
+            var bloodTransfer = FixedPoint2.Min(remaining, bloodQty);
+
+            if (bloodTransfer > 0)
             {
-                _solutionContainer.TryTransferSolution(streamSolEnt.Value, packSol, amount);
+                _solutionContainer.RemoveReagent(packSolEnt.Value, BloodReagent, bloodTransfer);
+                remaining -= bloodTransfer;
+
+                var donorType = packComp.BloodType;
+                var recipientType = _bloodType.GetBloodType(attachedTo);
+
+                if (DHBloodTypes.CanReceive(recipientType, donorType))
+                {
+                    // Свой DNA / эталонный Blood — без Poison 0.2 от чужой метки.
+                    _bloodstream.TryModifyBloodLevel(attachedTo, bloodTransfer);
+                }
+                else
+                {
+                    ApplyHemolyticReaction(attachedTo, bloodTransfer);
+                }
             }
-            else
+
+            if (remaining > 0 && packSol.Volume > 0)
             {
-                var excluded = packSol.SplitSolutionWithout(packSol.MaxVolume, packComp.TransferableReagents);
-                _solutionContainer.TryTransferSolution(streamSolEnt.Value, packSol, amount);
-                _solutionContainer.TryAddSolution(packSolEnt.Value, excluded);
+                // Физраствор / лекарства — без ABO-гейта.
+                if (packComp.TransferableReagents.Length == 0)
+                {
+                    _solutionContainer.TryTransferSolution(streamSolEnt.Value, packSol, remaining);
+                }
+                else
+                {
+                    var excluded = packSol.SplitSolutionWithout(packSol.MaxVolume, packComp.TransferableReagents);
+                    _solutionContainer.TryTransferSolution(streamSolEnt.Value, packSol, remaining);
+                    _solutionContainer.TryAddSolution(packSolEnt.Value, excluded);
+                }
             }
 
             Dirty(packSolEnt.Value);
         }
         else if (packSol.Volume < packSol.MaxVolume)
         {
+            var beforeBlood = packSol.GetTotalPrototypeQuantity(BloodReagent);
             _solutionContainer.TryTransferSolution(packSolEnt.Value, streamSol, amount);
             Dirty(streamSolEnt.Value);
+
+            // Забор: метка группы с донора (как CM get_blood_data).
+            StampDrawnBloodType(pack, packComp, attachedTo, beforeBlood);
         }
+    }
+
+    private void StampDrawnBloodType(EntityUid pack, DHBloodPackComponent packComp, EntityUid donor,
+        FixedPoint2 bloodBefore)
+    {
+        if (!_solutionContainer.TryGetSolution(pack, packComp.Solution, out _, out var packSol))
+            return;
+
+        var bloodAfter = packSol.GetTotalPrototypeQuantity(BloodReagent);
+        if (bloodAfter <= bloodBefore)
+            return;
+
+        var donorType = _bloodType.GetBloodType(donor);
+        if (string.IsNullOrEmpty(donorType))
+            return;
+
+        if (bloodBefore <= FixedPoint2.Zero || string.IsNullOrEmpty(packComp.BloodType))
+        {
+            packComp.BloodType = donorType;
+            Dirty(pack, packComp);
+            return;
+        }
+
+        // Смесь разных групп — снимаем метку (CM untyped → объём, без токсина по матрице).
+        if (packComp.BloodType != donorType)
+        {
+            packComp.BloodType = string.Empty;
+            Dirty(pack, packComp);
+        }
+    }
+
+    private void ApplyHemolyticReaction(EntityUid patient, FixedPoint2 bloodAmount)
+    {
+        var poison = bloodAmount.Float() * DHBloodTypes.IncompatiblePoisonPerUnit;
+        if (poison <= 0f)
+            return;
+
+        var spec = new DamageSpecifier();
+        spec.DamageDict[Poison] = FixedPoint2.New(poison);
+        _damageable.TryChangeDamage(patient, spec, ignoreResistances: true, interruptsDoAfters: false);
+
+        var now = _timing.CurTime;
+        if (_rejectPopupAt.TryGetValue(patient, out var next) && now < next)
+            return;
+
+        _rejectPopupAt[patient] = now + TimeSpan.FromSeconds(8);
+        _popup.PopupEntity(Loc.GetString("dh-blood-transfusion-reject"), patient, patient, PopupType.SmallCaution);
     }
 
     public override void Update(float frameTime)
