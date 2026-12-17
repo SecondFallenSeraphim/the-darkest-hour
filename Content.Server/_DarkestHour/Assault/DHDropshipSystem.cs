@@ -21,6 +21,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
@@ -364,6 +365,8 @@ public sealed partial class DHDropshipSystem : EntitySystem
                 var setup = SetupDropship(grid.Value, carrier, station, name);
                 setup.Hangar = hangar.Owner;
                 LoadDecks((grid.Value.Owner, setup), hangar.Comp.Map);
+                // Кабина в вырезе палубы — как ярусы: Pin, иначе Dynamic Shuttle расталкивает авианосец.
+                ParkIdle((grid.Value.Owner, setup));
                 SyncDecks((grid.Value.Owner, setup));
             }
 
@@ -441,7 +444,55 @@ public sealed partial class DHDropshipSystem : EntitySystem
         ship.Comp.Zone = null;
         ClearFlight(ship.Comp);
         ClearHover(ship);
+        ParkIdle(ship);
         SyncDecks(ship);
+    }
+
+    /// <summary>
+    /// Стоянка / посадка: кабина не должна оставаться Dynamic Shuttle. В вырезе ангара (и над ЗП с ярусами)
+    /// перекрывающиеся гриды иначе дают микро-осцилляции и чуть сдвигают авианосец — тот же приём, что
+    /// <see cref="Content.Server._DarkestHour.Carrier.DHCarrierDecksSystem.Pin"/> для палуб и ярусов (CMU/RuCM:
+    /// припаркованный dropship без thruster ticks). Обнуляет инерцию полёта и физическую скорость.
+    /// </summary>
+    private void ParkIdle(Entity<DHDropshipComponent> ship)
+    {
+        ship.Comp.Velocity = Vector2.Zero;
+
+        if (TryComp<PhysicsComponent>(ship, out var body) &&
+            (body.BodyType != BodyType.Static || body.CanCollide ||
+             body.LinearVelocity != Vector2.Zero || body.AngularVelocity != 0f))
+        {
+            _carrierDecks.Pin(ship);
+            return;
+        }
+
+        if (TryComp<ShuttleComponent>(ship, out var shuttle) && shuttle.Enabled)
+            shuttle.Enabled = false;
+    }
+
+    /// <summary>Снова Dynamic Shuttle перед взлётом / полётом (обратная операция к <see cref="ParkIdle"/>).</summary>
+    private void ReleaseIdle(Entity<DHDropshipComponent> ship)
+    {
+        ship.Comp.Velocity = Vector2.Zero;
+        if (!TryComp<PhysicsComponent>(ship, out var physics))
+            return;
+
+        // Pin выключает столкновения грида; Enable шаттла их сам не возвращает.
+        _physics.SetCanCollide(ship, true, body: physics);
+        if (TryComp<ShuttleComponent>(ship, out var shuttle))
+        {
+            shuttle.Enabled = true;
+            _shuttle.Enable(ship, component: physics, shuttle: shuttle);
+        }
+        else
+        {
+            _physics.SetBodyType(ship, BodyType.Dynamic, body: physics);
+            _physics.SetBodyStatus(ship, physics, BodyStatus.InAir);
+            _physics.SetFixedRotation(ship, false, body: physics);
+        }
+
+        _physics.SetLinearVelocity(ship, Vector2.Zero, body: physics);
+        _physics.SetAngularVelocity(ship, 0f, body: physics);
     }
 
     #endregion
@@ -740,6 +791,10 @@ public sealed partial class DHDropshipSystem : EntitySystem
             else if (_hover.ContainsKey(uid))
                 ClearHover(uid);
 
+            // Припаркован / на ЗП / греет двигатели: без остаточного thrust и без Dynamic Shuttle.
+            if (comp.State is DHDropshipState.Docked or DHDropshipState.Landed or DHDropshipState.Departing)
+                ParkIdle((uid, comp));
+
             if (comp.State == DHDropshipState.InFlight && now >= comp.NextShake)
             {
                 comp.NextShake = now + TimeSpan.FromSeconds(2);
@@ -804,6 +859,8 @@ public sealed partial class DHDropshipSystem : EntitySystem
     /// <summary>
     /// Челнок в ангаре — как ещё один уровень авианосца: каждый тик стоит точно на маркере стоянки, куда бы
     /// авианосец ни унесли прыжок, разрыв или спуск (и вместе с ним проходит через разрыв, а не догоняет потом).
+    /// Кабина при этом Pin'ится (<see cref="ParkIdle"/>): иначе остаточная скорость / thruster ticks сдвигают
+    /// и её, и родительский грид авианосца.
     /// </summary>
     private void FollowHangars()
     {
@@ -817,6 +874,8 @@ public sealed partial class DHDropshipSystem : EntitySystem
             {
                 continue;
             }
+
+            ParkIdle((uid, comp));
 
             var (origin, rotation) = HangarPlacement((hangarUid, hangar));
             if (xform.MapUid == map)
@@ -837,12 +896,7 @@ public sealed partial class DHDropshipSystem : EntitySystem
             else
                 _transform.SetCoordinates(ship, xform, new EntityCoordinates(map, origin), rotation);
 
-            if (TryComp<PhysicsComponent>(ship, out var physics))
-            {
-                _physics.SetLinearVelocity(ship, Vector2.Zero, body: physics);
-                _physics.SetAngularVelocity(ship, 0f, body: physics);
-            }
-
+            ParkIdle(ship);
             SyncDecks(ship);
         }
     }

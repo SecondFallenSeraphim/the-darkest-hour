@@ -175,12 +175,23 @@ public sealed partial class DHDropshipSystem
 
         var (current, currentRotation) = _transform.GetWorldPositionRotation(xform);
         if ((current - position).LengthSquared() > 0.0001f || !currentRotation.EqualsApprox(rotation, 0.0001))
+        {
             _transform.SetWorldPositionRotation(deck, position, rotation, xform);
+            StopDeck(deck);
+        }
+        else
+        {
+            // Даже без сдвига — сбросить остаточную скорость (иначе микро-дрейф).
+            StopDeck(deck);
+        }
     }
 
     private void StopDeck(EntityUid deck)
     {
         if (!TryComp<PhysicsComponent>(deck, out var physics))
+            return;
+
+        if (physics.LinearVelocity == Vector2.Zero && physics.AngularVelocity == 0f)
             return;
 
         _physics.SetLinearVelocity(deck, Vector2.Zero, body: physics);

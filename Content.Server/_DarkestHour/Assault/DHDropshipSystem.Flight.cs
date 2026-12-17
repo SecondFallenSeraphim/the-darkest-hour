@@ -48,6 +48,7 @@ public sealed partial class DHDropshipSystem
         if (comp.Zone is { } current && Exists(current) && Transform(current).MapUid is { } here &&
             HasComp<DHPlanetSurfaceMapComponent>(here))
         {
+            ReleaseIdle(ship);
             comp.FieldTakeoff = comp.FieldZone == current;
             if (comp.FieldTakeoff)
             {
@@ -81,10 +82,12 @@ public sealed partial class DHDropshipSystem
             comp.State = comp.Zone != null ? DHDropshipState.Landed : DHDropshipState.Docked;
             comp.Destination = null;
             comp.ToHangar = false;
+            ParkIdle(ship);
             Announce(ship, Loc.GetString("dh-dropship-zone-unavailable"));
             return;
         }
 
+        ReleaseIdle(ship);
         _docking.UndockDocks(ship);
         _audio.PlayGlobal(LaunchSound, Filter.Empty().AddInGrid(ship), true);
         comp.State = DHDropshipState.InFlight;
@@ -589,6 +592,7 @@ public sealed partial class DHDropshipSystem
             PlaceShip(ship, Transform(zone).Coordinates);
         }
 
+        ParkIdle(ship);
         _landing.Shake(ship, 1f);
         _audio.PlayGlobal(LandSound, Filter.Empty().AddInGrid(ship), true);
         Announce(ship, Loc.GetString(zone == comp.FieldZone ? "dh-dropship-landed-field" : "dh-dropship-landed",
