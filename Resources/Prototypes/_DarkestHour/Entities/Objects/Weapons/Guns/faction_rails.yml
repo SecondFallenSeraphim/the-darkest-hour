@@ -129,7 +129,7 @@
     minAngle: 1
     maxAngle: 22
     soundGunshot:
-      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_sniper.ogg
+      path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/chemrail_shenzhen.ogg
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
@@ -340,7 +340,7 @@
     minAngle: 1
     maxAngle: 20
     soundGunshot:
-      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_sniper.ogg
+      path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/chemrail_shenzhen.ogg
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg

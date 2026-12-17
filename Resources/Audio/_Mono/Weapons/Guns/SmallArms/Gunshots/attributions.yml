@@ -1,0 +1,5 @@
+# Ported from Monolith-Station/Monolith (AGPL-3.0 content pack).
+- files: ["chemrail_shenzhen.ogg", "chemrail.ogg"]
+  license: "AGPL-3.0"
+  copyright: "Monolith Station TCA QBU-284 Shenzhen coilgun fire sounds; ported for Darkest Hour hitscan rails"
+  source: "https://github.com/Monolith-Station/Monolith/tree/master/Resources/Audio/_Mono/Weapons/Guns/SmallArms/Gunshots"

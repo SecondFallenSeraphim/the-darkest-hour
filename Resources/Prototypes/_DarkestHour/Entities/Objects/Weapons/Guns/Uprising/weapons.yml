@@ -443,7 +443,7 @@
   name: "Firestarter-2R"
   parent: [ DHBaseWeaponRifle, BaseGunWieldable, BaseSyndicateContraband ]
   id: DHWeaponRifleFS2R
-  description: "The rail Firestarter: coils throw a hitscan 5.58x63mm-R slug through armour (Shenhen-style beam). A coil battery holds exactly one magazine — fifteen shots — then it has to be swapped or recharged."
+  description: "The rail Firestarter: coils throw a hitscan 5.58x63mm-R slug through armour (Shenzhen-style beam). A coil battery holds exactly one magazine — fifteen shots — then it has to be swapped or recharged."
   components:
   - type: Sprite
     sprite: _DarkestHour/Objects/Weapons/Guns/fs2r.rsi
@@ -478,7 +478,7 @@
     minAngle: 1
     maxAngle: 24
     soundGunshot:
-      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_sniper.ogg
+      path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/chemrail_shenzhen.ogg
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
@@ -1334,7 +1334,7 @@
   name: "Destroyer-3R"
   parent: [ DHBaseWeaponRifle, BaseGunWieldable, BaseSyndicateContraband ]
   id: DHWeaponRifleDS3R
-  description: "The rail Destroyer: a hitscan 10x44mm-R slug through armour and cover (Shenhen-style beam). A coil battery holds exactly one magazine — ten shots — then it has to be swapped or recharged."
+  description: "The rail Destroyer: a hitscan 10x44mm-R slug through armour and cover (Shenzhen-style beam). A coil battery holds exactly one magazine — ten shots — then it has to be swapped or recharged."
   components:
   - type: Sprite
     sprite: _DarkestHour/Objects/Weapons/Guns/ds3r.rsi
@@ -1369,7 +1369,7 @@
     minAngle: 1
     maxAngle: 20
     soundGunshot:
-      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_vulture_fire.ogg
+      path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/chemrail_shenzhen.ogg
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
