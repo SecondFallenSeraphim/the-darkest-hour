@@ -223,7 +223,11 @@ public sealed partial class DHCarrierDecksSystem : EntitySystem
         if (_z.TryGetLevel(map, out var here))
         {
             if (_z.LevelMap(here.Stack, here.Level + level) is { } existing)
+            {
+                // Reused +Z maps must keep hull map's Default/DHSky + map-atmo (creation may have raced before parallax).
+                _zTransit.CopyZMapBackdrop(map, existing, copyParallax: true);
                 return existing;
+            }
 
             baseLevel = here.Level;
         }
@@ -231,6 +235,9 @@ public sealed partial class DHCarrierDecksSystem : EntitySystem
         var created = _zTransit.CreateEmptyLevel(map, baseLevel + level, out _);
         if (created == null)
             return null;
+
+        // CreateEmptyLevel copies from stack L0; also sync from the hull's current map (orbit vs atmosphere).
+        _zTransit.CopyZMapBackdrop(map, created.Value, copyParallax: true);
 
         // В космосе и в переходе своего света нет — уровни над ними тоже без «солнца».
         if (!HasComp<MapLightComponent>(map))

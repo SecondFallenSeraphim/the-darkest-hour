@@ -729,18 +729,7 @@ public sealed partial class DHZTransitSystem : EntitySystem
         gravity.Inherent = true;
         Dirty(map, gravity);
 
-        // Космос / небо / map-atmo — с земли на каждый +Z (палубы авианосца, воздух, этажи), не только на L0.
-        if (TryComp<Content.Shared.Atmos.Components.MapAtmosphereComponent>(ground, out var air))
-            _atmos.SetMapAtmosphere(map, air.Space, new Content.Shared.Atmos.GasMixture(air.Mixture));
-
-        // Параллакс только над землёй: под землёй звёзды/небо не нужны (сквозь пустоту — нижние уровни / темнота).
-        if (level > 0 &&
-            TryComp<Content.Shared.Parallax.ParallaxComponent>(ground, out var groundParallax))
-        {
-            var parallax = EnsureComp<Content.Shared.Parallax.ParallaxComponent>(map);
-            parallax.Parallax = groundParallax.Parallax;
-            Dirty(map, parallax);
-        }
+        CopyZMapBackdrop(ground, map, level > 0);
 
         var light = EnsureComp<MapLightComponent>(map);
         light.AmbientLightColor = level < 0
@@ -752,6 +741,29 @@ public sealed partial class DHZTransitSystem : EntitySystem
             EnsureComp<Content.Shared._DarkestHour.HeavyGuns.DHUndergroundMapComponent>(map);
 
         return map;
+    }
+
+    /// <summary>
+    /// Copy map atmosphere (always) and parallax (for +Z) from <paramref name="source"/> onto an existing or new
+    /// stack map. Used when creating empty levels and when carrier deck maps are reused so Default/DHSky stay in sync.
+    /// </summary>
+    public void CopyZMapBackdrop(EntityUid source, EntityUid target, bool copyParallax)
+    {
+        if (TryComp<Content.Shared.Atmos.Components.MapAtmosphereComponent>(source, out var air))
+            _atmos.SetMapAtmosphere(target, air.Space, new Content.Shared.Atmos.GasMixture(air.Mixture));
+
+        if (!copyParallax ||
+            !TryComp<Content.Shared.Parallax.ParallaxComponent>(source, out var sourceParallax))
+            return;
+
+        // Already present and matching — skip Dirty (LevelAbove calls this every Sync tick).
+        if (TryComp<Content.Shared.Parallax.ParallaxComponent>(target, out var existing) &&
+            existing.Parallax == sourceParallax.Parallax)
+            return;
+
+        var parallax = EnsureComp<Content.Shared.Parallax.ParallaxComponent>(target);
+        parallax.Parallax = sourceParallax.Parallax;
+        Dirty(target, parallax);
     }
 
     #endregion

@@ -192,11 +192,20 @@ public sealed partial class DHZLevelRenderSystem : EntitySystem
 
         if (own.Level > 0)
         {
-            // Дымка — в тон свету карты: днём серая, в сумерках темнеет, ночью почти чёрная.
-            var light = TryComp<MapLightComponent>(_map.GetMapOrInvalid(at.MapId), out var mapLight)
-                ? mapLight.AmbientLightColor
-                : Color.White;
-            clear = new Color(FogColor.R * light.R, FogColor.G * light.G, FogColor.B * light.B, 1f);
+            var mapUid = _map.GetMapOrInvalid(at.MapId);
+            // Carrier/atmo +Z: black clear — L0 pass paints Default/DHSky; gray Lost Angeles haze is for planet floors.
+            if (HasComp<ParallaxComponent>(mapUid))
+            {
+                clear = Color.Black;
+            }
+            else
+            {
+                // Дымка — в тон свету карты: днём серая, в сумерках темнеет, ночью почти чёрная.
+                var light = TryComp<MapLightComponent>(mapUid, out var mapLight)
+                    ? mapLight.AmbientLightColor
+                    : Color.White;
+                clear = new Color(FogColor.R * light.R, FogColor.G * light.G, FogColor.B * light.B, 1f);
+            }
         }
 
         return true;
