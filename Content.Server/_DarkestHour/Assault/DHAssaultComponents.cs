@@ -30,7 +30,7 @@ public enum DHAssaultOutcome : byte
 /// <summary>
 /// Правило раунда «Штурм»: фаза подготовки, прыжок авианосца, образец, итоги, подкрепления волнами.
 /// </summary>
-[RegisterComponent, Access(typeof(DHAssaultRuleSystem))]
+[RegisterComponent, Access(typeof(DHAssaultRuleSystem), typeof(DHWaldenConflictSystem))]
 public sealed partial class DHAssaultRuleComponent : Component
 {
     #region Настройка

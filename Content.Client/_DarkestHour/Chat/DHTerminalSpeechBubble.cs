@@ -322,7 +322,7 @@ public sealed class DHTerminalSpeechBubble : SpeechBubble
             if (_shake && Elapsed < ShakeTime.TotalSeconds)
             {
                 var falloff = 1f - (float) (Elapsed / ShakeTime.TotalSeconds);
-                var amp = MathF.Max(1, (int) MathF.Ceiling(3f * falloff));
+                var amp = Math.Max(1, (int) MathF.Ceiling(3f * falloff));
                 origin += new Vector2(_random.Next(-amp, amp + 1), _random.Next(-amp, amp + 1)) * scale;
             }
 

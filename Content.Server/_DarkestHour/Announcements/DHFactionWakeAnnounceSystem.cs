@@ -16,10 +16,10 @@ namespace Content.Server._DarkestHour.Announcements;
 /// </summary>
 public sealed partial class DHFactionWakeAnnounceSystem : EntitySystem
 {
-    [Dependency] private readonly DHAssaultRuleSystem _assault = default!;
-    [Dependency] private readonly DHWaldenConflictSystem _walden = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly ServerGameTicker _ticker = default!;
+    [Dependency] private DHAssaultRuleSystem _assault = default!;
+    [Dependency] private DHWaldenConflictSystem _walden = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ServerGameTicker _ticker = default!;
 
     private static readonly TimeSpan WakeDelay = TimeSpan.FromSeconds(10);
 
