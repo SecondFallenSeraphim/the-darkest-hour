@@ -13,8 +13,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._DarkestHour.Carrier;
 
 /// <summary>
-/// Консоль маршевых двигателей: угловая скорость, парковка и транзит к телам по карте разрыва.
-/// Список целей — тела системы (+ контакты на карте; транзит к чужим гридам — отдельный API).
+/// Naval Plot — cruise engines: drive status, rate, destinations, Park/Transit, system plot.
 /// </summary>
 public sealed partial class DHCarrierCruiseWindow : DefaultWindow
 {
@@ -24,15 +23,16 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
     public event Action<string?>? OnPark;
     public event Action<string>? OnTransit;
 
-    private readonly Label _status = new();
-    private readonly Label _longitude = new();
-    private readonly Label _rate = new();
-    private readonly Label _mode = new();
-    private readonly Label _overflight = new();
-    private readonly Label _path = new();
-    private readonly Label _timing = new();
-    private readonly Label _thrusters = new();
-    private readonly Label _target = new();
+    private readonly Label _status = DHNavalPlot.AmberLabel();
+    private readonly Label _driveMeta = new() { FontColorOverride = DHNavalPlot.Steel };
+    private readonly Label _rateLabel = new()
+    {
+        HorizontalExpand = true,
+        Align = Label.AlignMode.Center,
+        FontColorOverride = DHNavalPlot.Amber,
+    };
+    private readonly Label _footer = new() { FontColorOverride = DHNavalPlot.Steel, HorizontalExpand = true };
+    private readonly Label _target = new() { FontColorOverride = DHNavalPlot.Steel };
     private readonly BoxContainer _destinations = new()
     {
         Orientation = BoxContainer.LayoutOrientation.Vertical,
@@ -42,12 +42,11 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
     {
         HorizontalExpand = true,
         VerticalExpand = true,
-        MinSize = new Vector2(480, 360),
+        MinSize = new Vector2(520, 400),
     };
     private readonly Button _park = new() { HorizontalExpand = true };
     private readonly Button _transit = new() { HorizontalExpand = true };
-    private readonly Button _stop = new() { HorizontalExpand = true };
-    private readonly Label _rateLabel = new() { HorizontalExpand = true, Align = Label.AlignMode.Center };
+    private readonly Button _stop = new() { MinWidth = 56f };
     private readonly List<Button> _rateButtons = new();
     private readonly List<(Button Button, string? BodyId)> _destinationButtons = new();
 
@@ -63,48 +62,49 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
         IoCManager.InjectDependencies(this);
 
         Title = Loc.GetString("dh-carrier-cruise-ui-title");
-        MinSize = new Vector2(820, 600);
+        MinSize = new Vector2(900, 640);
 
         var root = new BoxContainer
         {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            SeparationOverride = 8,
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 6,
             Margin = new Thickness(6),
         };
 
-        var left = new BoxContainer
+        root.AddChild(DHNavalPlot.StatusStrip(_status));
+
+        var body = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            SeparationOverride = 8,
+            VerticalExpand = true,
+        };
+
+        var leftInner = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
             SeparationOverride = 6,
-            MinWidth = 260,
         };
-        left.AddChild(new Label
-        {
-            Text = Loc.GetString("dh-carrier-cruise-ui-help"),
-            FontColorOverride = Color.FromHex("#8FA6C8"),
-        });
-        left.AddChild(_status);
-        left.AddChild(_longitude);
-        left.AddChild(_mode);
-        left.AddChild(_overflight);
-        left.AddChild(_path);
-        left.AddChild(_timing);
-        left.AddChild(_thrusters);
-        left.AddChild(_rate);
+
+        leftInner.AddChild(DHNavalPlot.SectionHeader(Loc.GetString("dh-carrier-cruise-ui-drive-status")));
+        leftInner.AddChild(_driveMeta);
+        leftInner.AddChild(_rateLabel);
 
         var rateRow = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Horizontal,
             SeparationOverride = 4,
         };
-        foreach (var (text, delta) in new (string, float)[] { ("-2", -2f), ("-0.5", -0.5f) })
+        foreach (var (text, delta) in new (string, float)[] { ("−2", -2f), ("−0.5", -0.5f) })
         {
             var button = RateButton(text, delta);
             _rateButtons.Add(button);
             rateRow.AddChild(button);
         }
 
-        rateRow.AddChild(_rateLabel);
+        _stop.Text = Loc.GetString("dh-carrier-cruise-ui-rate-zero-short");
+        _stop.OnPressed += _ => OnSetRate?.Invoke(0f);
+        rateRow.AddChild(_stop);
         foreach (var (text, delta) in new (string, float)[] { ("+0.5", 0.5f), ("+2", 2f) })
         {
             var button = RateButton(text, delta);
@@ -112,50 +112,46 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
             rateRow.AddChild(button);
         }
 
-        left.AddChild(rateRow);
+        leftInner.AddChild(rateRow);
 
-        _stop.Text = Loc.GetString("dh-carrier-cruise-ui-rate-zero");
-        _stop.OnPressed += _ => OnSetRate?.Invoke(0f);
-        left.AddChild(_stop);
-
-        left.AddChild(new Label { Text = Loc.GetString("dh-carrier-cruise-ui-destinations") });
-        left.AddChild(new ScrollContainer
+        leftInner.AddChild(DHNavalPlot.SectionHeader(Loc.GetString("dh-carrier-cruise-ui-destinations")));
+        leftInner.AddChild(new ScrollContainer
         {
             HScrollEnabled = false,
             VerticalExpand = true,
-            MinHeight = 160,
+            MinHeight = 180,
             Children = { _destinations },
         });
 
-        left.AddChild(_target);
+        leftInner.AddChild(DHNavalPlot.SectionHeader(Loc.GetString("dh-carrier-cruise-ui-actions")));
+        leftInner.AddChild(_target);
         _park.Text = Loc.GetString("dh-carrier-cruise-ui-park");
         _park.OnPressed += _ => OnPark?.Invoke(_selectedBody);
-        left.AddChild(_park);
+        leftInner.AddChild(_park);
         _transit.Text = Loc.GetString("dh-carrier-cruise-ui-transit");
         _transit.OnPressed += _ =>
         {
             if (_selectedBody != null)
                 OnTransit?.Invoke(_selectedBody);
         };
-        left.AddChild(_transit);
+        leftInner.AddChild(_transit);
 
-        root.AddChild(left);
+        body.AddChild(DHNavalPlot.SideRail(leftInner, 260f));
+        body.AddChild(DHNavalPlot.PlotTable(_map));
+        root.AddChild(body);
 
-        var right = new BoxContainer
+        var footer = new BoxContainer
         {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            SeparationOverride = 6,
-            HorizontalExpand = true,
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            SeparationOverride = 8,
         };
-        right.AddChild(new Label { Text = Loc.GetString("dh-carrier-cruise-ui-map") });
-        right.AddChild(_map);
-        var fit = new Button { Text = Loc.GetString("dh-rift-nav-fit"), HorizontalExpand = true };
+        footer.AddChild(_footer);
+        var fit = new Button { Text = Loc.GetString("dh-rift-nav-fit"), MinWidth = 64f };
         fit.OnPressed += _ => _map.Fit();
-        right.AddChild(fit);
-        root.AddChild(right);
+        footer.AddChild(fit);
+        root.AddChild(footer);
 
         Contents.AddChild(root);
-
         _map.OnTargetSelected += OnMapClick;
     }
 
@@ -240,13 +236,10 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
         AddDestinationButton(
             Loc.GetString("dh-carrier-cruise-ui-dest-park-here"),
             bodyId: null,
-            current: false);
+            current: false,
+            glyph: "✛");
 
-        _destinations.AddChild(new Label
-        {
-            Text = Loc.GetString("dh-carrier-cruise-ui-dest-bodies"),
-            FontColorOverride = Color.FromHex("#8FA6C8"),
-        });
+        _destinations.AddChild(DHNavalPlot.SectionHeader(Loc.GetString("dh-carrier-cruise-ui-dest-bodies")));
 
         DHStarSystemPrototype? system = null;
         _proto.TryIndex(state.SystemId, out system);
@@ -277,7 +270,7 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
                 ("current", currentTag),
                 ("distance", distance));
 
-            AddDestinationButton(label, body.Id, current);
+            AddDestinationButton(label, body.Id, current, DHNavalPlot.KindGlyph(kind));
         }
 
         if (state.Grids.Count == 0)
@@ -286,11 +279,7 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
             return;
         }
 
-        _destinations.AddChild(new Label
-        {
-            Text = Loc.GetString("dh-carrier-cruise-ui-dest-contacts"),
-            FontColorOverride = Color.FromHex("#8FA6C8"),
-        });
+        _destinations.AddChild(DHNavalPlot.SectionHeader(Loc.GetString("dh-carrier-cruise-ui-dest-contacts")));
 
         foreach (var grid in state.Grids)
         {
@@ -299,7 +288,7 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
                 : Loc.GetString("dh-carrier-cruise-ui-dest-contact", ("name", grid.Name));
             _destinations.AddChild(new Button
             {
-                Text = text,
+                Text = "◆ " + text,
                 HorizontalExpand = true,
                 Disabled = true,
                 ToolTip = Loc.GetString("dh-carrier-cruise-ui-dest-contact-hint"),
@@ -309,14 +298,14 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
         RefreshDestinationPressed();
     }
 
-    private void AddDestinationButton(string text, string? bodyId, bool current)
+    private void AddDestinationButton(string text, string? bodyId, bool current, string glyph)
     {
         var button = new Button
         {
-            Text = text,
+            Text = $"{glyph} {text}",
             HorizontalExpand = true,
             ToggleMode = true,
-            ModulateSelfOverride = current ? Color.FromHex("#D8C070") : null,
+            ModulateSelfOverride = current ? DHNavalPlot.Amber : null,
         };
         button.OnPressed += _ => SelectBody(bodyId, panMap: bodyId != null);
         _destinations.AddChild(button);
@@ -333,7 +322,6 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
         foreach (var grid in state.Grids)
         {
             sb.Append(grid.Self ? '1' : '0').Append(':').Append(grid.Name);
-            // Coarse self position so distance labels refresh while crawling in transit.
             if (grid.Self)
             {
                 sb.Append('@')
@@ -374,28 +362,22 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
         _rateValue = state.AngularRateDegPerSec;
 
         _status.Text = state.Status;
-        _longitude.Text = Loc.GetString("dh-carrier-cruise-ui-longitude",
-            ("longitude", MathF.Round(state.LongitudeDegrees, 1)));
-        _mode.Text = Loc.GetString("dh-carrier-cruise-ui-mode",
-            ("mode", Loc.GetString($"dh-carrier-orbit-mode-{state.Mode.ToLowerInvariant()}")),
-            ("body", state.BodyId),
-            ("sector", state.OverSector ?? "—"));
-        _overflight.Text = Loc.GetString("dh-carrier-cruise-ui-overflight",
-            ("sector", state.OverflightSector ?? Loc.GetString("dh-operation-map-over-none")));
-        _path.Text = Loc.GetString("dh-carrier-cruise-ui-path",
-            ("path", state.OverflightPath ?? "—"));
-        _timing.Text = Loc.GetString("dh-carrier-cruise-ui-timing",
-            ("timing", state.OverflightTiming ?? "—"));
-        _thrusters.Text = Loc.GetString("dh-carrier-engine-ui-thrusters",
-            ("working", state.ThrustersWorking), ("total", state.ThrustersTotal));
-        _rate.Text = Loc.GetString("dh-carrier-cruise-ui-rate",
+        _status.FontColorOverride = DHNavalPlot.StatusColor(state.Silenced, state.Powered, state.Busy);
+        _driveMeta.Text = Loc.GetString("dh-carrier-cruise-ui-drive-meta",
+            ("working", state.ThrustersWorking),
+            ("total", state.ThrustersTotal),
             ("rate", MathF.Round(state.AngularRateDegPerSec, 2)));
         _rateLabel.Text = Loc.GetString("dh-carrier-cruise-ui-rate-value",
             ("rate", MathF.Round(state.AngularRateDegPerSec, 2)));
+        _footer.Text = Loc.GetString("dh-carrier-cruise-ui-footer",
+            ("longitude", MathF.Round(state.LongitudeDegrees, 1)),
+            ("mode", Loc.GetString($"dh-carrier-orbit-mode-{state.Mode.ToLowerInvariant()}")),
+            ("sector", state.OverflightSector ?? Loc.GetString("dh-operation-map-over-none")),
+            ("path", state.OverflightPath ?? "—"),
+            ("timing", state.OverflightTiming ?? "—"));
 
         if (previousSystem != null && previousSystem != state.SystemId)
         {
-            // Viewing another star system: drop selection and re-default.
             _selectedBody = null;
             _selectionInitialized = false;
             _destFingerprint = null;
@@ -418,8 +400,6 @@ public sealed partial class DHCarrierCruiseWindow : DefaultWindow
         if (_selectedBody != null && state.Bodies.TrueForAll(b => b.Id != _selectedBody))
             _selectedBody = null;
 
-        // One-shot default to campaign body so Transit is usable without hunting the map.
-        // Do not re-force after the player picks «park here» (null) or another body.
         if (!_selectionInitialized)
         {
             if (!string.IsNullOrEmpty(state.BodyId) && state.Bodies.Exists(b => b.Id == state.BodyId))

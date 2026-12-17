@@ -1,0 +1,47 @@
+# Physical embodiment of map-icon asteroids when a ship flies close.
+- type: entity
+  id: DHSpaceAsteroidRock
+  name: asteroid
+  description: A dense rock mass. Collidable — keep clear of the hull.
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    noRot: false
+    sprite: Objects/Misc/meteor.rsi
+    state: big
+    scale: 2.5, 2.5
+  - type: Physics
+    bodyType: Static
+    bodyStatus: InAir
+  - type: Fixtures
+    fixtures:
+      rock:
+        shape:
+          !type:PhysShapeCircle
+          radius: 2.4
+        density: 800
+        hard: true
+        layer:
+        - Impassable
+        - MidImpassable
+        - LowImpassable
+        - BulletImpassable
+        - Opaque
+        mask:
+        - Impassable
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+  - type: DHSpaceAsteroid

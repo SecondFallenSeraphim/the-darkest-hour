@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._DarkestHour.UI;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Shuttles.Rift;
 using Robust.Client.Graphics;
@@ -10,20 +11,21 @@ using Robust.Shared.Timing;
 namespace Content.Client._DarkestHour.Shuttles.Rift;
 
 /// <summary>
-/// Карта звёздной системы: тела, орбиты линиями, зоны радиации, корабли и станции, точка выхода прыжка.
+/// Карта звёздной системы (Naval Plot): тела, орбиты, радиация, корабли, shells, точка выхода.
 /// Колесо — масштаб, перетаскивание — сдвиг, щелчок — точка выхода.
 /// </summary>
 public sealed class DHSystemMapControl : Control
 {
-    private static readonly Color Background = Color.FromHex("#05080D");
-    private static readonly Color OrbitColor = Color.FromHex("#8FA6C8").WithAlpha(0.3f);
-    private static readonly Color CarrierOrbitColor = Color.FromHex("#F2C230").WithAlpha(0.85f);
-    private static readonly Color OpsArcColor = Color.FromHex("#6fc3ff").WithAlpha(0.9f);
+    private static readonly Color Background = DHNavalPlot.VoidBlack;
+    private static readonly Color OrbitColor = DHNavalPlot.Steel.WithAlpha(0.3f);
+    private static readonly Color CarrierOrbitColor = DHNavalPlot.Amber.WithAlpha(0.85f);
+    private static readonly Color OpsArcColor = DHNavalPlot.Steel.WithAlpha(0.9f);
     private static readonly Color RadiationColor = Color.FromHex("#E8D44D").WithAlpha(0.4f);
-    private static readonly Color TargetColor = Color.FromHex("#FFD24D");
-    private static readonly Color TextColor = Color.FromHex("#C8D4E6");
-    private static readonly Color FriendlyShellColor = Color.FromHex("#7CF0A0");
-    private static readonly Color HostileShellColor = Color.FromHex("#F07860");
+    private static readonly Color TargetColor = DHNavalPlot.Amber;
+    private static readonly Color TextColor = DHNavalPlot.Steel;
+    private static readonly Color FriendlyShellColor = DHNavalPlot.Ready;
+    private static readonly Color HostileShellColor = DHNavalPlot.Caution;
+    private static readonly Color SelfGridColor = DHNavalPlot.Amber;
 
     private const float MinBodyPixels = 3f;
     private const float ClickTolerance = 4f;
@@ -245,6 +247,7 @@ public sealed class DHSystemMapControl : Control
         DrawGrids(handle);
         DrawTarget(handle);
         DrawScale(handle, size);
+        DrawLegend(handle, size);
     }
 
     private void DrawShells(DrawingHandleScreen handle)
@@ -282,13 +285,17 @@ public sealed class DHSystemMapControl : Control
 
         var center = ToPixel(orbit.BodyPosition);
         var radiusPx = orbit.OrbitRadius * _scale;
-        DHCelestialDraw.DashedCircle(handle, center, radiusPx, size, CarrierOrbitColor, _buffer);
 
-        // Ops arc (±90° around λ=0): solid cyan segment on the same ring.
-        DrawOrbitArc(handle, center, radiusPx,
-            -DHCarrierOpsZone.OpsArcHalfWidth,
-            DHCarrierOpsZone.OpsArcHalfWidth,
-            OpsArcColor);
+        if (orbit.ShowOrbitRing)
+        {
+            DHCelestialDraw.DashedCircle(handle, center, radiusPx, size, CarrierOrbitColor, _buffer);
+
+            // Ops arc (±90° around λ=0): solid cyan segment on the same ring.
+            DrawOrbitArc(handle, center, radiusPx,
+                -DHCarrierOpsZone.OpsArcHalfWidth,
+                DHCarrierOpsZone.OpsArcHalfWidth,
+                OpsArcColor);
+        }
 
         if (orbit.TransitPath is { Count: > 1 } path)
         {
@@ -309,6 +316,9 @@ public sealed class DHSystemMapControl : Control
         handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, verts, CarrierOrbitColor);
         handle.DrawPrimitives(DrawPrimitiveTopology.LineStrip,
             new[] { verts[0], verts[1], verts[2], verts[3], verts[0] }, Color.White);
+
+        if (!orbit.ShowOrbitRing)
+            return;
 
         if (!string.IsNullOrEmpty(orbit.CarrierName))
         {
@@ -396,9 +406,10 @@ public sealed class DHSystemMapControl : Control
             }
 
             var radius = body.Radius * _scale;
-            if (radius < MinBodyPixels)
+            if (radius < MinBodyPixels || body.Kind == DHCelestialKind.Asteroid)
             {
-                handle.DrawCircle(center, MinBodyPixels, body.Color);
+                var r = body.Kind == DHCelestialKind.Asteroid ? MathF.Max(MinBodyPixels, 4f) : MinBodyPixels;
+                handle.DrawCircle(center, r, body.Color);
             }
             else
             {
@@ -411,6 +422,11 @@ public sealed class DHSystemMapControl : Control
                         body.Color.WithAlpha(0.5f), null, _buffer);
                 }
             }
+
+            // Kind glyph tick next to the disk.
+            var glyph = DHNavalPlot.KindGlyph(body.Kind);
+            handle.DrawString(_font, center + new Vector2(MathF.Max(radius, MinBodyPixels) + 3f, -6f), glyph,
+                TextColor.WithAlpha(0.85f));
         }
 
         foreach (var body in system.Bodies)
@@ -454,20 +470,31 @@ public sealed class DHSystemMapControl : Control
             {
                 var verts = new[]
                 {
-                    p + new Vector2(0f, -6f),
-                    p + new Vector2(4f, 0f),
-                    p + new Vector2(0f, 6f),
-                    p + new Vector2(-4f, 0f),
+                    p + new Vector2(0f, -7f),
+                    p + new Vector2(5f, 0f),
+                    p + new Vector2(0f, 7f),
+                    p + new Vector2(-5f, 0f),
                 };
-                handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, verts, Color.Lime);
+                handle.DrawPrimitives(DrawPrimitiveTopology.TriangleFan, verts, SelfGridColor);
+                handle.DrawPrimitives(DrawPrimitiveTopology.LineStrip,
+                    new[] { verts[0], verts[1], verts[2], verts[3], verts[0] }, Color.White.WithAlpha(0.7f));
             }
             else
             {
-                handle.DrawRect(UIBox2.FromDimensions(p - new Vector2(2f), new Vector2(4f)), grid.Color);
+                // Cyan outline diamond for contacts.
+                var outline = new[]
+                {
+                    p + new Vector2(0f, -6f),
+                    p + new Vector2(5f, 0f),
+                    p + new Vector2(0f, 6f),
+                    p + new Vector2(-5f, 0f),
+                    p + new Vector2(0f, -6f),
+                };
+                handle.DrawPrimitives(DrawPrimitiveTopology.LineStrip, outline, grid.Color);
             }
 
             if (!string.IsNullOrEmpty(grid.Name))
-                handle.DrawString(_font, p + new Vector2(7f, -7f), grid.Name, grid.Self ? Color.Lime : grid.Color);
+                handle.DrawString(_font, p + new Vector2(8f, -8f), grid.Name, grid.Self ? SelfGridColor : grid.Color);
         }
     }
 
@@ -500,5 +527,15 @@ public sealed class DHSystemMapControl : Control
         handle.DrawLine(from, from - new Vector2(0f, 4f), TextColor);
         handle.DrawLine(from + new Vector2(bar, 0f), from + new Vector2(bar, -4f), TextColor);
         handle.DrawString(_font, from + new Vector2(0f, -18f), DHCelestial.FormatDistance(meters), TextColor);
+    }
+
+    private void DrawLegend(DrawingHandleScreen handle, Vector2 size)
+    {
+        var line = Loc.GetString("dh-system-map-legend");
+        var dims = handle.GetDimensions(_font, line, 1f);
+        var pos = new Vector2(size.X - dims.X - 10f, size.Y - dims.Y - 10f);
+        if (pos.X < 120f)
+            return;
+        handle.DrawString(_font, pos, line, TextColor.WithAlpha(0.7f));
     }
 }

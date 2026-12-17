@@ -249,6 +249,7 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
         _orbit.ClearTransitPath(campaignEnt, campaignEnt.Comp);
         campaignEnt.Comp.Orbit.CruiseUntil = null;
         campaignEnt.Comp.Orbit.CruiseBusy = false;
+        campaignEnt.Comp.Orbit.EngageOrbitOnArrival = false;
         _orbit.SetAngularRate(campaignEnt, 0f, campaignEnt.Comp);
     }
 
@@ -257,15 +258,32 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
         var orbit = campaignEnt.Comp.Orbit;
         // Сначала snap на конец пути (пока TransitPath ещё жив), потом сброс state.
         MoveCarrierAlongTransit(campaignEnt, _timing.CurTime, progress: 1f);
-        if (orbit.TransitPath.Count > 0)
-            orbit.OrbitAngle = 0f; // парковка у цели строилась на λ=0
 
         orbit.CruiseUntil = null;
         orbit.CruiseBusy = false;
         _orbit.ClearTransitPath(campaignEnt, campaignEnt.Comp);
+        _orbit.SetAngularRate(campaignEnt, 0f, campaignEnt.Comp);
+
+        if (orbit.EngageOrbitOnArrival)
+        {
+            orbit.EngageOrbitOnArrival = false;
+            EngageOrbit(campaignEnt);
+            return;
+        }
+
+        orbit.OrbitEngaged = false;
         orbit.Mode = DHCarrierOrbitMode.ParkedExternal;
         orbit.OverSector = null;
-        _orbit.SetAngularRate(campaignEnt, 0f, campaignEnt.Comp);
+    }
+
+    /// <summary>Встать на орбиту выбранного тела: кольцо на карте + HighOrbit / SectorStation.</summary>
+    private void EngageOrbit(Entity<DHPlanetCampaignStateComponent> campaignEnt)
+    {
+        var orbit = campaignEnt.Comp.Orbit;
+        orbit.OrbitEngaged = true;
+        orbit.EngageOrbitOnArrival = false;
+        orbit.Mode = DHCarrierOrbitMode.HighOrbit;
+        _orbit.RefreshOverSector(campaignEnt.Comp);
     }
 
     #endregion
@@ -513,10 +531,14 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
         var rate = Math.Clamp(args.DegreesPerSecond, -MaxCruiseRateDeg, MaxCruiseRateDeg);
         _orbit.SetAngularRate(campaignEnt, rate, campaignEnt.Comp);
         var orbit = campaignEnt.Comp.Orbit;
-        if (MathF.Abs(rate) > 0.01f && orbit.Mode is DHCarrierOrbitMode.ParkedExternal or DHCarrierOrbitMode.Transit)
+        // Угловая скорость имеет смысл только когда уже «на орбите».
+        if (MathF.Abs(rate) > 0.01f && orbit.OrbitEngaged)
         {
-            orbit.Mode = DHCarrierOrbitMode.SectorStation;
-            _orbit.RefreshOverSector(campaignEnt.Comp);
+            if (orbit.Mode is DHCarrierOrbitMode.ParkedExternal or DHCarrierOrbitMode.HighOrbit)
+            {
+                orbit.Mode = DHCarrierOrbitMode.SectorStation;
+                _orbit.RefreshOverSector(campaignEnt.Comp);
+            }
         }
 
         UpdateCruiseUi(ent);
@@ -527,21 +549,58 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
         if (!TryBeginCruise(ent, allowBusy: false, out var campaignEnt))
             return;
 
-        if (args.BodyId != null)
+        // «Park here» without a body: drop orbit engagement, stay where we are.
+        if (args.BodyId == null)
         {
-            if (!TryResolveBody(campaignEnt.Comp, args.BodyId, out _,
-                    ResolveHullSystem(campaignEnt.Comp) ?? campaignEnt.Comp.System))
-            {
-                _popup.PopupEntity(Loc.GetString("dh-carrier-engine-unknown-body"), ent, args.Actor);
-                return;
-            }
-
-            campaignEnt.Comp.Body = args.BodyId;
+            AbortCruise(campaignEnt);
+            campaignEnt.Comp.Orbit.OrbitEngaged = false;
+            campaignEnt.Comp.Orbit.EngageOrbitOnArrival = false;
+            campaignEnt.Comp.Orbit.Mode = DHCarrierOrbitMode.ParkedExternal;
+            campaignEnt.Comp.Orbit.OverSector = null;
+            UpdateCruiseUi(ent);
+            return;
         }
 
-        AbortCruise(campaignEnt);
-        campaignEnt.Comp.Orbit.Mode = DHCarrierOrbitMode.ParkedExternal;
-        campaignEnt.Comp.Orbit.OverSector = null;
+        var systemId = ResolveHullSystem(campaignEnt.Comp) ?? campaignEnt.Comp.System;
+        if (!TryResolveBody(campaignEnt.Comp, args.BodyId, out var body, systemId))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-carrier-engine-unknown-body"), ent, args.Actor);
+            return;
+        }
+
+        if (!_proto.TryIndex<DHStarSystemPrototype>(systemId, out var system))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-carrier-engine-no-campaign"), ent, args.Actor);
+            return;
+        }
+
+        campaignEnt.Comp.Body = body.Id;
+        var from = ResolveHullLocal(campaignEnt.Comp, systemId, body, campaignEnt.Comp.Orbit);
+        var insertionAngle = InsertionAngle(from, body);
+        var to = DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius,
+            campaignEnt.Comp.Orbit.DisplayOrbitAltitude, insertionAngle);
+        var distance = (to - from).Length();
+
+        // Уже у точки входа — сразу «встать на орбиту».
+        if (distance <= DHCarrierTransitPath.NearInsertionMeters)
+        {
+            AbortCruise(campaignEnt);
+            campaignEnt.Comp.Orbit.OrbitAngle = insertionAngle;
+            if (campaignEnt.Comp.CarrierHull is { } hull && Exists(hull) &&
+                TryGetSystemOrigin(campaignEnt.Comp, out var origin, out var systemMap) &&
+                _decks.BaseMap(Transform(hull).MapUid) == systemMap)
+            {
+                _decks.SetGroupWorldPosition(hull, origin + to);
+            }
+
+            EngageOrbit(campaignEnt);
+            UpdateCruiseUi(ent);
+            return;
+        }
+
+        // Далеко — сначала дуга к точке входа, потом EngageOrbit в FinishTransit.
+        StartTransit(campaignEnt, system, from, to, body.Id, engageOrbitOnArrival: true);
+        campaignEnt.Comp.Orbit.OrbitAngle = insertionAngle;
         UpdateCruiseUi(ent);
     }
 
@@ -557,37 +616,70 @@ public sealed partial class DHCarrierEngineSystem : EntitySystem
             return;
         }
 
-        var orbit = campaignEnt.Comp.Orbit;
         if (!_proto.TryIndex<DHStarSystemPrototype>(systemId, out var system))
         {
             _popup.PopupEntity(Loc.GetString("dh-carrier-engine-no-campaign"), ent, args.Actor);
             return;
         }
 
-        var currentBody = system.Bodies.Find(b => b.Id == campaignEnt.Comp.Body) ?? body;
-        var from = DHCarrierOrbitMath.OrbitMarkerPosition(currentBody.Position, currentBody.Radius,
-            orbit.DisplayOrbitAltitude, orbit.OrbitAngle);
-        // Физический старт — с реальной позиции корпуса, без рывка к абстрактному маркеру орбиты.
-        if (campaignEnt.Comp.CarrierHull is { } hull && Exists(hull) &&
-            _celestial.GetSystemMap(systemId) is { } systemMap &&
-            _celestial.TryGetSystem(systemMap, out _, out var origin) &&
-            _decks.BaseMap(Transform(hull).MapUid) == systemMap)
-        {
-            from = _xform.GetWorldPosition(hull) - origin;
-        }
+        var orbit = campaignEnt.Comp.Orbit;
+        var from = ResolveHullLocal(campaignEnt.Comp, systemId, body, orbit);
+        var insertionAngle = InsertionAngle(from, body);
+        var to = DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius, orbit.DisplayOrbitAltitude,
+            insertionAngle);
 
-        var to = DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius, orbit.DisplayOrbitAltitude, 0f);
-        var mid = (from + to) / 2f;
-        var path = new List<Vector2> { from, mid, to };
+        // Transit alone: relocate without engaging the orbit ring.
+        StartTransit(campaignEnt, system, from, to, body.Id, engageOrbitOnArrival: false);
+        orbit.OrbitAngle = insertionAngle;
+        UpdateCruiseUi(ent);
+    }
+
+    private void StartTransit(Entity<DHPlanetCampaignStateComponent> campaignEnt, DHStarSystemPrototype system,
+        Vector2 from, Vector2 to, string bodyId, bool engageOrbitOnArrival)
+    {
+        var orbit = campaignEnt.Comp.Orbit;
+        var path = DHCarrierTransitPath.Build(from, to, system.Bodies);
         var duration = TransitDurationForPath(path);
 
-        campaignEnt.Comp.Body = body.Id;
+        campaignEnt.Comp.Body = bodyId;
+        orbit.OrbitEngaged = false;
+        orbit.EngageOrbitOnArrival = engageOrbitOnArrival;
         _orbit.SetAngularRate(campaignEnt, 0f, campaignEnt.Comp);
         _orbit.SetTransitPath(campaignEnt, path, campaignEnt.Comp);
         orbit.CruiseBusy = true;
         orbit.CruiseUntil = _timing.CurTime + duration;
         MoveCarrierAlongTransit(campaignEnt, _timing.CurTime, progress: 0f);
-        UpdateCruiseUi(ent);
+    }
+
+    private Vector2 ResolveHullLocal(DHPlanetCampaignStateComponent campaign, string systemId, DHCelestialBody targetBody,
+        DHCarrierOrbitState orbit)
+    {
+        // Физический старт — с реальной позиции корпуса; иначе маркер текущей (или целевой) орбиты.
+        if (campaign.CarrierHull is { } hull && Exists(hull) &&
+            _celestial.GetSystemMap(systemId) is { } systemMap &&
+            _celestial.TryGetSystem(systemMap, out _, out var origin) &&
+            _decks.BaseMap(Transform(hull).MapUid) == systemMap)
+        {
+            return _xform.GetWorldPosition(hull) - origin;
+        }
+
+        if (_proto.TryIndex<DHStarSystemPrototype>(systemId, out var system))
+        {
+            var current = system.Bodies.Find(b => b.Id == campaign.Body) ?? targetBody;
+            return DHCarrierOrbitMath.OrbitMarkerPosition(current.Position, current.Radius, orbit.DisplayOrbitAltitude,
+                orbit.OrbitAngle);
+        }
+
+        return DHCarrierOrbitMath.OrbitMarkerPosition(targetBody.Position, targetBody.Radius, orbit.DisplayOrbitAltitude,
+            orbit.OrbitAngle);
+    }
+
+    private static float InsertionAngle(Vector2 from, DHCelestialBody body)
+    {
+        var offset = from - body.Position;
+        if (offset.LengthSquared() < 1f)
+            return 0f;
+        return MathF.Atan2(offset.Y, offset.X);
     }
 
     /// <summary>

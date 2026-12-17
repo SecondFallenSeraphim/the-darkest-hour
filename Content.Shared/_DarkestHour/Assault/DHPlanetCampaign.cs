@@ -201,6 +201,19 @@ public sealed partial class DHCarrierOrbitState
     /// <summary>До какого момента занят марш (транзит к телу).</summary>
     [ViewVariables]
     public TimeSpan? CruiseUntil;
+
+    /// <summary>
+    /// true — игрок нажал Park/Orbit и авианосец на орбите (кольцо на карте).
+    /// Без этого оверлей орбиты не рисуется (только путь транзита / маркер).
+    /// </summary>
+    [DataField]
+    public bool OrbitEngaged;
+
+    /// <summary>
+    /// После текущего транзита включить <see cref="OrbitEngaged"/> (Park далеко от точки входа).
+    /// </summary>
+    [ViewVariables]
+    public bool EngageOrbitOnArrival;
 }
 
 /// <summary>Снимок «Карты операции» для консоли наблюдения (BUI).</summary>

@@ -78,7 +78,8 @@ public sealed class DHRiftNavOrbitOverlay(
     List<Vector2>? transitPath,
     string? overSector = null,
     float angularRateDegPerSec = 0f,
-    string? overflightPath = null)
+    string? overflightPath = null,
+    bool showOrbitRing = true)
 {
     public readonly string BodyId = bodyId;
     public readonly Vector2 BodyPosition = bodyPosition;
@@ -95,6 +96,9 @@ public sealed class DHRiftNavOrbitOverlay(
 
     /// <summary>Человекочитаемый путь поясов через 3×3 (W→E / E→W).</summary>
     public readonly string? OverflightPath = overflightPath;
+
+    /// <summary>false — только маркер/путь (орбита ещё не «вставлена» через Park).</summary>
+    public readonly bool ShowOrbitRing = showOrbitRing;
 }
 
 [Serializable, NetSerializable]

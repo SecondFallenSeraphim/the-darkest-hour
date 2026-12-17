@@ -229,6 +229,28 @@
     beltRadiation: 0.8
     beltAltitude: 12000
     beltWidth: 5000
+  # Asteroid belt rocks — map icons until a ship flies close (physical embodiment).
+  - id: TauRockA
+    name: dh-celestial-tau-rock-a
+    kind: Asteroid
+    position: 90000, 80000
+    radius: 180
+    color: "#A89880"
+    orbitParent: Star
+  - id: TauRockB
+    name: dh-celestial-tau-rock-b
+    kind: Asteroid
+    position: 110000, 40000
+    radius: 140
+    color: "#9A8C74"
+    orbitParent: Star
+  - id: TauRockC
+    name: dh-celestial-tau-rock-c
+    kind: Asteroid
+    position: 70000, 120000
+    radius: 220
+    color: "#B0A090"
+    orbitParent: Star
 
 - type: dhStarSystem
   id: DHSystemVarda
@@ -244,18 +266,21 @@
     radiationFalloff: 180000
   - id: V1
     name: dh-celestial-varda-1
+    kind: Asteroid
     position: 12000, 26000
     radius: 1200
     color: "#8E8577"
     orbitParent: Star
   - id: V2
     name: dh-celestial-varda-2
+    kind: Asteroid
     position: -30000, -14000
     radius: 900
     color: "#9A9282"
     orbitParent: Star
   - id: V3
     name: dh-celestial-varda-3
+    kind: Asteroid
     position: 45000, -52000
     radius: 1500
     color: "#7D776C"

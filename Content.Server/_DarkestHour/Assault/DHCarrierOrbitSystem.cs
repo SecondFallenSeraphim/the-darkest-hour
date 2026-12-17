@@ -76,6 +76,8 @@ public sealed partial class DHCarrierOrbitSystem : EntitySystem
         if (campaign.Orbit.Mode is DHCarrierOrbitMode.HighOrbit or DHCarrierOrbitMode.SectorStation)
             campaign.Orbit.Mode = DHCarrierOrbitMode.HighOrbit;
 
+        // Осада стартует уже «на орбите» целевого тела; свободный выход с орбиты — через Park here / Transit.
+        campaign.Orbit.OrbitEngaged = true;
         RefreshOverSector(campaign);
     }
 
@@ -218,6 +220,15 @@ public sealed partial class DHCarrierOrbitSystem : EntitySystem
             return null;
 
         var orbit = campaign.Orbit;
+        // Кольцо «на орбите» только после Park/Orbit (OrbitEngaged) и вне чистого Transit/ParkedExternal.
+        var showRing = orbit.OrbitEngaged &&
+                       orbit.Mode is DHCarrierOrbitMode.HighOrbit
+                           or DHCarrierOrbitMode.SectorStation
+                           or DHCarrierOrbitMode.AtmosphereHover;
+        var hasPath = orbit.TransitPath.Count > 0;
+        if (!showRing && !hasPath)
+            return null;
+
         var marker = DHCarrierOrbitMath.OrbitMarkerPosition(body.Position, body.Radius, orbit.DisplayOrbitAltitude,
             orbit.OrbitAngle);
 
@@ -225,23 +236,20 @@ public sealed partial class DHCarrierOrbitSystem : EntitySystem
         if (campaign.CarrierHull is { } hullUid && Exists(hullUid) &&
             _celestial.GetSystemMap(campaign.System) is { } map &&
             _celestial.TryGetSystem(map, out _, out var origin) &&
-            (orbit.Mode is DHCarrierOrbitMode.Transit or DHCarrierOrbitMode.ParkedExternal ||
-             orbit.TransitPath.Count > 0))
+            (orbit.Mode is DHCarrierOrbitMode.Transit or DHCarrierOrbitMode.ParkedExternal || hasPath || !showRing))
         {
             marker = _transform.GetWorldPosition(hullUid) - origin;
         }
 
-        var path = orbit.TransitPath.Count > 0 ? new List<Vector2>(orbit.TransitPath) : null;
+        var path = hasPath ? new List<Vector2>(orbit.TransitPath) : null;
         var name = campaign.CarrierHull is { } namedHull && Exists(namedHull)
             ? MetaData(namedHull).EntityName
             : Loc.GetString("dh-assault-carrier-name");
 
-        var rateDeg = DHCarrierOverflight.ToDegreesPerSec(orbit.AngularRate);
-        string? pathText = null;
-        if (orbit.Mode is not (DHCarrierOrbitMode.Transit or DHCarrierOrbitMode.ParkedExternal))
-        {
-            pathText = DHCarrierOverflight.FormatPath(orbit.AngularRate, DHCarrierOverflight.LocalizeSectorId);
-        }
+        var rateDeg = showRing ? DHCarrierOverflight.ToDegreesPerSec(orbit.AngularRate) : 0f;
+        string? pathText = showRing
+            ? DHCarrierOverflight.FormatPath(orbit.AngularRate, DHCarrierOverflight.LocalizeSectorId)
+            : null;
 
         return new DHRiftNavOrbitOverlay(
             body.Id,
@@ -251,8 +259,9 @@ public sealed partial class DHCarrierOrbitSystem : EntitySystem
             name,
             marker,
             path,
-            orbit.OverSector,
+            showRing ? orbit.OverSector : null,
             rateDeg,
-            pathText);
+            pathText,
+            showOrbitRing: showRing);
     }
 }

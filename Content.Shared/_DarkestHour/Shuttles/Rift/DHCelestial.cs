@@ -19,6 +19,8 @@ public enum DHCelestialKind : byte
     GasGiant,
     Planet,
     Moon,
+    /// <summary>Belt rock — map icon until a ship flies close, then a collidable embodiment spawns.</summary>
+    Asteroid,
 }
 
 [DataDefinition, Serializable, NetSerializable]
