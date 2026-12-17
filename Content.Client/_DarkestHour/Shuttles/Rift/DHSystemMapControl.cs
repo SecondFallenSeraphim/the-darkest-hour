@@ -80,6 +80,13 @@ public sealed class DHSystemMapControl : Control
         _needsFit = true;
     }
 
+    /// <summary>Сдвинуть вид к точке в координатах системы (список целей марша / клик по телу).</summary>
+    public void CenterOn(Vector2 world)
+    {
+        _center = world;
+        _needsFit = false;
+    }
+
     #region Координаты
 
     private Vector2 ToPixel(Vector2 world)

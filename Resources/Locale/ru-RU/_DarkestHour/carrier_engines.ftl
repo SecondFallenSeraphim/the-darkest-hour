@@ -24,8 +24,22 @@ dh-carrier-cruise-ui-rate-zero = Остановить ротацию
 dh-carrier-cruise-ui-map = Карта прыжков / транзит
 dh-carrier-cruise-ui-park = Парковка
 dh-carrier-cruise-ui-transit = Транзит к цели
-dh-carrier-cruise-ui-no-target = Цель: щёлкните тело на карте
+dh-carrier-cruise-ui-no-target = Цель: нет (парковка здесь / выберите тело)
 dh-carrier-cruise-ui-target = Цель: {$body}
+dh-carrier-cruise-ui-destinations = Цели
+dh-carrier-cruise-ui-dest-bodies = Небесные тела
+dh-carrier-cruise-ui-dest-contacts = Контакты (только карта)
+dh-carrier-cruise-ui-dest-park-here = Парковка здесь (без транзита)
+dh-carrier-cruise-ui-dest-body = {$name} · {$kind}{$current}{$distance}
+dh-carrier-cruise-ui-dest-current =  · текущее
+dh-carrier-cruise-ui-dest-distance =  · {$distance}
+dh-carrier-cruise-ui-dest-own = {$name} (свой авианосец)
+dh-carrier-cruise-ui-dest-contact = {$name}
+dh-carrier-cruise-ui-dest-contact-hint = Транзит к чужим гридам пока не подключён — выберите небесное тело.
+dh-carrier-cruise-ui-kind-star = звезда
+dh-carrier-cruise-ui-kind-gasgiant = газовый гигант
+dh-carrier-cruise-ui-kind-planet = планета
+dh-carrier-cruise-ui-kind-moon = луна
 
 dh-carrier-engine-ui-thrusters = Двигатели готовы: {$working} из {$total}
 

@@ -24,8 +24,22 @@ dh-carrier-cruise-ui-rate-zero = Stop rotation
 dh-carrier-cruise-ui-map = Jump map / transit
 dh-carrier-cruise-ui-park = Park
 dh-carrier-cruise-ui-transit = Transit to target
-dh-carrier-cruise-ui-no-target = Target: click a body on the map
+dh-carrier-cruise-ui-no-target = Target: none (park here / pick a body)
 dh-carrier-cruise-ui-target = Target: {$body}
+dh-carrier-cruise-ui-destinations = Destinations
+dh-carrier-cruise-ui-dest-bodies = Celestial bodies
+dh-carrier-cruise-ui-dest-contacts = Contacts (map only)
+dh-carrier-cruise-ui-dest-park-here = Park here (no transit)
+dh-carrier-cruise-ui-dest-body = {$name} · {$kind}{$current}{$distance}
+dh-carrier-cruise-ui-dest-current =  · current
+dh-carrier-cruise-ui-dest-distance =  · {$distance}
+dh-carrier-cruise-ui-dest-own = {$name} (own carrier)
+dh-carrier-cruise-ui-dest-contact = {$name}
+dh-carrier-cruise-ui-dest-contact-hint = Transit to other grids is not wired yet — select a celestial body.
+dh-carrier-cruise-ui-kind-star = star
+dh-carrier-cruise-ui-kind-gasgiant = gas giant
+dh-carrier-cruise-ui-kind-planet = planet
+dh-carrier-cruise-ui-kind-moon = moon
 
 dh-carrier-engine-ui-thrusters = Thrusters ready: {$working} of {$total}
 
