@@ -20,6 +20,8 @@ public enum DHCelestialKind : byte
     GasGiant,
     Planet,
     Moon,
+    /// <summary>Отдельный астероид или заметный узел пояса; твёрдое тело малого радиуса.</summary>
+    Asteroid,
 }
 
 [DataDefinition, Serializable, NetSerializable]
@@ -145,7 +147,7 @@ public sealed partial class DHCelestialBody
 
 public static class DHCelestial
 {
-    /// <summary>RSI дисков тел в космосе (звезда / гигант / планета / луна).</summary>
+    /// <summary>RSI дисков тел в космосе (звезда / гигант / планета / луна / астероид).</summary>
     public static readonly ResPath BodiesRsi = new("/Textures/_DarkestHour/Effects/celestial_bodies.rsi");
 
     /// <summary>
@@ -169,6 +171,7 @@ public static class DHCelestial
             DHCelestialKind.Star => "star",
             DHCelestialKind.GasGiant => "gas_giant",
             DHCelestialKind.Moon => "moon",
+            DHCelestialKind.Asteroid => "asteroid",
             _ => "planet",
         };
         return new SpriteSpecifier.Rsi(BodiesRsi, state);

@@ -1,0 +1,817 @@
+# Walden sector — dense star systems (siege overhaul).
+# Star is always at system origin (0,0); other bodies orbit around it.
+# LARGE Monolith-style disks via celestial_bodies.rsi. Playable: VAL-18-E, VAL-7-B, VAL-24-2f.
+# Asteroid belts = clusters of Asteroid bodies. Landables sit outside star radiation falloff.
+
+# =============================================================================
+# VAL-18 — Frontier Eden; ONC held since 2317 EC; Imperial Coronada exits rift nearby
+# Star center → scorched → volcanic → asteroid belt → ocean → Eden (+moons) → gas giant (+moons) → ice
+# =============================================================================
+- type: dhStarSystem
+  id: DHSystemVAL18
+  name: dh-star-system-val18
+  bodies:
+  - id: Star
+    name: dh-celestial-val18
+    description: dh-celestial-val18-desc
+    kind: Star
+    position: 0, 0
+    radius: 55000
+    visualRadius: 62000
+    color: "#FFD27A"
+    radiation: 45
+    radiationFalloff: 200000
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val18_star
+
+  - id: A
+    name: dh-celestial-val18-a
+    description: dh-celestial-val18-a-desc
+    kind: Planet
+    position: 130000, 0
+    radius: 2800
+    visualRadius: 3600
+    color: "#B54520"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: scorched
+
+  - id: B
+    name: dh-celestial-val18-b
+    description: dh-celestial-val18-b-desc
+    kind: Planet
+    position: 40000, 195000
+    radius: 3500
+    visualRadius: 4200
+    color: "#8A7040"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: volcanic
+
+  # Asteroid belt (~240–260 km)
+  - id: Belt1
+    name: dh-celestial-val18-belt1
+    description: dh-celestial-val18-belt-desc
+    kind: Asteroid
+    position: 240000, 40000
+    radius: 900
+    visualRadius: 1600
+    color: "#9A8A70"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: Belt2
+    name: dh-celestial-val18-belt2
+    description: dh-celestial-val18-belt-desc
+    kind: Asteroid
+    position: 180000, 160000
+    radius: 700
+    visualRadius: 1400
+    color: "#8A7A65"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: Belt3
+    name: dh-celestial-val18-belt3
+    description: dh-celestial-val18-belt-desc
+    kind: Asteroid
+    position: 80000, 230000
+    radius: 1100
+    visualRadius: 1800
+    color: "#A09078"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: Belt4
+    name: dh-celestial-val18-belt4
+    description: dh-celestial-val18-belt-desc
+    kind: Asteroid
+    position: -40000, 245000
+    radius: 600
+    visualRadius: 1200
+    color: "#7A6A58"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: D
+    name: dh-celestial-val18-d
+    description: dh-celestial-val18-d-desc
+    kind: Planet
+    position: -220000, 220000
+    radius: 5200
+    visualRadius: 6500
+    color: "#3A7AB0"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: ocean
+
+  # Playable Eden — LARGE (outside star radiation falloff)
+  - id: E
+    name: dh-celestial-val18-e
+    description: dh-celestial-val18-e-desc
+    kind: Planet
+    position: -360000, 40000
+    radius: 9000
+    visualRadius: 11000
+    color: "#4FA86A"
+    orbitParent: Star
+    landable: true
+    biome: Grasslands
+    surfaceGases:
+      Oxygen: 21.8
+      Nitrogen: 82.1
+    surfaceTemperature: 295
+    surfaceLight: "#C8E6A0"
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val18_e
+
+  - id: E1
+    name: dh-celestial-val18-e1
+    description: dh-celestial-val18-e1-desc
+    kind: Moon
+    position: -340000, 20000
+    radius: 1800
+    visualRadius: 2400
+    color: "#A89F91"
+    orbitParent: E
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: E2
+    name: dh-celestial-val18-e2
+    description: dh-celestial-val18-e2-desc
+    kind: Moon
+    position: -380000, 60000
+    radius: 1400
+    visualRadius: 2000
+    color: "#9C8E7A"
+    orbitParent: E
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: F
+    name: dh-celestial-val18-f
+    description: dh-celestial-val18-f-desc
+    kind: GasGiant
+    position: -200000, -320000
+    radius: 32000
+    visualRadius: 36000
+    color: "#6BA878"
+    orbitParent: Star
+    radiation: 0.08
+    radiationFalloff: 7000
+    enterableDepth: 2800
+    layerGases:
+      Nitrogen: 0.5
+      Oxygen: 0.2
+      CarbonDioxide: 0.2
+      Ammonia: 0.1
+    layerTemperature: 160
+    layerTemperatureBottom: 400
+    layerPressureTop: 100
+    layerPressureBottom: 2200
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val18_f
+
+  - id: F1
+    name: dh-celestial-val18-f1
+    description: dh-celestial-val18-f1-desc
+    kind: Moon
+    position: -170000, -300000
+    radius: 2100
+    visualRadius: 2800
+    color: "#8A9A7A"
+    orbitParent: F
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: F2
+    name: dh-celestial-val18-f2
+    description: dh-celestial-val18-f2-desc
+    kind: Moon
+    position: -230000, -295000
+    radius: 1600
+    visualRadius: 2200
+    color: "#7A8A6A"
+    orbitParent: F
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: F3
+    name: dh-celestial-val18-f3
+    description: dh-celestial-val18-f3-desc
+    kind: Moon
+    position: -185000, -350000
+    radius: 1200
+    visualRadius: 1800
+    color: "#B3B3A1"
+    orbitParent: F
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: G
+    name: dh-celestial-val18-g
+    description: dh-celestial-val18-g-desc
+    kind: Planet
+    position: 280000, -380000
+    radius: 2400
+    visualRadius: 3200
+    color: "#C8D8E8"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+# =============================================================================
+# VAL-7 — Snow research; Republic garrison + CRA lab; Coronada prepares jump
+# Star center → barren → ice belt → snow (+moons) → ice world → ice giant (+moons) → kuiper
+# =============================================================================
+- type: dhStarSystem
+  id: DHSystemVAL7
+  name: dh-star-system-val7
+  bodies:
+  - id: Star
+    name: dh-celestial-val7
+    description: dh-celestial-val7-desc
+    kind: Star
+    position: 0, 0
+    radius: 48000
+    visualRadius: 54000
+    color: "#C8D8FF"
+    radiation: 35
+    radiationFalloff: 170000
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val7_star
+
+  - id: A
+    name: dh-celestial-val7-a
+    description: dh-celestial-val7-a-desc
+    kind: Planet
+    position: 120000, 20000
+    radius: 2200
+    visualRadius: 3000
+    color: "#8E8577"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  # Ice / rock asteroid belt (~200–220 km)
+  - id: Belt1
+    name: dh-celestial-val7-belt1
+    description: dh-celestial-val7-belt-desc
+    kind: Asteroid
+    position: 200000, 60000
+    radius: 800
+    visualRadius: 1500
+    color: "#A8B4C0"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: Belt2
+    name: dh-celestial-val7-belt2
+    description: dh-celestial-val7-belt-desc
+    kind: Asteroid
+    position: 160000, 140000
+    radius: 650
+    visualRadius: 1300
+    color: "#98A4B0"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: Belt3
+    name: dh-celestial-val7-belt3
+    description: dh-celestial-val7-belt-desc
+    kind: Asteroid
+    position: 80000, 195000
+    radius: 950
+    visualRadius: 1700
+    color: "#B0BCC8"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: Belt4
+    name: dh-celestial-val7-belt4
+    description: dh-celestial-val7-belt-desc
+    kind: Asteroid
+    position: -20000, 210000
+    radius: 550
+    visualRadius: 1100
+    color: "#8894A0"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: Belt5
+    name: dh-celestial-val7-belt5
+    description: dh-celestial-val7-belt-desc
+    kind: Asteroid
+    position: -100000, 180000
+    radius: 700
+    visualRadius: 1400
+    color: "#9AA8B4"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  # Playable snow research world — LARGE
+  - id: B
+    name: dh-celestial-val7-b
+    description: dh-celestial-val7-b-desc
+    kind: Planet
+    position: -280000, 80000
+    radius: 8500
+    visualRadius: 10500
+    color: "#CFE6F2"
+    orbitParent: Star
+    landable: true
+    biome: Snow
+    surfaceGases:
+      Nitrogen: 78
+      Oxygen: 18
+      CarbonDioxide: 4
+    surfaceTemperature: 245
+    surfaceLight: "#9DB4CC"
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val7_b
+
+  - id: B1
+    name: dh-celestial-val7-b1
+    description: dh-celestial-val7-b1-desc
+    kind: Moon
+    position: -260000, 60000
+    radius: 1600
+    visualRadius: 2200
+    color: "#B8C4D0"
+    orbitParent: B
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: B2
+    name: dh-celestial-val7-b2
+    description: dh-celestial-val7-b2-desc
+    kind: Moon
+    position: -300000, 100000
+    radius: 1200
+    visualRadius: 1800
+    color: "#A8B4C0"
+    orbitParent: B
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: C
+    name: dh-celestial-val7-c
+    description: dh-celestial-val7-c-desc
+    kind: Planet
+    position: -200000, -220000
+    radius: 3200
+    visualRadius: 4000
+    color: "#D0E0F0"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: D
+    name: dh-celestial-val7-d
+    description: dh-celestial-val7-d-desc
+    kind: GasGiant
+    position: 120000, -340000
+    radius: 28000
+    visualRadius: 32000
+    color: "#7AA8C8"
+    orbitParent: Star
+    radiation: 0.06
+    radiationFalloff: 6000
+    enterableDepth: 2500
+    beltRadiation: 0.4
+    beltAltitude: 10000
+    beltWidth: 4000
+    layerGases:
+      Nitrogen: 0.55
+      Ammonia: 0.25
+      WaterVapor: 0.1
+      CarbonDioxide: 0.1
+    layerTemperature: 90
+    layerTemperatureBottom: 320
+    layerPressureTop: 80
+    layerPressureBottom: 2000
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val7_d
+
+  - id: D1
+    name: dh-celestial-val7-d1
+    description: dh-celestial-val7-d1-desc
+    kind: Moon
+    position: 150000, -320000
+    radius: 1900
+    visualRadius: 2600
+    color: "#C0D0E0"
+    orbitParent: D
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: D2
+    name: dh-celestial-val7-d2
+    description: dh-celestial-val7-d2-desc
+    kind: Moon
+    position: 90000, -315000
+    radius: 1500
+    visualRadius: 2100
+    color: "#A8B8C8"
+    orbitParent: D
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: D3
+    name: dh-celestial-val7-d3
+    description: dh-celestial-val7-d3-desc
+    kind: Moon
+    position: 145000, -370000
+    radius: 1100
+    visualRadius: 1700
+    color: "#98A8B8"
+    orbitParent: D
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: D4
+    name: dh-celestial-val7-d4
+    description: dh-celestial-val7-d4-desc
+    kind: Moon
+    position: 95000, -365000
+    radius: 900
+    visualRadius: 1500
+    color: "#B0C0D0"
+    orbitParent: D
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: E
+    name: dh-celestial-val7-e
+    description: dh-celestial-val7-e-desc
+    kind: Planet
+    position: 380000, 160000
+    radius: 1800
+    visualRadius: 2600
+    color: "#D8E4F0"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+# =============================================================================
+# VAL-24 — Radiation / chronite; gas-giant moon VAL-24-2f; ONC Buriy vs Republic
+# Star center → scorched → chronite belt → gas giant (+many moons) → ice giant (+moons) → dwarf
+# =============================================================================
+- type: dhStarSystem
+  id: DHSystemVAL24
+  name: dh-star-system-val24
+  bodies:
+  - id: Star
+    name: dh-celestial-val24
+    description: dh-celestial-val24-desc
+    kind: Star
+    position: 0, 0
+    radius: 52000
+    visualRadius: 58000
+    color: "#FF8A55"
+    radiation: 55
+    radiationFalloff: 210000
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val24_star
+
+  - id: P1
+    name: dh-celestial-val24-1
+    description: dh-celestial-val24-1-desc
+    kind: Planet
+    position: 140000, 0
+    radius: 2600
+    visualRadius: 3400
+    color: "#B54520"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: scorched
+
+  # Chronite-tainted asteroid belt (~240–260 km)
+  - id: Belt1
+    name: dh-celestial-val24-belt1
+    description: dh-celestial-val24-belt-desc
+    kind: Asteroid
+    position: 240000, 50000
+    radius: 850
+    visualRadius: 1600
+    color: "#6A9A50"
+    radiation: 0.05
+    radiationFalloff: 2000
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: Belt2
+    name: dh-celestial-val24-belt2
+    description: dh-celestial-val24-belt-desc
+    kind: Asteroid
+    position: 180000, 170000
+    radius: 700
+    visualRadius: 1400
+    color: "#5A8A40"
+    radiation: 0.04
+    radiationFalloff: 1800
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: Belt3
+    name: dh-celestial-val24-belt3
+    description: dh-celestial-val24-belt-desc
+    kind: Asteroid
+    position: 90000, 235000
+    radius: 1100
+    visualRadius: 1900
+    color: "#7AAF58"
+    radiation: 0.08
+    radiationFalloff: 2500
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: Belt4
+    name: dh-celestial-val24-belt4
+    description: dh-celestial-val24-belt-desc
+    kind: Asteroid
+    position: -30000, 250000
+    radius: 600
+    visualRadius: 1200
+    color: "#4A7A38"
+    radiation: 0.03
+    radiationFalloff: 1500
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: Belt5
+    name: dh-celestial-val24-belt5
+    description: dh-celestial-val24-belt-desc
+    kind: Asteroid
+    position: -120000, 210000
+    radius: 750
+    visualRadius: 1450
+    color: "#68A048"
+    radiation: 0.06
+    radiationFalloff: 2200
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: P2
+    name: dh-celestial-val24-2
+    description: dh-celestial-val24-2-desc
+    kind: GasGiant
+    position: -320000, 40000
+    radius: 38000
+    visualRadius: 42000
+    color: "#C98A4A"
+    orbitParent: Star
+    radiation: 0.2
+    radiationFalloff: 10000
+    enterableDepth: 3200
+    beltRadiation: 1.2
+    beltAltitude: 14000
+    beltWidth: 6000
+    layerGases:
+      Nitrogen: 0.45
+      Ammonia: 0.2
+      CarbonDioxide: 0.2
+      Tritium: 0.15
+    layerTemperature: 140
+    layerTemperatureBottom: 460
+    layerPressureTop: 100
+    layerPressureBottom: 2800
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val24_2
+
+  - id: P2A
+    name: dh-celestial-val24-2a
+    description: dh-celestial-val24-2a-desc
+    kind: Moon
+    position: -348000, 20000
+    radius: 1400
+    visualRadius: 2000
+    color: "#8A7A6A"
+    orbitParent: P2
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: P2B
+    name: dh-celestial-val24-2b
+    description: dh-celestial-val24-2b-desc
+    kind: Moon
+    position: -285000, 22000
+    radius: 1700
+    visualRadius: 2300
+    color: "#9A8A70"
+    orbitParent: P2
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: P2C
+    name: dh-celestial-val24-2c
+    description: dh-celestial-val24-2c-desc
+    kind: Moon
+    position: -300000, 67000
+    radius: 1200
+    visualRadius: 1800
+    color: "#7A6A58"
+    orbitParent: P2
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: P2D
+    name: dh-celestial-val24-2d
+    description: dh-celestial-val24-2d-desc
+    kind: Moon
+    position: -360000, 62000
+    radius: 2000
+    visualRadius: 2700
+    color: "#A89880"
+    orbitParent: P2
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: P2E
+    name: dh-celestial-val24-2e
+    description: dh-celestial-val24-2e-desc
+    kind: Moon
+    position: -275000, 55000
+    radius: 1100
+    visualRadius: 1700
+    color: "#6A5A4A"
+    orbitParent: P2
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  # Playable chronite/uranium moon — LARGE
+  - id: P2F
+    name: dh-celestial-val24-2f
+    description: dh-celestial-val24-2f-desc
+    kind: Moon
+    position: -268000, 60000
+    radius: 6500
+    visualRadius: 9000
+    color: "#7CBF6A"
+    orbitParent: P2
+    radiation: 0.35
+    radiationFalloff: 8000
+    landable: true
+    biome: LowDesert
+    surfaceGases:
+      Nitrogen: 55
+      CarbonDioxide: 18
+      Oxygen: 6
+    surfaceTemperature: 270
+    surfaceLight: "#A8C878"
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val24_2f
+
+  - id: P2G
+    name: dh-celestial-val24-2g
+    description: dh-celestial-val24-2g-desc
+    kind: Moon
+    position: -335000, -10000
+    radius: 1000
+    visualRadius: 1600
+    color: "#5A4A3A"
+    orbitParent: P2
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: P3
+    name: dh-celestial-val24-3
+    description: dh-celestial-val24-3-desc
+    kind: GasGiant
+    position: 80000, -360000
+    radius: 24000
+    visualRadius: 28000
+    color: "#6A98B8"
+    orbitParent: Star
+    radiation: 0.1
+    radiationFalloff: 7000
+    enterableDepth: 2200
+    beltRadiation: 0.5
+    beltAltitude: 9000
+    beltWidth: 3500
+    layerGases:
+      Nitrogen: 0.5
+      Ammonia: 0.3
+      WaterVapor: 0.2
+    layerTemperature: 100
+    layerTemperatureBottom: 360
+    layerPressureTop: 90
+    layerPressureBottom: 2100
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val24_3
+
+  - id: P3A
+    name: dh-celestial-val24-3a
+    description: dh-celestial-val24-3a-desc
+    kind: Moon
+    position: 105000, -380000
+    radius: 1600
+    visualRadius: 2200
+    color: "#A8C0D0"
+    orbitParent: P3
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: P3B
+    name: dh-celestial-val24-3b
+    description: dh-celestial-val24-3b-desc
+    kind: Moon
+    position: 55000, -335000
+    radius: 1300
+    visualRadius: 1900
+    color: "#98B0C0"
+    orbitParent: P3
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: P3C
+    name: dh-celestial-val24-3c
+    description: dh-celestial-val24-3c-desc
+    kind: Moon
+    position: 100000, -335000
+    radius: 900
+    visualRadius: 1500
+    color: "#88A0B0"
+    orbitParent: P3
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon
+
+  - id: P4
+    name: dh-celestial-val24-4
+    description: dh-celestial-val24-4-desc
+    kind: Planet
+    position: 400000, 180000
+    radius: 2000
+    visualRadius: 2800
+    color: "#7D776C"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: moon

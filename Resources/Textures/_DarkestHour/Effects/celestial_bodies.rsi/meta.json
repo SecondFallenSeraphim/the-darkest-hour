@@ -18,6 +18,51 @@
     },
     {
       "name": "moon"
+    },
+    {
+      "name": "asteroid"
+    },
+    {
+      "name": "ocean"
+    },
+    {
+      "name": "scorched"
+    },
+    {
+      "name": "ice_giant"
+    },
+    {
+      "name": "volcanic"
+    },
+    {
+      "name": "val18_star"
+    },
+    {
+      "name": "val18_e"
+    },
+    {
+      "name": "val18_f"
+    },
+    {
+      "name": "val7_star"
+    },
+    {
+      "name": "val7_b"
+    },
+    {
+      "name": "val7_d"
+    },
+    {
+      "name": "val24_star"
+    },
+    {
+      "name": "val24_2"
+    },
+    {
+      "name": "val24_2f"
+    },
+    {
+      "name": "val24_3"
     }
   ]
 }

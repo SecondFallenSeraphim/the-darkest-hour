@@ -1,4 +1,4 @@
 - files: ["celestial_bodies.rsi"]
   license: "CC-BY-SA-3.0"
-  copyright: "The Darkest Hour — Monolith-style in-world celestial disks (Tools/_DarkestHour/celestial_bodies/build.py); concepts under media/space-planets/"
+  copyright: "The Darkest Hour — Monolith-style in-world celestial disks incl. Walden dense systems (asteroids, ocean/scorched/volcanic/ice-giant plates; Tools/_DarkestHour/celestial_bodies/build.py); concepts under media/space-planets/ and media/walden-systems/"
   source: "https://github.com/SecondFallenSeraphim/the-darkest-hour"
