@@ -204,7 +204,12 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
 
         foreach (var rule in ActiveRules())
         {
+            // Wave() also raises this event for ranks/abbrev/trucks; skip the intro briefing —
+            // Wave sends dh-assault-reinforced instead.
+            var returning = rule.Comp.Players.ContainsKey(ev.Player.UserId);
             rule.Comp.Players[ev.Player.UserId] = faction;
+            if (returning)
+                continue;
 
             var minutes = Math.Max(0, (int) Math.Ceiling((rule.Comp.PrepEnd - Timing.CurTime).TotalMinutes));
             // Эскадра Республики приходит к концу раунда (лимит времени — малая победа Республики).
@@ -265,7 +270,12 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
                 continue;
 
             var tickets = rule.Comp.Tickets.GetValueOrDefault(faction);
-            if (tickets <= 0 || !CanReinforce(rule.Comp, faction))
+            // Ready is opt-in for ghosts/dead waiting on a wave — living fighters cannot queue.
+            var waiting = args.SenderSession.AttachedEntity is { } attached &&
+                          (HasComp<GhostComponent>(attached) ||
+                           TryComp<MobStateComponent>(attached, out var mobState) &&
+                           mobState.CurrentState == MobState.Dead);
+            if (tickets <= 0 || !CanReinforce(rule.Comp, faction) || !waiting)
             {
                 rule.Comp.ReadyForWave.Remove(args.SenderSession.UserId);
                 PushGhostStatus(args.SenderSession, rule.Comp, faction);
@@ -406,10 +416,9 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
         }
 
         var returned = 0;
-        // Prefer Ready ghosts; if nobody pressed Ready, still wave everyone waiting (round must progress).
+        // Ready-only: never auto-join non-Ready ghosts. Empty Ready set → skip this interval
+        // (NextWave still advanced by ActiveTick); document in vehicle-turret / role-spawn docs.
         var queue = ReadyWaitingForWave(rule, faction);
-        if (queue.Count == 0)
-            queue = WaitingForWave(rule, faction);
 
         foreach (var session in queue)
         {
@@ -423,6 +432,10 @@ public sealed partial class DHAssaultRuleSystem : GameRuleSystem<DHAssaultRuleCo
             _serverTicker.DoSpawn(session, profile, station, job, true, out var mob, out _, out _);
             EnsureComp<DHAssaultFighterComponent>(mob).Faction = faction;
             _speechColor.SetColor(mob, SpeechColor(faction));
+            // Match SpawnPlayer: ranks / abbrev / warcry / truck board message listen here.
+            RaiseLocalEvent(mob, new PlayerSpawnCompleteEvent(
+                mob, session, job, lateJoin: true, silent: true,
+                joinOrder: 0, station, profile), broadcast: true);
             _antag.SendBriefing(session, Loc.GetString("dh-assault-reinforced",
                 ("tickets", rule.Tickets[faction])), FactionColor(faction), rule.BriefingSound.GetValueOrDefault(faction));
             returned++;

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2026 12:00:00
-  entityCount: 6631
+  entityCount: 6634
 maps:
 - 1
 grids:
@@ -35042,6 +35042,28 @@ entities:
     - type: Transform
       parent: 1
       pos: 124.5,116.5
+- proto: DHReinforcementEntryRepublicEast
+  entities:
+  - uid: 6632
+    components:
+    - type: Transform
+      parent: 1
+      pos: 120.5,55.5
+      rot: -1.5707963267948966 rad
+  - uid: 6633
+    components:
+    - type: Transform
+      parent: 1
+      pos: 120.5,-26.5
+      rot: -1.5707963267948966 rad
+- proto: DHReinforcementEntryRepublicNorth
+  entities:
+  - uid: 6634
+    components:
+    - type: Transform
+      parent: 1
+      pos: -34.5,118.5
+      rot: 0
 - proto: WeldingFuelTankFull
   entities:
   - uid: 6628

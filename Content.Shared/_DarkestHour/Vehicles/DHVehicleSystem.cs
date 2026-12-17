@@ -402,32 +402,41 @@ public sealed partial class DHVehicleSystem : EntitySystem
 
         var xform = Transform(vehicle);
         var center = _transform.GetMapCoordinates(vehicle, xform);
-        var target = _transform.ToMapCoordinates(aim);
-        if (target.MapId != center.MapId)
+        if (!TryComp<DHVehicleComponent>(vehicle, out var vehicleComp))
             return;
 
-        var direction = target.Position - center.Position;
-        if (direction.LengthSquared() < 0.01f)
-            direction = _transform.GetWorldRotation(xform).ToWorldVec();
+        Vector2 direction;
+        // Башенное орудие стреляет вдоль ствола (текущий TurretAngle), а не в курсор —
+        // иначе медленный traverse не чувствуется.
+        if (ent.Comp.Turret)
+        {
+            direction = (_transform.GetWorldRotation(xform) + vehicleComp.TurretAngle).ToWorldVec();
+        }
+        else
+        {
+            var target = _transform.ToMapCoordinates(aim);
+            if (target.MapId != center.MapId)
+                return;
+
+            direction = target.Position - center.Position;
+            if (direction.LengthSquared() < 0.01f)
+                direction = _transform.GetWorldRotation(xform).ToWorldVec();
+        }
 
         // Снаряд появляется за краем корпуса в сторону цели (по диагонали корпус «длиннее», чем вылет ствола),
         // иначе он рвётся о собственную броню.
         direction = direction.Normalized();
         var distance = ent.Comp.MuzzleOffset;
-        if (TryComp<DHVehicleComponent>(vehicle, out var vehicleComp))
-        {
-            var local = (-_transform.GetWorldRotation(xform)).RotateVec(direction);
-            var half = vehicleComp.HullHalfSize;
-            var exitX = MathF.Abs(local.X) > 0.001f ? half.X / MathF.Abs(local.X) : float.MaxValue;
-            var exitY = MathF.Abs(local.Y) > 0.001f ? half.Y / MathF.Abs(local.Y) : float.MaxValue;
-            distance = MathF.Max(distance, MathF.Min(exitX, exitY) + 0.6f);
-        }
+        var local = (-_transform.GetWorldRotation(xform)).RotateVec(direction);
+        var half = vehicleComp.HullHalfSize;
+        var exitX = MathF.Abs(local.X) > 0.001f ? half.X / MathF.Abs(local.X) : float.MaxValue;
+        var exitY = MathF.Abs(local.Y) > 0.001f ? half.Y / MathF.Abs(local.Y) : float.MaxValue;
+        distance = MathF.Max(distance, MathF.Min(exitX, exitY) + 0.6f);
 
         var muzzle = center.Position + direction * distance;
         args.Origin = _transform.ToCoordinates(vehicle, new Robust.Shared.Map.MapCoordinates(muzzle, center.MapId));
     }
 
-    /// <summary>Башня доворачивается к прицелу при выстреле.</summary>
     /// <summary>Модули поддержки машины (сенсорный блок): темп и разброс всех её орудий.</summary>
     private void OnGunRefreshModifiers(Entity<DHVehicleGunComponent> ent, ref GunRefreshModifiersEvent args)
     {
@@ -466,16 +475,6 @@ public sealed partial class DHVehicleSystem : EntitySystem
                 return;
             }
         }
-
-        if (!ent.Comp.Turret || ent.Comp.Vehicle is not { } vehicle ||
-            !TryComp<DHVehicleComponent>(vehicle, out var vehicleComp) ||
-            !TryComp<GunComponent>(ent, out var gun) || gun.ShootCoordinates is not { } aim)
-        {
-            return;
-        }
-
-        if (TryGetTurretAngle(vehicle, _transform.ToMapCoordinates(aim), out var angle))
-            SetTurretAngle((vehicle, vehicleComp), angle);
     }
 
     /// <summary>Угол башни к корпусу, при котором она смотрит на <paramref name="target"/>.</summary>
@@ -496,14 +495,57 @@ public sealed partial class DHVehicleSystem : EntitySystem
         return true;
     }
 
+    /// <summary>Мгновенно ставит башню (обломки и т.п.) и синхронизирует желаемый угол.</summary>
     public void SetTurretAngle(Entity<DHVehicleComponent> vehicle, Angle angle)
     {
         angle = angle.Reduced();
+        vehicle.Comp.TurretDesiredAngle = angle;
         if (Math.Abs((angle - vehicle.Comp.TurretAngle).Reduced().Theta) < 0.02)
             return;
 
         vehicle.Comp.TurretAngle = angle;
         Dirty(vehicle);
+    }
+
+    /// <summary>Наведение наводчика: башня доворачивается со скоростью <see cref="DHVehicleComponent.TurretMaxAngleSpeedDegrees"/>.</summary>
+    public void SetTurretDesiredAngle(Entity<DHVehicleComponent> vehicle, Angle angle)
+    {
+        vehicle.Comp.TurretDesiredAngle = angle.Reduced();
+        if (vehicle.Comp.TurretMaxAngleSpeedDegrees <= 0f)
+            SetTurretAngle(vehicle, angle);
+    }
+
+    private static Angle ApproachTurretAngle(Angle current, Angle target, Angle maxStep)
+    {
+        var delta = (target - current).Reduced();
+        if (Math.Abs(delta.Theta) <= maxStep.Theta)
+            return target.Reduced();
+
+        return (current + Math.Sign(delta.Theta) * maxStep).Reduced();
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var query = EntityQueryEnumerator<DHVehicleComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (comp.TurretMaxAngleSpeedDegrees <= 0f)
+                continue;
+
+            var delta = (comp.TurretDesiredAngle - comp.TurretAngle).Reduced();
+            if (Math.Abs(delta.Theta) < 0.01)
+                continue;
+
+            var step = Angle.FromDegrees(comp.TurretMaxAngleSpeedDegrees * frameTime);
+            var next = ApproachTurretAngle(comp.TurretAngle, comp.TurretDesiredAngle, step);
+            if (Math.Abs((next - comp.TurretAngle).Reduced().Theta) < 0.001)
+                continue;
+
+            comp.TurretAngle = next;
+            Dirty(uid, comp);
+        }
     }
 
     /// <summary>Наводчик башенного орудия: за каким пультом какой машины он работает.</summary>
@@ -529,7 +571,7 @@ public sealed partial class DHVehicleSystem : EntitySystem
         if (args.SenderSession.AttachedEntity is not { } user || !TryTurretGunner(user, ev, out var vehicle))
             return;
 
-        SetTurretAngle(vehicle, ev.Angle);
+        SetTurretDesiredAngle(vehicle, ev.Angle);
     }
 
     private bool TryTurretGunner(EntityUid user, DHVehicleTurretAimEvent ev, out Entity<DHVehicleComponent> vehicle)

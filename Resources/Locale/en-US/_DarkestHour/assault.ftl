@@ -407,6 +407,7 @@ dh-dropship-ui-phase-atmosphere = Atmosphere layer, drop run. Below us: {$x}, {$
 # Reinforcement trucks
 dh-reinforcement-entry-east = east entry
 dh-reinforcement-entry-west = west entry
+dh-reinforcement-entry-north = north entry
 dh-reinforcement-entry-unknown = road entry
 dh-reinforcement-truck-sender = Convoy
 dh-reinforcement-truck-announce = A reinforcement truck has arrived ({ $entry }). Expect it at the base.

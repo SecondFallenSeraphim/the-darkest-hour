@@ -119,6 +119,7 @@
   name: Republic humvee
   components:
   - type: DHVehicle
+    turretMaxAngleSpeedDegrees: 100 # light turret, faster than APC/tank
     mapIcon: Light
     usesFuel: true
     fuelPerSecond: 0.1

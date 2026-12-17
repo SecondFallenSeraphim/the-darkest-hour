@@ -7,8 +7,8 @@ using Robust.Shared.Timing;
 namespace Content.Client._DarkestHour.Vehicles;
 
 /// <summary>
-/// Башня следует за курсором стрелка постоянно, а не только в момент выстрела: клиент считает угол
-/// и шлёт серверу при его смене (не чаще 20 раз в секунду).
+/// Башня следует за курсором стрелка: клиент считает желаемый угол, шлёт серверу
+/// (не чаще 20 Гц) и локально доворачивает со скоростью <see cref="DHVehicleComponent.TurretMaxAngleSpeedDegrees"/>.
 /// </summary>
 public sealed partial class DHVehicleTurretAimSystem : EntitySystem
 {
@@ -33,24 +33,19 @@ public sealed partial class DHVehicleTurretAimSystem : EntitySystem
             return;
         }
 
-        var now = _timing.RealTime;
-        if (now < _nextSend)
-            return;
-
         var mouse = _eyeManager.PixelToMap(_input.MouseScreenPosition);
         if (!_vehicle.TryGetTurretAngle(vehicle, mouse, out var angle))
             return;
 
-        if (Math.Abs((angle - _lastSent).Reduced().Theta) < 0.03 &&
-            Math.Abs((angle - vehicle.Comp.TurretAngle).Reduced().Theta) < 0.03)
-        {
+        // Локальное желаемое — сразу; визуальный угол догоняет в DHVehicleSystem.Update.
+        _vehicle.SetTurretDesiredAngle(vehicle, angle);
+
+        var now = _timing.RealTime;
+        if (now < _nextSend || Math.Abs((angle - _lastSent).Reduced().Theta) < 0.03)
             return;
-        }
 
         _nextSend = now + SendInterval;
         _lastSent = angle;
-        // Свою башню видим сразу, не дожидаясь сервера.
-        vehicle.Comp.TurretAngle = angle;
         RaiseNetworkEvent(new DHVehicleTurretAimEvent(GetNetEntity(vehicle.Owner), angle));
     }
 }

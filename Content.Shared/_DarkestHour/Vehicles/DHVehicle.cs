@@ -220,6 +220,21 @@ public sealed partial class DHVehicleComponent : Component
     public Angle TurretAngle;
 
     /// <summary>
+    /// Куда наводчик навёл башню; <see cref="TurretAngle"/> доворачивается к этому углу
+    /// со скоростью <see cref="TurretMaxAngleSpeedDegrees"/> (CMU-like traverse).
+    /// Не сетевое: клиент и сервер держат своё желаемое по прицелу.
+    /// </summary>
+    [ViewVariables]
+    public Angle TurretDesiredAngle;
+
+    /// <summary>
+    /// Макс. скорость поворота башни, град/с. ≤0 — мгновенно (старое поведение).
+    /// По умолчанию медленнее мгновенного snap; танки/хамви переопределяют в YAML.
+    /// </summary>
+    [DataField]
+    public float TurretMaxAngleSpeedDegrees = 70f;
+
+    /// <summary>
     /// Ось вращения башни в спрайте, в тайлах от центра, для направлений спрайта корпуса: юг, север, восток, запад.
     /// </summary>
     [DataField]

@@ -352,6 +352,11 @@ class SectorWorld(tb.World):
         self.spawns('SpawnPointLatejoin', [(BLOCKHOUSE[0] + 3, BLOCKHOUSE[1] + 2),
                                           (BLOCKHOUSE[2] - 3, BLOCKHOUSE[1] + 2)])
         self.spawns('SpawnPointAnyJob', [(KOMEND[0] + 4, KOMEND[1] + 4), (KOMEND[0] + 5, KOMEND[1] + 4)])
+        # Republic reinforcement trucks (map-edge asphalt approaches).
+        east_rot = -math.pi / 2
+        self.ent('DHReinforcementEntryRepublicEast', 120, 55, rot=east_rot, free=True)
+        self.ent('DHReinforcementEntryRepublicEast', 120, -26, rot=east_rot, free=True)
+        self.ent('DHReinforcementEntryRepublicNorth', -34, 118, rot=0.0, free=True)
 
     def move_sample_to_m2(self):
         b = self.bunker
@@ -480,6 +485,7 @@ def main():
     known |= {
         'DHSectorTunnelStub', 'DHSectorMilitaryBase', 'DHControlPointMilitaryBase',
         'DHWarpPointMilitaryBase', 'SpawnPointAnyJob',
+        'DHReinforcementEntryRepublicEast', 'DHReinforcementEntryRepublicNorth',
         'RMCWallHybrisaOffice', 'RMCWallHybrisaMedical', 'RMCBedBunk', 'RMCBedBunkBlue',
         'RMCBedPsych', 'CMChair', 'CMChairComfy', 'RMCSofa', 'RMCWaterCooler', 'RMCPlanter',
         'RMCStool', 'RMCRackBrown', 'RMCBarrelBlack', 'RMCBarrelYellow', 'RMCBarrelBrown',

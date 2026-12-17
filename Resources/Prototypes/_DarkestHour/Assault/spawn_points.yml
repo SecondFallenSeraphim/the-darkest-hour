@@ -342,3 +342,12 @@
   - type: DHReinforcementEntry
     name: dh-reinforcement-entry-west
     closedBy: [ dam, village ] # большой Терминус: западный въезд через деревню и дамбу (решение автора 2026-11-27)
+
+# Северный въезд (Military Base → Foothills asphalt): всегда открыт на текущей карте пула.
+- type: entity
+  parent: DHReinforcementEntryBase
+  id: DHReinforcementEntryRepublicNorth
+  suffix: Republic, north
+  components:
+  - type: DHReinforcementEntry
+    name: dh-reinforcement-entry-north

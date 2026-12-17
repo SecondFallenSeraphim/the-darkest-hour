@@ -198,6 +198,7 @@
         state: wheels_0
         loop: false
   - type: DHVehicle
+    turretMaxAngleSpeedDegrees: 70 # APC traverse (CMU-like default)
     crewSkillLevel: 1 # за пульты — только экипажи (навык «Бронетехника», план осады п. 12)
     usesFuel: true
     fuelPerSecond: 0.08
@@ -313,6 +314,7 @@
         state: wheels_0
         loop: false
   - type: DHVehicle
+    turretMaxAngleSpeedDegrees: 70 # APC traverse (CMU-like default)
     crewSkillLevel: 1 # за пульты — только экипажи (навык «Бронетехника», план осады п. 12)
     usesFuel: true
     fuelPerSecond: 0.08
@@ -502,6 +504,7 @@
     usesFuel: true
     fuelPerSecond: 0.06
     mapIcon: Tank
+    turretMaxAngleSpeedDegrees: 45 # CMU-like slow traverse (PR default)
     maxIntegrity: 3000
     faction: Republic
     hullHalfSize: 1.4,1.95
@@ -600,6 +603,7 @@
     usesFuel: true
     fuelPerSecond: 0.06
     mapIcon: Tank
+    turretMaxAngleSpeedDegrees: 45 # CMU-like slow traverse (PR default)
     maxIntegrity: 3000
     faction: Empire
     hullHalfSize: 1.4,1.95
@@ -697,6 +701,7 @@
   - type: DHVehicle
     crewSkillLevel: 1
     mapIcon: Tank
+    turretMaxAngleSpeedDegrees: 45 # CMU-like slow traverse (PR default)
     maxIntegrity: 3000
     faction: Expedition
     hullHalfSize: 1.4,1.95

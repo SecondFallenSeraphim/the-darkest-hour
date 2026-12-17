@@ -409,6 +409,7 @@ dh-dropship-ui-phase-atmosphere = Слой атмосферы, заход на �
 # Подкрепления на грузовиках (план осады п. 2)
 dh-reinforcement-entry-east = восточный въезд
 dh-reinforcement-entry-west = западный въезд
+dh-reinforcement-entry-north = северный въезд
 dh-reinforcement-entry-unknown = въезд
 dh-reinforcement-truck-sender = Автоколонна
 dh-reinforcement-truck-announce = Грузовик с подкреплением прибыл ({ $entry }). Ждите на базе.
