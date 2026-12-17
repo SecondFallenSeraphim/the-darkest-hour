@@ -1,7 +1,7 @@
-# Бронежилеты расчётов и экипажей (решение автора 2026-11-05): миномётчики, артиллеристы и экипажи техники — без
-# модульной брони, в бронежилетах 1-го (рядовые) и 2-го (командиры) класса. Защищают только торс (DHPartArmor):
-# пули ниже класса не пробивают, остальное — как у шлема. Общей брони (Armor) нет — её даёт класс по части тела.
-# Спрайты — ванильные (разгрузка наёмника, разгрузка, пуленепробиваемый жилет).
+# Бронежилеты расчётов и экипажей (решение автора 2026-11-05; осада 2026-12-17 — пластины обязательны):
+# миномётчики, артиллеристы и экипажи техники — без модульной брони, в бронежилетах класса 1 (рядовых) и 3
+# (командиры / plated). Защищают только торс (DHPartArmor): без пластины своего класса — 0 защиты.
+# Спрайты — ванильные / RMC (разгрузка, пуленепробиваемый жилет).
 
 - type: entity
   abstract: true
@@ -22,7 +22,7 @@
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestRepublic
   name: RAC flak vest
-  description: A Republican Army Corps vest with soft armour panels over the chest and back. Class 1 protection for the torso only.
+  description: A Republican Army Corps vest with soft armour panels over the chest and back. Class 1 only with a matching ultra-light plate inserted.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/light/padded/jungle.rsi # DarkestHour: RMC-вид (2026-11-05)
@@ -30,13 +30,16 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/light/padded/jungle.rsi # DarkestHour: RMC-вид (2026-11-05)
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 1
+    armorClass: 0 # активируется пластиной
+  - type: DHVestPlateCarrier
+    requiredPlateClass: 1
+    startingPlate: DHArmorPlateClass1
 
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestRepublicHeavy
   name: RAC plated vest
-  description: A Republican Army Corps vest with ceramic plates. Class 2 protection for the torso only.
+  description: A Republican Army Corps vest with ceramic plate carrier. Class 3 only with a matching heavy plate inserted.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/standard/padded/jungle.rsi # DarkestHour: RMC-вид (2026-11-05)
@@ -44,13 +47,16 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/standard/padded/jungle.rsi # DarkestHour: RMC-вид (2026-11-05)
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 2
+    armorClass: 0
+  - type: DHVestPlateCarrier
+    requiredPlateClass: 3
+    startingPlate: DHArmorPlateClass3
 
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestImperial
   name: Imperial flak vest
-  description: An Imperial Marine Corps webbing vest with soft armour panels. Class 1 protection for the torso only.
+  description: An Imperial Marine Corps webbing vest with soft armour panels. Class 1 only with a matching ultra-light plate inserted.
   components:
   # Отдельный RSI (не Royal/light): resprite cmss13/RMC Royal light, CC-BY-SA-3.0 (2026-12-11).
   - type: Sprite
@@ -59,13 +65,16 @@
     sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_flak.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 1
+    armorClass: 0
+  - type: DHVestPlateCarrier
+    requiredPlateClass: 1
+    startingPlate: DHArmorPlateClass1
 
 - type: entity
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestImperialHeavy
   name: Imperial plated vest
-  description: An Imperial Marine Corps vest with ceramic plates. Class 2 protection for the torso only.
+  description: An Imperial Marine Corps vest with ceramic plate carrier. Class 3 only with a matching heavy plate inserted.
   components:
   - type: Sprite
     sprite: _DarkestHour/_RMC14/Objects/Clothing/OuterClothing/Royal/padded.rsi # DarkestHour: RMC-вид (2026-11-05)
@@ -73,4 +82,7 @@
     sprite: _DarkestHour/_RMC14/Objects/Clothing/OuterClothing/Royal/padded.rsi # DarkestHour: RMC-вид (2026-11-05)
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 2
+    armorClass: 0
+  - type: DHVestPlateCarrier
+    requiredPlateClass: 3
+    startingPlate: DHArmorPlateClass3

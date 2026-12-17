@@ -383,7 +383,7 @@
   name: HE shell
   components:
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Projectile
     damage:
       types:
@@ -402,7 +402,7 @@
     - state: m5_84mm_wp
       shader: unshaded
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Projectile
     damage:
       types:
@@ -426,7 +426,7 @@
       APC: 3
       Light: 3
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Projectile
     damage:
       types:
@@ -462,7 +462,7 @@
       APC: 2
       Light: 1
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Projectile
     damage:
       types:

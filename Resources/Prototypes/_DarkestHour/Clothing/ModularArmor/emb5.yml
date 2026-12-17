@@ -108,7 +108,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 2
+    armorClass: 5
   - type: DHIntegratedMask
   - type: SlotBlock
     slots: [ MASK ]
@@ -205,7 +205,7 @@
   parent: BaseItem
   id: DHArmorModuleEMB5Torso
   name: EMB-5 torso plate
-  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
+  description: "An experimental Association armour plate, protection class 5: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
@@ -230,7 +230,7 @@
   parent: BaseItem
   id: DHArmorModuleEMB5ArmLeft
   name: EMB-5 left arm plate
-  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
+  description: "An experimental Association armour plate, protection class 5: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
@@ -255,7 +255,7 @@
   parent: BaseItem
   id: DHArmorModuleEMB5ArmRight
   name: EMB-5 right arm plate
-  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
+  description: "An experimental Association armour plate, protection class 5: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
@@ -280,7 +280,7 @@
   parent: BaseItem
   id: DHArmorModuleEMB5LegLeft
   name: EMB-5 left leg plate
-  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
+  description: "An experimental Association armour plate, protection class 5: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi
@@ -305,7 +305,7 @@
   parent: BaseItem
   id: DHArmorModuleEMB5LegRight
   name: EMB-5 right leg plate
-  description: "An experimental Association armour plate, protection class 2: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
+  description: "An experimental Association armour plate, protection class 5: stops ordinary rounds and holds far longer than a light plate at the weight of a composite one. Fits only the EMB-5; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/EMB5/emb5.rsi

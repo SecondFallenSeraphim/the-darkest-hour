@@ -92,7 +92,7 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/corporate.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 2
+    armorClass: 5
 
 - type: entity
   parent: DHClothingOuterVestBase
@@ -107,7 +107,7 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/corporate.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 1
+    armorClass: 4
 
 - type: entity
   parent: ClothingHeadBase
@@ -121,7 +121,7 @@
     sprite: _RMC14/Objects/Clothing/Head/PMC/corporate.rsi
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
 
 - type: entity
   parent: ClothingHeadBase

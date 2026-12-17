@@ -11,8 +11,9 @@ namespace Content.Shared._DarkestHour.Weapons.Ballistics;
 public sealed partial class DHBallisticsComponent : Component
 {
     /// <summary>
-    /// DarkestHour: класс бронепробития (0–3). Модульную броню и шлем пуля пробивает, если её класс не ниже класса
-    /// брони части тела: тогда полный урон, иначе заброневая травма (<see cref="Content.Shared._DarkestHour.Clothing.ModularArmor.DHModularArmor.BlockedFraction"/>).
+    /// DarkestHour: класс бронепробития (1–6, осада 2026-12-17; 0 — без БП / особые). Броню части тела пуля
+    /// пробивает, если класс БП не ниже класса брони: полный урон, иначе заброневая травма
+    /// (<see cref="Content.Shared._DarkestHour.Clothing.ModularArmor.DHModularArmor.BlockedThroughFraction"/>).
     /// </summary>
     [DataField]
     public int PenetrationClass;

@@ -13,6 +13,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Popups;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -27,9 +28,11 @@ public sealed partial class DHModularArmorDamageSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private BloodstreamSystem _bloodstream = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private DHInfantryShieldSystem _shield = default!;
     [Dependency] private DHModularArmorSystem _armor = default!;
+    [Dependency] private DHVestPlateSystem _vestPlates = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -66,30 +69,57 @@ public sealed partial class DHModularArmorDamageSystem : EntitySystem
         return _trauma.PickHitPart(target, origin);
     }
 
-    /// <summary>Броня части тела: модуль корпуса или шлем. Нет брони DH вообще — <c>false</c>.</summary>
-    private bool TryGetPartArmor(EntityUid target, string part, out int level, out Entity<DHArmorModuleComponent>? module)
+    /// <summary>
+    /// Броня части тела: модуль корпуса, жилетная пластина или шлем.
+    /// Жилет/модуль без пластины своего класса = 0. Нет брони DH вообще — <c>false</c>.
+    /// </summary>
+    private bool TryGetPartArmor(EntityUid target, string part, out int level,
+        out Entity<DHArmorModuleComponent>? module, out Entity<DHArmorPlateComponent>? vestPlate)
     {
         level = 0;
         module = null;
+        vestPlate = null;
         var any = false;
 
-        if (_inventory.TryGetSlotEntity(target, "outerClothing", out var suit) &&
-            TryComp<DHModularArmorComponent>(suit, out var suitComp))
+        if (_inventory.TryGetSlotEntity(target, "outerClothing", out var suit))
         {
-            any = true;
-            if (DHModularArmor.SlotFor(part) is { } slot &&
-                _armor.GetModule(suit.Value, slot) is { } moduleUid &&
-                TryComp<DHArmorModuleComponent>(moduleUid, out var moduleComp) &&
-                !moduleComp.Broken)
+            if (TryComp<DHModularArmorComponent>(suit, out _))
             {
-                level = DHModularArmor.Level(moduleComp.Class);
-                module = (moduleUid, moduleComp);
+                any = true;
+                if (DHModularArmor.SlotFor(part) is { } slot &&
+                    _armor.GetModule(suit.Value, slot) is { } moduleUid &&
+                    TryComp<DHArmorModuleComponent>(moduleUid, out var moduleComp) &&
+                    !moduleComp.Broken)
+                {
+                    level = DHModularArmor.Level(moduleComp.Class);
+                    module = (moduleUid, moduleComp);
+                }
+            }
+
+            // Мягкий жилет: только при совпадающей целой пластине (осада 2026-12-17).
+            if (TryComp<DHVestPlateCarrierComponent>(suit, out var carrier) &&
+                TryComp<DHPartArmorComponent>(suit, out var vestArmor) &&
+                (vestArmor.Parts.Contains(part) || vestArmor.Classes.ContainsKey(part)))
+            {
+                any = true;
+                var vestLevel = _vestPlates.EffectiveArmorClass(suit.Value, carrier);
+                if (vestLevel > level &&
+                    _vestPlates.TryGetPlate(suit.Value, out var plateEnt) &&
+                    !plateEnt.Comp.Broken)
+                {
+                    level = vestLevel;
+                    vestPlate = plateEnt;
+                    module = null;
+                }
             }
         }
 
-        // Шлем (голова), ботинки (стопы), перчатки (кисти).
+        // Шлем, ботинки, перчатки, наплечники.
         foreach (var slotId in PartArmorSlots)
         {
+            if (slotId == "outerClothing")
+                continue;
+
             if (!_inventory.TryGetSlotEntity(target, slotId, out var item) ||
                 !TryComp<DHPartArmorComponent>(item, out var partArmor))
             {
@@ -113,14 +143,15 @@ public sealed partial class DHModularArmorDamageSystem : EntitySystem
             return;
 
         var part = PeekOrPick(ent, args.Shooter);
-        if (!TryGetPartArmor(ent, part, out var level, out var module))
+        if (!TryGetPartArmor(ent, part, out var level, out var module, out var vestPlate))
             return;
 
         var ballistics = args.Ballistics;
         var physical = PhysicalTotal(args.Damage);
+        var pen = ballistics.PenetrationClass;
 
         // Пехотный щит ЭМБ-5 гасит пулю раньше брони.
-        if (_shield.TryAbsorbBullet(ent, part, physical, ballistics.PenetrationClass >= level))
+        if (_shield.TryAbsorbBullet(ent, part, physical, pen >= level))
         {
             args.Damage = new DamageSpecifier();
             args.Outcome = DHBulletArmorOutcome.Blocked;
@@ -134,18 +165,22 @@ public sealed partial class DHModularArmorDamageSystem : EntitySystem
             args.Damage = args.Damage * ballistics.UnarmoredMultiplier;
             args.Outcome = DHBulletArmorOutcome.Unarmored;
         }
-        else if (ballistics.PenetrationClass >= level)
+        else if (pen >= level)
         {
             args.Damage = args.Damage * ballistics.ArmoredMultiplier;
             args.Outcome = DHBulletArmorOutcome.Penetrated;
-            Wear(ent, module, physical * DHModularArmor.PenetratedWear);
+            WearModule(ent, module, physical * DHModularArmor.PenetratedWear);
+            WearVestPlate(ent, vestPlate, physical * DHModularArmor.PenetratedWear);
         }
         else
         {
-            // Заброневая травма: малая доля урона ушибом, а от крупного калибра — ещё и перелом под пластиной.
-            args.Damage = ConvertPhysical(args.Damage, DHModularArmor.BlockedFraction, toBlunt: true);
+            // Непробитие (осада 2026-12-17): through% и износ % прочности пластины от классов P/A.
+            var through = DHModularArmor.BlockedThroughFraction(pen, level);
+            args.Damage = ConvertPhysical(args.Damage, through, toBlunt: true);
             args.Outcome = DHBulletArmorOutcome.Blocked;
-            Wear(ent, module, physical * DHModularArmor.BlockedWear);
+            var wearFrac = DHModularArmor.BlockedWearFraction(pen, level);
+            WearModulePercent(ent, module, wearFrac);
+            WearVestPlatePercent(ent, vestPlate, wearFrac);
             if (_random.Prob(DHModularArmor.BlockedFractureChance(physical)))
                 _trauma.TryBreakBoneFromImpact(ent, part);
         }
@@ -172,16 +207,22 @@ public sealed partial class DHModularArmorDamageSystem : EntitySystem
         // Не пуля (холодное оружие, взрыв, осколки): броня смягчает физический урон, огонь/кислота/радиация проходят.
         var before = PhysicalTotal(args.Args.Damage);
         args.Args.Damage = ConvertPhysical(args.Args.Damage, DHModularArmor.NonBulletFraction, toBlunt: false);
-        Wear(target, (module, comp), before - PhysicalTotal(args.Args.Damage));
+        WearModule(target, (module, comp), before - PhysicalTotal(args.Args.Damage));
     }
 
     private void OnPartArmorDamageModify(Entity<DHPartArmorComponent> ent, ref InventoryRelayedEvent<DamageModifyEvent> args)
     {
-        if (ent.Comp.MaxClass() <= 0 || BulletHandledNow(args.Owner))
+        if (BulletHandledNow(args.Owner))
             return;
 
         var part = PeekOrPick(args.Owner, args.Args.Origin);
-        if (ent.Comp.ClassFor(part) > 0)
+        var level = ent.Comp.ClassFor(part);
+
+        // Жилет без пластины — 0 защиты и от не-пуль.
+        if (TryComp<DHVestPlateCarrierComponent>(ent, out var carrier))
+            level = _vestPlates.EffectiveArmorClass(ent, carrier);
+
+        if (level > 0)
             args.Args.Damage = ConvertPhysical(args.Args.Damage, DHModularArmor.NonBulletFraction, toBlunt: false);
     }
 
@@ -227,20 +268,64 @@ public sealed partial class DHModularArmorDamageSystem : EntitySystem
         return result;
     }
 
-    /// <summary>Износ модуля; разбитый перестаёт защищать.</summary>
-    private void Wear(EntityUid wearer, Entity<DHArmorModuleComponent>? module, float amount)
+    /// <summary>Износ модуля абсолютной величиной; разбитый перестаёт защищать.</summary>
+    private void WearModule(EntityUid wearer, Entity<DHArmorModuleComponent>? module, float amount)
     {
         if (module is not { } m || amount <= 0f || m.Comp.Broken)
             return;
 
         m.Comp.Integrity = MathF.Max(0f, m.Comp.Integrity - amount);
         Dirty(m);
+        NotifyModuleBroken(wearer, m);
+    }
 
-        if (!m.Comp.Broken)
+    /// <summary>Износ модуля долей от MaxIntegrity (непробитие, осада 2026-12-17).</summary>
+    private void WearModulePercent(EntityUid wearer, Entity<DHArmorModuleComponent>? module, float fraction)
+    {
+        if (module is not { } m || fraction <= 0f || m.Comp.Broken)
+            return;
+
+        WearModule(wearer, m, m.Comp.MaxIntegrity * fraction);
+    }
+
+    private void WearVestPlate(EntityUid wearer, Entity<DHArmorPlateComponent>? plate, float amount)
+    {
+        if (plate is not { } p || amount <= 0f || p.Comp.Broken)
+            return;
+
+        p.Comp.Integrity = MathF.Max(0f, p.Comp.Integrity - amount);
+        Dirty(p);
+
+        if (!p.Comp.Broken)
             return;
 
         _audio.PlayPvs(BreakSound, wearer);
-        _popup.PopupEntity(Loc.GetString("dh-armor-module-broken", ("module", Name(m))), wearer, wearer,
+        _popup.PopupEntity(Loc.GetString("dh-armor-plate-broken", ("plate", Name(p))), wearer, wearer,
+            PopupType.LargeCaution);
+
+        // Жилет без целой пластины — класс 0.
+        if (_container.TryGetContainingContainer((p.Owner, null, null), out var container) &&
+            TryComp<DHVestPlateCarrierComponent>(container.Owner, out var carrier))
+        {
+            _vestPlates.SyncPartArmor((container.Owner, carrier));
+        }
+    }
+
+    private void WearVestPlatePercent(EntityUid wearer, Entity<DHArmorPlateComponent>? plate, float fraction)
+    {
+        if (plate is not { } p || fraction <= 0f || p.Comp.Broken)
+            return;
+
+        WearVestPlate(wearer, p, p.Comp.MaxIntegrity * fraction);
+    }
+
+    private void NotifyModuleBroken(EntityUid wearer, Entity<DHArmorModuleComponent> module)
+    {
+        if (!module.Comp.Broken)
+            return;
+
+        _audio.PlayPvs(BreakSound, wearer);
+        _popup.PopupEntity(Loc.GetString("dh-armor-module-broken", ("module", Name(module))), wearer, wearer,
             PopupType.LargeCaution);
     }
 

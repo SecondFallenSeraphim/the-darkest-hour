@@ -12,8 +12,9 @@ namespace Content.Shared._DarkestHour.Clothing.ModularArmor;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class DHLimbPadsComponent : Component
 {
+    /// <summary>Класс брони накладки (шкала 0–6; по умолчанию лёгкий модульный эквивалент).</summary>
     [DataField]
-    public int ArmorClass = 1;
+    public int ArmorClass = 4;
 }
 
 public sealed partial class DHLimbPadsSystem : EntitySystem

@@ -18,7 +18,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Projectiles/projectiles.rsi
     scale: 1.2, 1.2

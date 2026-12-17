@@ -339,7 +339,10 @@ public sealed partial class DHPartArmorComponent : Component
     [DataField, AutoNetworkedField]
     public List<string> Parts = new();
 
-    /// <summary>Класс брони (0–3): пули ниже этого класса не пробивают.</summary>
+    /// <summary>
+    /// Класс брони (0–6, осада 2026-12-17): 0 — нет, 1–3 жилет, 4–6 модульная.
+    /// Пуля с классом бронепробития не ниже этого пробивает.
+    /// </summary>
     [DataField, AutoNetworkedField]
     public int ArmorClass = 1;
 
@@ -373,6 +376,44 @@ public sealed partial class DHPartArmorComponent : Component
 }
 
 /// <summary>
+/// Жилет-носитель пластин классов 1–3 (осада 2026-12-17): без пластины своего класса броня = 0.
+/// Модульная броня уже требует модуль в слоте; здесь то же правило для мягких бронежилетов.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class DHVestPlateCarrierComponent : Component
+{
+    /// <summary>Какой класс пластины нужен (1–3).</summary>
+    [DataField]
+    public int RequiredPlateClass = 1;
+
+    /// <summary>Пластина, вставляемая при создании жилета (наборы ролей).</summary>
+    [DataField]
+    public EntProtoId? StartingPlate;
+
+    /// <summary>Задержка установки/снятия пластины, секунды.</summary>
+    [DataField]
+    public float SwapTime = 3f;
+}
+
+/// <summary>
+/// Съёмная бронепластина жилета (классы 1–3). Класс должен совпадать с носителем, иначе броня не активируется.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+public sealed partial class DHArmorPlateComponent : Component
+{
+    [DataField]
+    public int PlateClass = 1;
+
+    [DataField]
+    public float MaxIntegrity = 120f;
+
+    [DataField, AutoNetworkedField]
+    public float Integrity = 120f;
+
+    public bool Broken => Integrity <= 0f;
+}
+
+/// <summary>
 /// Ранец для запасных пластин (решение автора 2026-12-03): пока он на спине, пластины ставятся и снимаются быстрее.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
@@ -381,6 +422,12 @@ public sealed partial class DHArmorModulePackComponent : Component
     [DataField]
     public float SwapMultiplier = 0.6f;
 }
+
+[Serializable, NetSerializable]
+public sealed partial class DHVestPlateInsertDoAfterEvent : SimpleDoAfterEvent;
+
+[Serializable, NetSerializable]
+public sealed partial class DHVestPlateRemoveDoAfterEvent : SimpleDoAfterEvent;
 
 /// <summary>Стойка обслуживания брони: рядом с ней ставятся и снимаются тяжёлые модули.</summary>
 [RegisterComponent, NetworkedComponent]
@@ -446,32 +493,59 @@ public sealed partial class DHArmorSpecialActionEvent : InstantActionEvent
 
 public static class DHModularArmor
 {
+    /// <summary>Максимальный класс пехотной брони / бронепробития (осада 2026-12-17, шкала 0–6).</summary>
+    public const int MaxClass = 6;
+
     /// <summary>
-    /// Класс брони модуля (решение автора 2026-10-30): без брони — 0, композитный — 1, лёгкий и экспериментальный — 2,
-    /// тяжёлый — 3.
+    /// Класс брони модуля (осада 2026-12-17): без брони — 0; композитный / развед / пилот — 4 (лёгкий модуль);
+    /// лёгкий и экспериментальный — 5 (обычный модуль); тяжёлый — 6.
     /// Пуля с классом бронепробития не ниже класса брони пробивает (полный урон), иначе — заброневая травма.
     /// </summary>
     public static int Level(DHArmorClass cls)
     {
         return cls switch
         {
-            DHArmorClass.Composite => 1,
-            DHArmorClass.Recon => 1,
-            DHArmorClass.Pilot => 1,
-            DHArmorClass.Light => 2,
-            DHArmorClass.Experimental => 2,
-            DHArmorClass.Heavy => 3,
+            DHArmorClass.Composite => 4,
+            DHArmorClass.Recon => 4,
+            DHArmorClass.Pilot => 4,
+            DHArmorClass.Light => 5,
+            DHArmorClass.Experimental => 5,
+            DHArmorClass.Heavy => 6,
             _ => 0,
         };
     }
 
     /// <summary>
-    /// Доля урона пули, проходящая через непробитую броню — тупым уроном, ушибом (решение автора 2026-11-18: 5%).
+    /// Базовая доля (3%) для непробития: износ пластины и урон сквозь (осада 2026-12-17; было 5% сквозь).
     /// </summary>
-    public const float BlockedFraction = 0.05f;
+    public const float BlockedBaseFraction = 0.03f;
 
-    /// <summary>Износ модуля, когда броня удержала пулю, — доля урона пули.</summary>
-    public const float BlockedWear = 0.85f;
+    /// <summary>
+    /// Доля прочности пластины, снимаемая при непробитии.
+    /// <c>wear% = 3% × (1 + 0.25 × (P - 1) / max(A, 1))</c> — слабый БП по высокой броне жрёт пластину меньше.
+    /// </summary>
+    public static float BlockedWearFraction(int penetrationClass, int armorClass)
+    {
+        var a = Math.Max(armorClass, 1);
+        var p = Math.Max(penetrationClass, 0);
+        return BlockedBaseFraction * (1f + 0.25f * (p - 1) / a);
+    }
+
+    /// <summary>
+    /// Доля урона пули, проходящая сквозь непробитую броню тупым ударом.
+    /// <c>through% = 3% × (1 + 0.15 × P / A)</c> — чуть больше при более сильном «недобое».
+    /// </summary>
+    public static float BlockedThroughFraction(int penetrationClass, int armorClass)
+    {
+        var a = Math.Max(armorClass, 1);
+        var p = Math.Max(penetrationClass, 0);
+        return BlockedBaseFraction * (1f + 0.15f * p / a);
+    }
+
+    /// <summary>
+    /// Устаревшее имя: базовые 3% сквозь. Предпочтительно <see cref="BlockedThroughFraction"/>.
+    /// </summary>
+    public const float BlockedFraction = BlockedBaseFraction;
 
     /// <summary>
     /// Перелом под непробитой бронёй (решение автора 2026-11-18): шанс по калибру — по физическому урону пули.
@@ -487,6 +561,9 @@ public static class DHModularArmor
 
     /// <summary>Износ модуля при пробитии — доля урона пули.</summary>
     public const float PenetratedWear = 0.5f;
+
+    /// <summary>Контейнер жилетной пластины (классы 1–3).</summary>
+    public const string VestPlateContainerId = "dh_vest_plate";
 
     public static string ContainerId(DHArmorSlot slot) => "dh_armor_" + slot.ToString().ToLowerInvariant();
 

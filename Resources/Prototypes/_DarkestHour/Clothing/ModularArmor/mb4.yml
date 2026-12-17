@@ -110,7 +110,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -226,7 +226,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -334,7 +334,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -442,7 +442,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -558,7 +558,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -666,7 +666,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4ImpTorso
   name: Imperial MB-4 torso plate
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4.rsi
@@ -691,7 +691,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4ImpArmLeft
   name: Imperial MB-4 left arm guard
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4.rsi
@@ -716,7 +716,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4ImpArmRight
   name: Imperial MB-4 right arm guard
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4.rsi
@@ -741,7 +741,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4ImpLegLeft
   name: Imperial MB-4 left leg guard
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4.rsi
@@ -766,7 +766,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4ImpLegRight
   name: Imperial MB-4 right leg guard
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4.rsi
@@ -791,7 +791,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4TImpTorso
   name: Imperial MB-4T torso plate
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4t.rsi
@@ -816,7 +816,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4TImpArmLeft
   name: Imperial MB-4T left arm guard
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4t.rsi
@@ -841,7 +841,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4TImpArmRight
   name: Imperial MB-4T right arm guard
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4t.rsi
@@ -866,7 +866,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4TImpLegLeft
   name: Imperial MB-4T left leg guard
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4t.rsi
@@ -891,7 +891,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4TImpLegRight
   name: Imperial MB-4T right leg guard
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4t.rsi
@@ -916,7 +916,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4LImpTorso
   name: Imperial MB-4L torso plate
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4l.rsi
@@ -941,7 +941,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4LImpArmLeft
   name: Imperial MB-4L left arm guard
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4l.rsi
@@ -966,7 +966,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4LImpArmRight
   name: Imperial MB-4L right arm guard
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4l.rsi
@@ -991,7 +991,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4LImpLegLeft
   name: Imperial MB-4L left leg guard
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4l.rsi
@@ -1016,7 +1016,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4LImpLegRight
   name: Imperial MB-4L right leg guard
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4l.rsi
@@ -1041,7 +1041,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB3RImpTorso
   name: Imperial MB-3R torso plate
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb3r.rsi
@@ -1066,7 +1066,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB3RImpArmLeft
   name: Imperial MB-3R left arm guard
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb3r.rsi
@@ -1091,7 +1091,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB3RImpArmRight
   name: Imperial MB-3R right arm guard
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb3r.rsi
@@ -1116,7 +1116,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB3RImpLegLeft
   name: Imperial MB-3R left leg guard
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb3r.rsi
@@ -1141,7 +1141,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB3RImpLegRight
   name: Imperial MB-3R right leg guard
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb3r.rsi
@@ -1166,7 +1166,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4KPImpTorso
   name: Imperial MB-4KP torso plate
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4kp.rsi
@@ -1191,7 +1191,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4KPImpArmLeft
   name: Imperial MB-4KP left arm guard
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4kp.rsi
@@ -1216,7 +1216,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4KPImpArmRight
   name: Imperial MB-4KP right arm guard
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4kp.rsi
@@ -1241,7 +1241,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4KPImpLegLeft
   name: Imperial MB-4KP left leg guard
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4kp.rsi
@@ -1266,7 +1266,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4KPImpLegRight
   name: Imperial MB-4KP right leg guard
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4kp.rsi
@@ -1808,7 +1808,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -1924,7 +1924,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -2032,7 +2032,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -2140,7 +2140,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -2256,7 +2256,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -2364,7 +2364,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4RepTorso
   name: Republican MB-4 torso plate
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4.rsi
@@ -2389,7 +2389,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4RepArmLeft
   name: Republican MB-4 left arm guard
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4.rsi
@@ -2414,7 +2414,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4RepArmRight
   name: Republican MB-4 right arm guard
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4.rsi
@@ -2439,7 +2439,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4RepLegLeft
   name: Republican MB-4 left leg guard
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4.rsi
@@ -2464,7 +2464,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4RepLegRight
   name: Republican MB-4 right leg guard
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4.rsi
@@ -2489,7 +2489,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4TRepTorso
   name: Republican MB-4T torso plate
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4t.rsi
@@ -2514,7 +2514,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4TRepArmLeft
   name: Republican MB-4T left arm guard
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4t.rsi
@@ -2539,7 +2539,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4TRepArmRight
   name: Republican MB-4T right arm guard
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4t.rsi
@@ -2564,7 +2564,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4TRepLegLeft
   name: Republican MB-4T left leg guard
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4t.rsi
@@ -2589,7 +2589,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4TRepLegRight
   name: Republican MB-4T right leg guard
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4t.rsi
@@ -2614,7 +2614,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4LRepTorso
   name: Republican MB-4L torso plate
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4l.rsi
@@ -2639,7 +2639,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4LRepArmLeft
   name: Republican MB-4L left arm guard
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4l.rsi
@@ -2664,7 +2664,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4LRepArmRight
   name: Republican MB-4L right arm guard
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4l.rsi
@@ -2689,7 +2689,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4LRepLegLeft
   name: Republican MB-4L left leg guard
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4l.rsi
@@ -2714,7 +2714,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4LRepLegRight
   name: Republican MB-4L right leg guard
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4l.rsi
@@ -2739,7 +2739,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB3RRepTorso
   name: Republican MB-3R torso plate
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb3r.rsi
@@ -2764,7 +2764,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB3RRepArmLeft
   name: Republican MB-3R left arm guard
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb3r.rsi
@@ -2789,7 +2789,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB3RRepArmRight
   name: Republican MB-3R right arm guard
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb3r.rsi
@@ -2814,7 +2814,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB3RRepLegLeft
   name: Republican MB-3R left leg guard
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb3r.rsi
@@ -2839,7 +2839,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB3RRepLegRight
   name: Republican MB-3R right leg guard
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb3r.rsi
@@ -2864,7 +2864,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4KPRepTorso
   name: Republican MB-4KP torso plate
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4kp.rsi
@@ -2889,7 +2889,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4KPRepArmLeft
   name: Republican MB-4KP left arm guard
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4kp.rsi
@@ -2914,7 +2914,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4KPRepArmRight
   name: Republican MB-4KP right arm guard
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4kp.rsi
@@ -2939,7 +2939,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4KPRepLegLeft
   name: Republican MB-4KP left leg guard
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4kp.rsi
@@ -2964,7 +2964,7 @@
   parent: [ BaseItem, BaseTaskForceContraband ]
   id: DHArmorModuleMB4KPRepLegRight
   name: Republican MB-4KP right leg guard
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/rep_mb4kp.rsi
@@ -3506,7 +3506,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -3622,7 +3622,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -3730,7 +3730,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -3838,7 +3838,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -3954,7 +3954,7 @@
         Radiation: 1
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
   # Встроенный противогаз занимает и слот маски (решение автора 2026-11-06).
   - type: DHIntegratedMask
   - type: SlotBlock
@@ -4062,7 +4062,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4OnkTorso
   name: ONK MB-4 torso plate
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4.rsi
@@ -4087,7 +4087,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4OnkArmLeft
   name: ONK MB-4 left arm guard
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4.rsi
@@ -4112,7 +4112,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4OnkArmRight
   name: ONK MB-4 right arm guard
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4.rsi
@@ -4137,7 +4137,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4OnkLegLeft
   name: ONK MB-4 left leg guard
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4.rsi
@@ -4162,7 +4162,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4OnkLegRight
   name: ONK MB-4 right leg guard
-  description: "A light armour plate of the MB-4, protection class 2: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
+  description: "A light armour plate of the MB-4, protection class 5: stops ordinary rounds. Fits the MB-4 exoskeleton; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4.rsi
@@ -4187,7 +4187,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4TOnkTorso
   name: ONK MB-4T torso plate
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4t.rsi
@@ -4212,7 +4212,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4TOnkArmLeft
   name: ONK MB-4T left arm guard
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4t.rsi
@@ -4237,7 +4237,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4TOnkArmRight
   name: ONK MB-4T right arm guard
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4t.rsi
@@ -4262,7 +4262,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4TOnkLegLeft
   name: ONK MB-4T left leg guard
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4t.rsi
@@ -4287,7 +4287,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4TOnkLegRight
   name: ONK MB-4T right leg guard
-  description: "A heavy armour plate of the MB-4T, protection class 3: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
+  description: "A heavy armour plate of the MB-4T, protection class 6: only the heaviest armour-piercing rounds get through. Fits the MB-4T only; quick to swap at an armour maintenance rack."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4t.rsi
@@ -4312,7 +4312,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4LOnkTorso
   name: ONK MB-4L torso plate
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4l.rsi
@@ -4337,7 +4337,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4LOnkArmLeft
   name: ONK MB-4L left arm guard
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4l.rsi
@@ -4362,7 +4362,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4LOnkArmRight
   name: ONK MB-4L right arm guard
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4l.rsi
@@ -4387,7 +4387,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4LOnkLegLeft
   name: ONK MB-4L left leg guard
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4l.rsi
@@ -4412,7 +4412,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4LOnkLegRight
   name: ONK MB-4L right leg guard
-  description: "A composite armour plate of the MB-4L, protection class 1: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
+  description: "A composite armour plate of the MB-4L, protection class 4: layered plates that stop only the weakest rounds. Fits the MB-4L and MB-4; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4l.rsi
@@ -4437,7 +4437,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB3ROnkTorso
   name: ONK MB-3R torso plate
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb3r.rsi
@@ -4462,7 +4462,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB3ROnkArmLeft
   name: ONK MB-3R left arm guard
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb3r.rsi
@@ -4487,7 +4487,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB3ROnkArmRight
   name: ONK MB-3R right arm guard
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb3r.rsi
@@ -4512,7 +4512,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB3ROnkLegLeft
   name: ONK MB-3R left leg guard
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb3r.rsi
@@ -4537,7 +4537,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB3ROnkLegRight
   name: ONK MB-3R right leg guard
-  description: "A small armour plate of the MB-3R, protection class 1. Fits the MB-3R only; can be swapped in the field."
+  description: "A small armour plate of the MB-3R, protection class 4. Fits the MB-3R only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb3r.rsi
@@ -4562,7 +4562,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4KPOnkTorso
   name: ONK MB-4KP torso plate
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4kp.rsi
@@ -4587,7 +4587,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4KPOnkArmLeft
   name: ONK MB-4KP left arm guard
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4kp.rsi
@@ -4612,7 +4612,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4KPOnkArmRight
   name: ONK MB-4KP right arm guard
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4kp.rsi
@@ -4637,7 +4637,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4KPOnkLegLeft
   name: ONK MB-4KP left leg guard
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4kp.rsi
@@ -4662,7 +4662,7 @@
   parent: [ BaseItem, BaseSyndicateContraband ]
   id: DHArmorModuleMB4KPOnkLegRight
   name: ONK MB-4KP right leg guard
-  description: "A pressure-suit armour plate of the MB-4KP, protection class 1. Fits the MB-4KP only; can be swapped in the field."
+  description: "A pressure-suit armour plate of the MB-4KP, protection class 4. Fits the MB-4KP only; can be swapped in the field."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/onk_mb4kp.rsi

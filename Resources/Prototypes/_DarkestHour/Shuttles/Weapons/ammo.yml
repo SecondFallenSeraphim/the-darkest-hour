@@ -318,7 +318,7 @@
   name: 20mm bullet
   components:
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Sprite
     sprite: _Mono/Objects/SpaceArtillery/50_armorpiercing_machinegun_casing.rsi
     layers:
@@ -342,7 +342,7 @@
   name: 30mm AP bullet
   components:
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Projectile
     damage:
       types:
@@ -362,7 +362,7 @@
   name: 30mm HE bullet
   components:
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Projectile
     damage:
       types:
@@ -413,7 +413,7 @@
   name: 90mm AP shell
   components:
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Sprite
     sprite: _Mono/Objects/SpaceArtillery/shells.rsi
     layers:
@@ -432,7 +432,7 @@
   name: 90mm HE shell
   components:
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Sprite
     sprite: _Mono/Objects/SpaceArtillery/shells.rsi
     layers:
@@ -458,7 +458,7 @@
   name: 155mm AP shell
   components:
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Sprite
     sprite: _Mono/Objects/SpaceArtillery/shells.rsi
     layers:
@@ -479,7 +479,7 @@
   name: 155mm HE shell
   components:
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Sprite
     sprite: _Mono/Objects/SpaceArtillery/shells.rsi
     layers:
@@ -507,7 +507,7 @@
   name: 220mm APHE shell
   components:
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Sprite
     sprite: _Mono/Objects/SpaceArtillery/shells.rsi
     layers:
@@ -536,7 +536,7 @@
   name: 220mm HE shell
   components:
   - type: DHBallistics
-    penetrationClass: 3
+    penetrationClass: 6
   - type: Sprite
     sprite: _Mono/Objects/SpaceArtillery/shells.rsi
     layers:

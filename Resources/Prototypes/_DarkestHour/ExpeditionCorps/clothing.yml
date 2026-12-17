@@ -113,7 +113,7 @@
     sprite: _CMU14/Clothing/CCAF/ivashelmet.rsi
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 2
+    armorClass: 5
 
 # ---------------------------------------------------------------- противогазы и ОЗК
 
@@ -166,7 +166,7 @@
     sprite: _CMU14/Clothing/HAZOPS/cbrnarmor.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 1
+    armorClass: 4
   - type: DHBioProtection
     airborne: 0.8
     contact: 0.8

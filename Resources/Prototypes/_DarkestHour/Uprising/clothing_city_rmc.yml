@@ -27,7 +27,7 @@
     sprite: _RMC14/Objects/Clothing/Head/Helmets/m10/mp.rsi
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 2
+    armorClass: 5
 
 - type: entity
   parent: ClothingHeadBase
@@ -52,7 +52,7 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/m2/mp.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 2
+    armorClass: 5
 
 # --- Жители ---
 

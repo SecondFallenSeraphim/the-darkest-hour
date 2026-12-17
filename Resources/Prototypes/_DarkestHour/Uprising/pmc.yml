@@ -145,7 +145,7 @@
     sprite: _RMC14/Objects/Clothing/Head/PMC/helmet.rsi
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 2
+    armorClass: 5
 
 - type: entity
   parent: DHLAVPmcClothingHeadHelmetBase
@@ -160,7 +160,7 @@
     sprite: _RMC14/Objects/Clothing/Head/PMC/commando_alt.rsi
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 2
+    armorClass: 5
 
 - type: entity
   parent: DHLAVPmcClothingHeadHelmetBase
@@ -175,7 +175,7 @@
     sprite: _RMC14/Objects/Clothing/Head/PMC/heavy.rsi
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 3
+    armorClass: 6
 
 - type: entity
   parent: DHLAVPmcClothingHeadHelmetBase
@@ -190,7 +190,7 @@
     sprite: _RMC14/Objects/Clothing/Head/PMC/commando.rsi
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 3
+    armorClass: 6
 
 # ---------------------------------------------------------------- перчатки, ботинки (кисти и стопы — класс 1)
 
@@ -214,7 +214,7 @@
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/pmc.rsi
   - type: DHPartArmor
     parts: [ HandLeft, HandRight ]
-    armorClass: 1
+    armorClass: 4
 
 - type: entity
   parent: ClothingShoesBootsCombat
@@ -229,7 +229,7 @@
     sprite: _RMC14/Objects/Clothing/Shoes/Boots/swat.rsi
   - type: DHPartArmor
     parts: [ FootLeft, FootRight ]
-    armorClass: 1
+    armorClass: 4
 
 # ---------------------------------------------------------------- визоры
 

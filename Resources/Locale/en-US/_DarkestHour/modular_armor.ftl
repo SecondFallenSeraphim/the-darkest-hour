@@ -50,8 +50,8 @@ dh-armor-verb-suit = Suit modules:
 dh-armor-comment-generic = Field note: ceramic facing over aramid. Stops fragments and soft points; AP rifle cores still bite.
 dh-armor-comment-light = Tech note: light ceramic — mobility first. Good vs pistol and frags; rifle AP punches through at range.
 dh-armor-comment-heavy = Tech note: heavy plate stack. Stops rifle AP at combat ranges; mass loads the carrier and slows the sprint.
-dh-armor-comment-composite = Tech note: composite sandwich — class-1 baseline. Cheap to swap in the field, thin against dedicated AP.
-dh-armor-comment-experimental = Tech note: experimental laminate. Class-2 protection with odd heat bloom; keep the weld kit handy.
+dh-armor-comment-composite = Tech note: composite sandwich — class-4 light modular baseline. Cheap to swap in the field, thin against dedicated AP.
+dh-armor-comment-experimental = Tech note: experimental laminate. Class-5 modular protection with odd heat bloom; keep the weld kit handy.
 dh-armor-comment-recon = Tech note: recon facing — thin, quiet, sensor-friendly. Not a bunker suit.
 dh-armor-comment-pilot = Tech note: pilot insert — flak and cockpit fire first; not rated for prolonged trench fire.
 dh-armor-comment-part = Issue stamp: covers rated class [color=cyan]{ $level }[/color]. Check seams after HE near-misses.
@@ -82,6 +82,21 @@ dh-armor-part-footright = right foot
 dh-penetration-verb-text = Armour penetration
 dh-penetration-verb-class = Penetration class: [color=orange]{ $level }[/color].
 dh-penetration-verb-hint = Defeats armour of class 0–{ $level }; tougher armour stops it (blunt trauma only).
+
+## Vest plates (classes 1–3; empty carrier = no armour)
+dh-vest-plate-slot-taken = That vest already has a plate.
+dh-vest-plate-wrong-class = This vest needs a class { $need } plate (this one is class { $have }).
+dh-vest-plate-broken = That plate is broken — weld or replace it.
+dh-vest-plate-installed = { CAPITALIZE($plate) } seats into the carrier.
+dh-vest-plate-removed = You pull { $plate } out of the carrier.
+dh-vest-plate-verb-remove = Remove { $plate }
+dh-vest-plate-verb-remove-short = Remove plate
+dh-vest-plate-examine = Plate seated: class [color=cyan]{ $level }[/color] (carrier { $required }), integrity { $percent }%.
+dh-vest-plate-examine-empty = [color=red]No plate[/color] — needs class { $required }; vest gives no ballistic protection.
+dh-armor-plate-examine-class = Vest plate class: { $level }.
+dh-armor-plate-examine-integrity = Integrity: { $percent }%.
+dh-armor-plate-examine-broken = [color=red]Broken[/color] — no protection until repaired or replaced.
+dh-armor-plate-broken = { CAPITALIZE($plate) } shatters!
 
 # Exoskeletons (DHExoskeletonComponent)
 dh-exo-speed-same = unchanged

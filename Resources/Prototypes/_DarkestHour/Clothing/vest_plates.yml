@@ -1,0 +1,55 @@
+# Съёмные пластины бронежилетов классов 1–3 (осада 2026-12-17, фаза A).
+# Жилет без пластины своего класса не даёт защиты.
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: DHArmorPlateBase
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4l.rsi
+    state: icon_torso
+
+- type: entity
+  parent: DHArmorPlateBase
+  id: DHArmorPlateClass1
+  name: ultra-light armour plate
+  description: "A soft ultra-light plate insert (class 1). Fits class-1 flak carriers only; without it the vest gives no ballistic protection."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4l.rsi
+    state: icon_torso
+  - type: DHArmorPlate
+    plateClass: 1
+    maxIntegrity: 90
+    integrity: 90
+
+- type: entity
+  parent: DHArmorPlateBase
+  id: DHArmorPlateClass2
+  name: light armour plate
+  description: "A light ceramic plate insert (class 2). Fits class-2 vest carriers only; without it the vest gives no ballistic protection."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4.rsi
+    state: icon_torso
+  - type: DHArmorPlate
+    plateClass: 2
+    maxIntegrity: 120
+    integrity: 120
+
+- type: entity
+  parent: DHArmorPlateBase
+  id: DHArmorPlateClass3
+  name: heavy armour plate
+  description: "A heavy ceramic plate insert (class 3). Fits class-3 plated vest carriers only; without it the vest gives no ballistic protection."
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Clothing/OuterClothing/ModularArmor/MB4/imp_mb4t.rsi
+    state: icon_torso
+  - type: DHArmorPlate
+    plateClass: 3
+    maxIntegrity: 160
+    integrity: 160

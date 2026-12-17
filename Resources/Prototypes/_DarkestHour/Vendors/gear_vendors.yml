@@ -512,6 +512,10 @@
       - proto: DHArmorModuleMB4KPRepArmRight
       - proto: DHArmorModuleMB4KPRepLegLeft
       - proto: DHArmorModuleMB4KPRepLegRight
+      # Жилетные пластины 1–3 (осада 2026-12-17)
+      - proto: DHArmorPlateClass1
+      - proto: DHArmorPlateClass2
+      - proto: DHArmorPlateClass3
     - id: platepack
       name: dh-gear-section-platepack
       entries:
@@ -575,6 +579,10 @@
       - proto: DHArmorModuleMB4KPImpArmRight
       - proto: DHArmorModuleMB4KPImpLegLeft
       - proto: DHArmorModuleMB4KPImpLegRight
+      # Жилетные пластины 1–3 (осада 2026-12-17)
+      - proto: DHArmorPlateClass1
+      - proto: DHArmorPlateClass2
+      - proto: DHArmorPlateClass3
     - id: platepack
       name: dh-gear-section-platepack
       entries:

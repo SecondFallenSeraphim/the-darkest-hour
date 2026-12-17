@@ -61,7 +61,7 @@
     sprite: _CMU14/Clothing/CLF_Commandos/clfspecarmor.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 1
+    armorClass: 4
 
 - type: entity
   parent: DHClothingOuterVestBase
@@ -75,7 +75,7 @@
     sprite: _CMU14/Clothing/CLF_Commandos/clfspecarmor.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 2
+    armorClass: 5
 
 - type: entity
   parent: DHClothingOuterVestBase
@@ -90,7 +90,7 @@
     sprite: _CMU14/Clothing/CLF_Commandos/clfspecarmor.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 3
+    armorClass: 6
 
 - type: entity
   parent: ClothingHeadBase
@@ -105,7 +105,7 @@
     sprite: _CMU14/Clothing/CLF_Commandos/clfspechelmet.rsi
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
 
 - type: entity
   parent: ClothingHeadBase
@@ -119,7 +119,7 @@
     sprite: _CMU14/Clothing/CLF_Commandos/clfspechelmet.rsi
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 2
+    armorClass: 5
 
 # ---------------------------------------------------------------- Военная Полиция: снаряжение маршалов КМБ (RMC-14) и ИТМ (CMU), CC-BY-SA-3.0
 
@@ -179,7 +179,7 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/CMB/cmb_light_armor.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 1
+    armorClass: 4
 
 - type: entity
   parent: DHClothingOuterVestBase
@@ -193,7 +193,7 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/CMB/cmb_mobility_armor.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 2
+    armorClass: 5
 
 - type: entity
   parent: DHClothingOuterVestBase
@@ -207,7 +207,7 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/CMB/cmb_heavy_armor.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 2
+    armorClass: 5
 
 - type: entity
   parent: DHClothingOuterVestBase
@@ -221,7 +221,7 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/CMB/cmb_sheriff_armor.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 2
+    armorClass: 5
 
 - type: entity
   parent: DHClothingOuterVestBase
@@ -235,7 +235,7 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Bureau/trench_grey.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 1
+    armorClass: 4
 
 - type: entity
   parent: DHClothingOuterVestBase
@@ -249,7 +249,7 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Provost/provost_coat_marshal.rsi
   - type: DHPartArmor
     parts: [ Torso ]
-    armorClass: 2
+    armorClass: 5
 
 - type: entity
   parent: ClothingHeadBase
@@ -285,7 +285,7 @@
     sprite: _CMU14/Clothing/TWE/l1ballistic_black.rsi
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 1
+    armorClass: 4
 
 - type: entity
   parent: ClothingHeadBase
@@ -299,4 +299,4 @@
     sprite: _RMC14/Objects/Clothing/Head/Helmets/CMB/cmb_helmet.rsi
   - type: DHPartArmor
     parts: [ Head ]
-    armorClass: 2
+    armorClass: 5

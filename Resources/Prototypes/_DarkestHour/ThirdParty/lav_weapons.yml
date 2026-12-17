@@ -20,7 +20,7 @@
       types:
         Piercing: 36
   - type: DHBallistics
-    penetrationClass: 1
+    penetrationClass: 2
     armorPenetration: 0.25
     unarmoredMultiplier: 1.0
     armoredMultiplier: 1.0
@@ -36,7 +36,7 @@
       types:
         Piercing: 29.5
   - type: DHBallistics
-    penetrationClass: 2
+    penetrationClass: 3
     armorPenetration: 0.5
     unarmoredMultiplier: 1.0
     armoredMultiplier: 1.0
@@ -52,7 +52,7 @@
       types:
         Piercing: 45
   - type: DHBallistics
-    penetrationClass: 0
+    penetrationClass: 1
     armorPenetration: 0.0
     unarmoredMultiplier: 1.35
     armoredMultiplier: 0.6
