@@ -59,6 +59,10 @@ public sealed partial class DHCharacterDetails
     [DataField]
     public string? EmpireSquad;
 
+    /// <summary>Любимый отряд ОНК / ЭК; null — без разницы.</summary>
+    [DataField]
+    public string? ExpeditionSquad;
+
     public DHCharacterDetails Clone()
     {
         return (DHCharacterDetails) MemberwiseClone();
@@ -69,13 +73,14 @@ public sealed partial class DHCharacterDetails
         return ShortExamine == other.ShortExamine && Height == other.Height && Weight == other.Weight &&
                Build == other.Build && Birthplace == other.Birthplace && GeneralRecord == other.GeneralRecord &&
                MedicalRecord == other.MedicalRecord && CriminalRecord == other.CriminalRecord &&
-               RepublicSquad == other.RepublicSquad && EmpireSquad == other.EmpireSquad;
+               RepublicSquad == other.RepublicSquad && EmpireSquad == other.EmpireSquad &&
+               ExpeditionSquad == other.ExpeditionSquad;
     }
 
     public override int GetHashCode()
     {
         return HashCode.Combine(HashCode.Combine(ShortExamine, Height, Weight, Build, Birthplace, GeneralRecord,
-            MedicalRecord, CriminalRecord), RepublicSquad, EmpireSquad);
+            MedicalRecord, CriminalRecord), RepublicSquad, EmpireSquad, ExpeditionSquad);
     }
 
     /// <summary>Обрезает тексты, зажимает рост/вес, сбрасывает место рождения, невозможное для года рождения.</summary>
@@ -92,6 +97,7 @@ public sealed partial class DHCharacterDetails
 
         RepublicSquad = ValidSquad(proto, RepublicSquad);
         EmpireSquad = ValidSquad(proto, EmpireSquad);
+        ExpeditionSquad = ValidSquad(proto, ExpeditionSquad);
 
         if (Birthplace is { } place &&
             (!proto.TryIndex(place, out var birthplace) || !birthplace.AvailableIn(DHBirthplaces.BirthYear(age))))

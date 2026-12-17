@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Content.Shared._DarkestHour.Roles;
 using Content.Shared.CCVar;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.EntityEffects.Effects;
@@ -165,18 +166,11 @@ namespace Content.Shared.Preferences
             _traitPreferences = traitPreferences;
             _loadouts = loadouts;
 
-            var hasHighPrority = false;
+            // DarkestHour: one High per subdivision — full collapse deferred to EnsureValid (needs prototypes).
             foreach (var (key, value) in _jobPriorities)
             {
                 if (value == JobPriority.Never)
                     _jobPriorities.Remove(key);
-                else if (value != JobPriority.High)
-                    continue;
-
-                if (hasHighPrority)
-                    _jobPriorities[key] = JobPriority.Medium;
-
-                hasHighPrority = true;
             }
         }
 
@@ -467,19 +461,12 @@ namespace Content.Shared.Preferences
         public HumanoidCharacterProfile WithJobPriorities(IEnumerable<KeyValuePair<ProtoId<JobPrototype>, JobPriority>> jobPriorities)
         {
             var dictionary = new Dictionary<ProtoId<JobPrototype>, JobPriority>(jobPriorities);
-            var hasHighPrority = false;
 
+            // DarkestHour: allow multiple Highs (one per subdivision); EnsureValid collapses extras.
             foreach (var (key, value) in dictionary)
             {
                 if (value == JobPriority.Never)
                     dictionary.Remove(key);
-                else if (value != JobPriority.High)
-                    continue;
-
-                if (hasHighPrority)
-                    dictionary[key] = JobPriority.Medium;
-
-                hasHighPrority = true;
             }
 
             return new(this)
@@ -522,10 +509,21 @@ namespace Content.Shared.Preferences
             }
             else if (priority == JobPriority.High)
             {
-                // There can only ever be one high priority job.
+                // DarkestHour: one High per subdivision (ИМП / КРА / ЭК), not globally.
+                IPrototypeManager? proto = null;
+                try
+                {
+                    proto = IoCManager.Instance?.Resolve<IPrototypeManager>();
+                }
+                catch
+                {
+                    // Preferences may be constructed outside IoC (tests / deserialization).
+                }
+
+                var group = DHJobPriorityGroups.GetGroup(jobId, proto);
                 foreach (var (job, value) in dictionary)
                 {
-                    if (value == JobPriority.High)
+                    if (value == JobPriority.High && DHJobPriorityGroups.SameGroup(job, group, proto))
                         dictionary[job] = JobPriority.Medium;
                 }
 
@@ -768,15 +766,16 @@ namespace Content.Shared.Preferences
                     _ => false
                 }));
 
-            var hasHighPrio = false;
+            // DarkestHour: keep at most one High per subdivision / side.
+            var highGroups = new HashSet<string>();
             foreach (var (key, value) in priorities)
             {
                 if (value != JobPriority.High)
                     continue;
 
-                if (hasHighPrio)
+                var group = DHJobPriorityGroups.GetGroup(key, prototypeManager);
+                if (!highGroups.Add(group))
                     priorities[key] = JobPriority.Medium;
-                hasHighPrio = true;
             }
 
             var antags = AntagPreferences

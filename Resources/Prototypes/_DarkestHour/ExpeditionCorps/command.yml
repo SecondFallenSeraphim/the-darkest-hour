@@ -14,6 +14,22 @@
   color: "#ffb347"
   longRange: true
 
+- type: radioChannel
+  id: DHSquadGolf
+  name: dh-chat-radio-squad-golf
+  keycode: 'G'
+  frequency: 150.1
+  color: "#c77dff"
+  longRange: true
+
+- type: radioChannel
+  id: DHSquadHotel
+  name: dh-chat-radio-squad-hotel
+  keycode: 'H'
+  frequency: 150.3
+  color: "#5fe07a"
+  longRange: true
+
 - type: entity
   parent: EncryptionKey
   id: DHEncryptionKeySquadFoxtrot
@@ -31,6 +47,24 @@
   - type: EncryptionKey
     channels: [ DHSquadOmicron ]
     defaultChannel: DHSquadOmicron
+
+- type: entity
+  parent: EncryptionKey
+  id: DHEncryptionKeySquadGolf
+  name: Golf squad encryption key
+  components:
+  - type: EncryptionKey
+    channels: [ DHSquadGolf ]
+    defaultChannel: DHSquadGolf
+
+- type: entity
+  parent: EncryptionKey
+  id: DHEncryptionKeySquadHotel
+  name: Hotel squad encryption key
+  components:
+  - type: EncryptionKey
+    channels: [ DHSquadHotel ]
+    defaultChannel: DHSquadHotel
 
 - type: dhSquad
   id: Foxtrot
@@ -52,11 +86,31 @@
   order: 1
   trackerAlert: DHSquadTrackerBravo
 
+- type: dhSquad
+  id: Golf
+  name: dh-squad-name-golf
+  faction: Expedition
+  channel: DHSquadGolf
+  key: DHEncryptionKeySquadGolf
+  color: "#c77dff"
+  order: 2
+  trackerAlert: DHSquadTrackerCharlie
+
+- type: dhSquad
+  id: Hotel
+  name: dh-squad-name-hotel
+  faction: Expedition
+  channel: DHSquadHotel
+  key: DHEncryptionKeySquadHotel
+  color: "#5fe07a"
+  order: 3
+  trackerAlert: DHSquadTrackerDelta
+
 - type: dhSquadRoster
   id: Expedition
   faction: Expedition
   leaders: [ DHEKSergeant ]
-  spread: [ DHEKMedic, DHEKMachinegunner, DHEKFlamer, DHEKEngineer ]
+  spread: [ DHEKMedic, DHEKMachinegunner, DHEKWeaponsSpecialist, DHEKEngineer, DHEKFlamer ]
   members: [ DHEKRifleman ]
 
 - type: entity

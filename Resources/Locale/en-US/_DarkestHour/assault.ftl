@@ -542,3 +542,43 @@ dh-dropship-ui-ramp-lower = LOWER THE RAMP
 dh-dropship-ui-ramp-raise = RAISE THE RAMP
 id-card-access-level-dh-imperial-supply = Imperial Depot
 id-card-access-level-dh-republic-supply = Republican Depot
+
+## Lobby departments (total overhaul §15)
+dh-department-republic-support = RAC Support
+dh-department-republic-support-description = Tanks, APCs, mortars and infantry guns of the Republican Army Corps.
+dh-department-imperial-support = IMC Support
+dh-department-imperial-support-description = Tanks, APCs, mortars and infantry guns of the Imperial Marine Corps.
+
+## New Republic roles
+dh-job-garrison-infantry-officer-name = Infantry Officer
+dh-job-abbrev-garrison-infantry-officer = IO
+dh-job-garrison-infantry-officer-desc = Coordinate garrison infantry under the base commander.
+dh-job-garrison-engineering-officer-name = Engineering Officer
+dh-job-abbrev-garrison-engineering-officer = EO
+dh-job-garrison-engineering-officer-desc = Lead fortification, sappers and engineering support for the defence.
+dh-job-garrison-scout-officer-name = Scout Officer
+dh-job-abbrev-garrison-scout-officer = SO
+dh-job-garrison-scout-officer-desc = Run reconnaissance: sector map, target markers, points for scouted objectives.
+dh-job-garrison-ew-officer-name = EW Officer
+dh-job-abbrev-garrison-ew-officer = EW
+dh-job-garrison-ew-officer-desc = Run electronic warfare and signals intelligence at the base.
+dh-job-garrison-support-officer-name = Support Officer
+dh-job-abbrev-garrison-support-officer = SpO
+dh-job-garrison-support-officer-desc = Coordinate tanks, APCs, mortars and infantry guns.
+
+## New Empire roles
+dh-job-carrier-scout-officer-name = Scout Officer
+dh-job-abbrev-carrier-scout-officer = SO
+dh-job-carrier-scout-officer-desc = Run the operation's reconnaissance from the carrier: scans, markers, recon points.
+dh-job-marine-combat-engineer-name = Combat Engineer
+dh-job-abbrev-marine-combat-engineer = CE
+dh-job-marine-combat-engineer-desc = Fortify the landing, breach defences and repair vehicles.
+
+## Walden (stub)
+dh-walden-conflict-val18-name = VAL-18 — Coronada
+dh-walden-conflict-val18-desc = ONC EC defends VAL-18-E; Empire attacks.
+dh-walden-conflict-val7-name = VAL-7 — Snow lab
+dh-walden-conflict-val7-desc = Republic defends VAL-7-B; Empire attacks.
+dh-walden-conflict-val24-name = VAL-24 — Chronite
+dh-walden-conflict-val24-desc = Republic defends VAL-24-2f; ONC attacks.
+dh-vehicle-lift-tank-key-spawned = A tank key appeared by the raised vehicle.

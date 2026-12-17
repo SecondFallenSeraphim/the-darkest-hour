@@ -545,3 +545,43 @@ dh-dropship-ui-ramp-lower = ОПУСТИТЬ РАМПУ
 dh-dropship-ui-ramp-raise = ПОДНЯТЬ РАМПУ
 id-card-access-level-dh-imperial-supply = Склад имперской операции
 id-card-access-level-dh-republic-supply = Склад гарнизона Республики
+
+## Отделы лобби (тотальная переработка §15)
+dh-department-republic-support = Вспомогательная поддержка КРА
+dh-department-republic-support-description = Танки, БТР, миномёты и пехотные пушки Республиканского армейского корпуса.
+dh-department-imperial-support = Вспомогательная поддержка ИМП
+dh-department-imperial-support-description = Танки, БТР, миномёты и пехотные пушки Имперской морской пехоты.
+
+## Новые роли Республики
+dh-job-garrison-infantry-officer-name = Пехотный офицер
+dh-job-abbrev-garrison-infantry-officer = ПО
+dh-job-garrison-infantry-officer-desc = Координируйте пехоту гарнизона под началом командира базы.
+dh-job-garrison-engineering-officer-name = Инженерный офицер
+dh-job-abbrev-garrison-engineering-officer = ИО
+dh-job-garrison-engineering-officer-desc = Руководите фортификацией, сапёрами и инженерным обеспечением обороны.
+dh-job-garrison-scout-officer-name = Офицер разведки
+dh-job-abbrev-garrison-scout-officer = ОР
+dh-job-garrison-scout-officer-desc = Ведите разведку: секторная карта, маркеры целей, очки за разведанные объекты.
+dh-job-garrison-ew-officer-name = Офицер РЭБ
+dh-job-abbrev-garrison-ew-officer = РЭБ
+dh-job-garrison-ew-officer-desc = Ведите радиоэлектронную борьбу и разведку на базе.
+dh-job-garrison-support-officer-name = Офицер вспомогательной поддержки
+dh-job-abbrev-garrison-support-officer = ОВП
+dh-job-garrison-support-officer-desc = Координируйте танки, БТР, миномёты и пехотные пушки.
+
+## Новые роли Империи
+dh-job-carrier-scout-officer-name = Офицер разведки
+dh-job-abbrev-carrier-scout-officer = ОР
+dh-job-carrier-scout-officer-desc = Ведите разведку операции с авианосца: сканы, маркеры, очки за разведку.
+dh-job-marine-combat-engineer-name = Боевой инженер
+dh-job-abbrev-marine-combat-engineer = БИ
+dh-job-marine-combat-engineer-desc = Укрепляйте позиции десанта, пробивайте оборону и чините технику.
+
+## Вальден (stub)
+dh-walden-conflict-val18-name = VAL-18 — Коронада
+dh-walden-conflict-val18-desc = ЭК ОНК обороняет VAL-18-E; Империя атакует.
+dh-walden-conflict-val7-name = VAL-7 — Снежная лаборатория
+dh-walden-conflict-val7-desc = Республика обороняет VAL-7-B; Империя атакует.
+dh-walden-conflict-val24-name = VAL-24 — Хронит
+dh-walden-conflict-val24-desc = Республика обороняет VAL-24-2f; ОНК атакует.
+dh-vehicle-lift-tank-key-spawned = Ключ танка появился у поднятой машины.

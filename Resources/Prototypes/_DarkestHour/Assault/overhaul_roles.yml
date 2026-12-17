@@ -1,0 +1,183 @@
+# Новые роли осады (тотальная переработка §15). Иконки/gear — плейсхолдеры на базе близких должностей.
+
+# --- Республика: командование ---
+
+- type: job
+  id: DHGarrisonInfantryOfficer
+  name: dh-job-garrison-infantry-officer-name
+  dhAbbreviation: dh-job-abbrev-garrison-infantry-officer
+  description: dh-job-garrison-infantry-officer-desc
+  playTimeTracker: JobDHGarrisonInfantryOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillDemolitions: 1
+        DHSkillHeavyWeapons: 1
+        DHSkillCommand: 2
+  startingGear: DHGarrisonOfficerGear
+  icon: JobIconDHRepublicOfficer
+  supervisors: dh-job-garrison-supervisors
+  access:
+  - DHRepublic
+  - DHRepublicCommand
+
+- type: playTimeTracker
+  id: JobDHGarrisonInfantryOfficer
+
+- type: job
+  id: DHGarrisonEngineeringOfficer
+  name: dh-job-garrison-engineering-officer-name
+  dhAbbreviation: dh-job-abbrev-garrison-engineering-officer
+  description: dh-job-garrison-engineering-officer-desc
+  playTimeTracker: JobDHGarrisonEngineeringOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 3
+        DHSkillDemolitions: 2
+        DHSkillCommand: 2
+  startingGear: DHGarrisonSapperGear
+  icon: JobIconDHRepublicSapper
+  supervisors: dh-job-garrison-supervisors
+  access:
+  - DHRepublic
+  - DHRepublicCommand
+
+- type: playTimeTracker
+  id: JobDHGarrisonEngineeringOfficer
+
+- type: job
+  id: DHGarrisonScoutOfficer
+  name: dh-job-garrison-scout-officer-name
+  dhAbbreviation: dh-job-abbrev-garrison-scout-officer
+  description: dh-job-garrison-scout-officer-desc
+  playTimeTracker: JobDHGarrisonScoutOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillCommand: 2
+  startingGear: DHGarrisonSniperGear
+  icon: JobIconDHGarrisonSniper
+  supervisors: dh-job-garrison-supervisors
+  access:
+  - DHRepublic
+  - DHRepublicCommand
+
+- type: playTimeTracker
+  id: JobDHGarrisonScoutOfficer
+
+- type: job
+  id: DHGarrisonEWOfficer
+  name: dh-job-garrison-ew-officer-name
+  dhAbbreviation: dh-job-abbrev-garrison-ew-officer
+  description: dh-job-garrison-ew-officer-desc
+  playTimeTracker: JobDHGarrisonEWOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillCommand: 2
+  startingGear: DHGarrisonRadioTechnicianGear
+  icon: JobIconDHRepublicRadioTechnician
+  supervisors: dh-job-garrison-supervisors
+  access:
+  - DHRepublic
+  - DHRepublicCommand
+
+- type: playTimeTracker
+  id: JobDHGarrisonEWOfficer
+
+- type: job
+  id: DHGarrisonSupportOfficer
+  name: dh-job-garrison-support-officer-name
+  dhAbbreviation: dh-job-abbrev-garrison-support-officer
+  description: dh-job-garrison-support-officer-desc
+  playTimeTracker: JobDHGarrisonSupportOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillArtillery: 2
+        DHSkillCommand: 2
+  startingGear: DHGarrisonArtilleryOfficerGear
+  icon: JobIconDHGarrisonArtilleryOfficer
+  supervisors: dh-job-garrison-supervisors
+  access:
+  - DHRepublic
+  - DHRepublicCommand
+
+- type: playTimeTracker
+  id: JobDHGarrisonSupportOfficer
+
+# --- Империя: разведка + боевой инженер ---
+
+- type: job
+  id: DHCarrierScoutOfficer
+  name: dh-job-carrier-scout-officer-name
+  dhAbbreviation: dh-job-abbrev-carrier-scout-officer
+  description: dh-job-carrier-scout-officer-desc
+  playTimeTracker: JobDHCarrierScoutOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillCommand: 2
+  startingGear: DHCarrierEWOfficerGear
+  icon: JobIconDHCarrierEWOfficer
+  supervisors: dh-job-empire-supervisors
+  accessGroups:
+  - AllAccess
+  access:
+  - NuclearOperative
+  - SyndicateAgent
+  - DHImperialCommand
+
+- type: playTimeTracker
+  id: JobDHCarrierScoutOfficer
+
+- type: job
+  id: DHMarineCombatEngineer
+  name: dh-job-marine-combat-engineer-name
+  dhAbbreviation: dh-job-abbrev-marine-combat-engineer
+  description: dh-job-marine-combat-engineer-desc
+  playTimeTracker: JobDHMarineCombatEngineer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 2
+        DHSkillDemolitions: 3
+        DHSkillHeavyWeapons: 1
+  startingGear: DHMarineRiflemanGear
+  icon: JobIconDHMarineRifleman
+  supervisors: dh-job-empire-supervisors
+  accessGroups:
+  - AllAccess
+  access:
+  - NuclearOperative
+  - SyndicateAgent
+
+- type: playTimeTracker
+  id: JobDHMarineCombatEngineer

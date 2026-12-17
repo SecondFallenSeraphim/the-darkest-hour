@@ -1,0 +1,455 @@
+# ОНК / ЭК — роли осады §15 (паритет с Imp/Rep). Distress mode departments остаются; siege lobby tabs use these.
+
+# --- Departments: ОНК → ЭК ОНК ---
+
+- type: department
+  id: DHEKCommandStaff
+  name: dh-department-ek-command
+  description: dh-department-ek-command-description
+  color: "#A8D06A"
+  weight: 100
+  dhMode: dh-jobs-faction-onc
+  dhModeOrder: 3
+  dhSide: dh-jobs-sub-ek
+  dhSideOrder: 1
+  dhComponents:
+  - type: DHOnkWarcry
+  roles:
+  - DHEKPlatoonCommander
+  - DHEKInfantryOfficer
+  - DHEKTransportCaptain
+  - DHEKEngineeringOfficer
+  - DHEKScoutOfficer
+  - DHEKEWOfficer
+
+- type: department
+  id: DHEKTransportCrew
+  name: dh-department-ek-transport
+  description: dh-department-ek-transport-description
+  color: "#8FB35A"
+  weight: 90
+  dhMode: dh-jobs-faction-onc
+  dhModeOrder: 3
+  dhSide: dh-jobs-sub-ek
+  dhSideOrder: 1
+  dhComponents:
+  - type: DHOnkWarcry
+  roles:
+  - DHEKArtillerist
+  - DHEKAttackPilot
+  - DHEKPilot
+  - DHEKTechnician
+
+- type: department
+  id: DHEKSupport
+  name: dh-department-ek-support
+  description: dh-department-ek-support-description
+  color: "#6F9A40"
+  weight: 85
+  dhMode: dh-jobs-faction-onc
+  dhModeOrder: 3
+  dhSide: dh-jobs-sub-ek
+  dhSideOrder: 1
+  dhComponents:
+  - type: DHOnkWarcry
+  roles:
+  - DHEKSupportOfficer
+  - DHEKTankCommander
+  - DHEKTankCrew
+  - DHEKAPCCommander
+  - DHEKAPCCrew
+  - DHEKMortarOperator
+  - DHEKFieldArtillerist
+  - DHEKQuartermaster
+
+- type: department
+  id: DHEKInfantry
+  name: dh-department-ek-infantry
+  description: dh-department-ek-infantry-description
+  color: "#5A8A30"
+  weight: 70
+  dhMode: dh-jobs-faction-onc
+  dhModeOrder: 3
+  dhSide: dh-jobs-sub-ek
+  dhSideOrder: 1
+  dhComponents:
+  - type: DHOnkWarcry
+  roles:
+  - DHEKSergeant
+  - DHEKWeaponsSpecialist
+  - DHEKMachinegunner
+  - DHEKEngineer
+  - DHEKMedic
+  - DHEKRifleman
+  - DHEKFlamer
+
+# Keep distress-mode listing (survivors tab) pointing at core EC jobs.
+# DHExpeditionCorps department in jobs.yml stays on distress mode for that preset.
+
+# --- New ONC jobs ---
+
+- type: job
+  id: DHEKInfantryOfficer
+  name: dh-job-ek-infantry-officer-name
+  description: dh-job-ek-infantry-officer-desc
+  playTimeTracker: JobDHEKInfantryOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillDemolitions: 1
+        DHSkillHeavyWeapons: 1
+        DHSkillCommand: 2
+  startingGear: DHEKSergeantGear
+  icon: JobIconDHEKSergeant
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+  - DHExpeditionCorpsCommand
+
+- type: playTimeTracker
+  id: JobDHEKInfantryOfficer
+
+- type: job
+  id: DHEKTransportCaptain
+  name: dh-job-ek-transport-captain-name
+  description: dh-job-ek-transport-captain-desc
+  playTimeTracker: JobDHEKTransportCaptain
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillCommand: 3
+  startingGear: DHEKPlatoonCommanderGear
+  icon: JobIconDHEKPlatoonCommander
+  supervisors: dh-job-ek-supervisors
+  joinNotifyCrew: true
+  access:
+  - DHExpeditionCorps
+  - DHExpeditionCorpsCommand
+
+- type: playTimeTracker
+  id: JobDHEKTransportCaptain
+
+- type: job
+  id: DHEKEngineeringOfficer
+  name: dh-job-ek-engineering-officer-name
+  description: dh-job-ek-engineering-officer-desc
+  playTimeTracker: JobDHEKEngineeringOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 3
+        DHSkillDemolitions: 2
+        DHSkillCommand: 2
+  startingGear: DHEKEngineerGear
+  icon: JobIconDHEKEngineer
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+  - DHExpeditionCorpsCommand
+
+- type: playTimeTracker
+  id: JobDHEKEngineeringOfficer
+
+- type: job
+  id: DHEKScoutOfficer
+  name: dh-job-ek-scout-officer-name
+  description: dh-job-ek-scout-officer-desc
+  playTimeTracker: JobDHEKScoutOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillCommand: 2
+  startingGear: DHEKSergeantGear
+  icon: JobIconDHEKSergeant
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+  - DHExpeditionCorpsCommand
+
+- type: playTimeTracker
+  id: JobDHEKScoutOfficer
+
+- type: job
+  id: DHEKEWOfficer
+  name: dh-job-ek-ew-officer-name
+  description: dh-job-ek-ew-officer-desc
+  playTimeTracker: JobDHEKEWOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillCommand: 2
+  startingGear: DHEKQuartermasterGear
+  icon: JobIconDHEKQuartermaster
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+  - DHExpeditionCorpsCommand
+
+- type: playTimeTracker
+  id: JobDHEKEWOfficer
+
+- type: job
+  id: DHEKArtillerist
+  name: dh-job-ek-artillerist-name
+  description: dh-job-ek-artillerist-desc
+  playTimeTracker: JobDHEKArtillerist
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillArtillery: 3
+  startingGear: DHEKRiflemanGear
+  icon: JobIconDHEKRifleman
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKArtillerist
+
+- type: job
+  id: DHEKAttackPilot
+  name: dh-job-ek-attack-pilot-name
+  description: dh-job-ek-attack-pilot-desc
+  playTimeTracker: JobDHEKAttackPilot
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillPiloting: 3
+  startingGear: DHEKPilotGear
+  icon: JobIconDHEKPilot
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKAttackPilot
+
+- type: job
+  id: DHEKTechnician
+  name: dh-job-ek-technician-name
+  description: dh-job-ek-technician-desc
+  playTimeTracker: JobDHEKTechnician
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 3
+        DHSkillDemolitions: 1
+  startingGear: DHEKEngineerGear
+  icon: JobIconDHEKEngineer
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKTechnician
+
+- type: job
+  id: DHEKSupportOfficer
+  name: dh-job-ek-support-officer-name
+  description: dh-job-ek-support-officer-desc
+  playTimeTracker: JobDHEKSupportOfficer
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillArtillery: 2
+        DHSkillCommand: 2
+  startingGear: DHEKQuartermasterGear
+  icon: JobIconDHEKQuartermaster
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+  - DHExpeditionCorpsCommand
+
+- type: playTimeTracker
+  id: JobDHEKSupportOfficer
+
+- type: job
+  id: DHEKTankCommander
+  name: dh-job-ek-tank-commander-name
+  description: dh-job-ek-tank-commander-desc
+  playTimeTracker: JobDHEKTankCommander
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillHeavyWeapons: 2
+        DHSkillCommand: 2
+  startingGear: DHEKSergeantGear
+  icon: JobIconDHEKSergeant
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKTankCommander
+
+- type: job
+  id: DHEKTankCrew
+  name: dh-job-ek-tank-crew-name
+  description: dh-job-ek-tank-crew-desc
+  playTimeTracker: JobDHEKTankCrew
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 2
+        DHSkillHeavyWeapons: 1
+  startingGear: DHEKRiflemanGear
+  icon: JobIconDHEKRifleman
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKTankCrew
+
+- type: job
+  id: DHEKAPCCommander
+  name: dh-job-ek-apc-commander-name
+  description: dh-job-ek-apc-commander-desc
+  playTimeTracker: JobDHEKAPCCommander
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillHeavyWeapons: 1
+        DHSkillCommand: 2
+  startingGear: DHEKSergeantGear
+  icon: JobIconDHEKSergeant
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKAPCCommander
+
+- type: job
+  id: DHEKAPCCrew
+  name: dh-job-ek-apc-crew-name
+  description: dh-job-ek-apc-crew-desc
+  playTimeTracker: JobDHEKAPCCrew
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillHeavyWeapons: 1
+  startingGear: DHEKRiflemanGear
+  icon: JobIconDHEKRifleman
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKAPCCrew
+
+- type: job
+  id: DHEKMortarOperator
+  name: dh-job-ek-mortar-operator-name
+  description: dh-job-ek-mortar-operator-desc
+  playTimeTracker: JobDHEKMortarOperator
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillArtillery: 2
+  startingGear: DHEKRiflemanGear
+  icon: JobIconDHEKRifleman
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKMortarOperator
+
+- type: job
+  id: DHEKFieldArtillerist
+  name: dh-job-ek-field-artillerist-name
+  description: dh-job-ek-field-artillerist-desc
+  playTimeTracker: JobDHEKFieldArtillerist
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillArtillery: 2
+  startingGear: DHEKRiflemanGear
+  icon: JobIconDHEKRifleman
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKFieldArtillerist
+
+- type: job
+  id: DHEKWeaponsSpecialist
+  name: dh-job-ek-weapons-specialist-name
+  description: dh-job-ek-weapons-specialist-desc
+  playTimeTracker: JobDHEKWeaponsSpecialist
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: DHSkills
+      skills:
+        DHSkillMedical: 1
+        DHSkillEngineering: 1
+        DHSkillHeavyWeapons: 2
+        DHSkillDemolitions: 1
+  startingGear: DHEKFlamerGear
+  icon: JobIconDHEKFlamer
+  supervisors: dh-job-ek-supervisors
+  access:
+  - DHExpeditionCorps
+
+- type: playTimeTracker
+  id: JobDHEKWeaponsSpecialist

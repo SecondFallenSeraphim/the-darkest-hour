@@ -28,8 +28,8 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
     [Dependency] private JobRequirementsManager _jobRequirements = default!;
     [Dependency] private IPlayerManager _player = default!;
 
-    private const string EmpireSide = "dh-jobs-side-empire";
-    private const string RepublicSide = "dh-jobs-side-republic";
+    private const string EmpireSide = "dh-jobs-sub-imp";
+    private const string RepublicSide = "dh-jobs-sub-kra";
 
     public Button CharacterSetupButton => CharacterSetup;
 

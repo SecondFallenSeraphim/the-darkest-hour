@@ -91,10 +91,7 @@ namespace Content.Server.Database
             modelBuilder.Entity<Job>()
                 .HasIndex(j => j.ProfileId);
 
-            modelBuilder.Entity<Job>()
-                .HasIndex(j => j.ProfileId, "IX_job_one_high_priority")
-                .IsUnique()
-                .HasFilter("priority = 3");
+            // DarkestHour: multiple High priorities allowed (one per subdivision). Index dropped in DHMultiHighPriority.
 
             modelBuilder.Entity<Job>()
                 .HasIndex(j => new { j.ProfileId, j.JobName })

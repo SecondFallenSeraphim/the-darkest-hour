@@ -1304,8 +1304,10 @@
     DHRankImperialMarine: []
   # /ranks
 
-# Отделы: в лобби должности сгруппированы по сторонам. Командование каждой стороны — отдельный отдел наверху списка
-# (решение автора 2026-11-13); порядок внутри — веса в Roles/job_weights.yml (командующий операцией — первый).
+# Лобби осады (тотальная переработка §3 / §15): вкладки Империя / Республика / ОНК → подразделение (ИМП / КРА / ЭК) → роли.
+# 1 High priority на подразделение. Порядок ролей — веса в Roles/job_weights.yml.
+
+# --- Республика / КРА ---
 
 - type: department
   id: DHRepublicCommandStaff
@@ -1313,16 +1315,66 @@
   description: dh-department-republic-command-description
   color: "#B9E07A"
   weight: 100
-  dhMode: dh-jobs-mode-assault
-  dhModeOrder: 1
-  dhSide: dh-jobs-side-republic
+  dhMode: dh-jobs-faction-republic
+  dhModeOrder: 2
+  dhSide: dh-jobs-sub-kra
   dhSideOrder: 1
-  dhComponents: # эмоция боевого клича своей стороны
+  dhComponents:
   - type: DHRepublicWarcry
   roles:
   - DHGarrisonCommander
-  - DHGarrisonOfficer
+  - DHGarrisonInfantryOfficer
+  - DHGarrisonEngineeringOfficer
+  - DHGarrisonScoutOfficer
+  - DHGarrisonEWOfficer
+
+- type: department
+  id: DHRepublicSupport
+  name: dh-department-republic-support
+  description: dh-department-republic-support-description
+  color: "#7A9E4A"
+  weight: 90
+  dhMode: dh-jobs-faction-republic
+  dhModeOrder: 2
+  dhSide: dh-jobs-sub-kra
+  dhSideOrder: 1
+  dhComponents:
+  - type: DHRepublicWarcry
+  roles:
+  - DHGarrisonSupportOfficer
+  - DHGarrisonTankCommander
+  - DHGarrisonTankCrew
+  - DHGarrisonAPCCommander
+  - DHGarrisonAPCCrew
+  - DHGarrisonMortarOperator
+  - DHGarrisonFieldArtillerist
   - DHGarrisonArtilleryOfficer
+  - DHGarrisonMortarCommander
+  - DHGarrisonAAGunner
+  - DHGarrisonRadioTechnician
+
+- type: department
+  id: DHRepublicGarrison
+  name: dh-department-republic-garrison
+  description: dh-department-republic-garrison-description
+  color: "#4E6B2E"
+  weight: 80
+  dhMode: dh-jobs-faction-republic
+  dhModeOrder: 2
+  dhSide: dh-jobs-sub-kra
+  dhSideOrder: 1
+  dhComponents:
+  - type: DHRepublicWarcry
+  roles:
+  - DHGarrisonOfficer
+  - DHGarrisonRifleman
+  - DHGarrisonMachinegunner
+  - DHGarrisonMedic
+  - DHGarrisonSapper
+  - DHGarrisonSniper
+  - DHGarrisonFlamer
+
+# --- Империя / ИМП ---
 
 - type: department
   id: DHImperialCommandStaff
@@ -1330,65 +1382,58 @@
   description: dh-department-imperial-command-description
   color: "#FFDD73"
   weight: 100
-  dhMode: dh-jobs-mode-assault
+  dhMode: dh-jobs-faction-empire
   dhModeOrder: 1
-  dhSide: dh-jobs-side-empire
-  dhSideOrder: 2
-  dhComponents: # эмоция боевого клича своей стороны
+  dhSide: dh-jobs-sub-imp
+  dhSideOrder: 1
+  dhComponents:
   - type: DHImperialWarcry
   roles:
   - DHCarrierOperationCommander
-  - DHCarrierCaptain
   - DHMarineCommander
+  - DHCarrierCaptain
+  - DHCarrierScoutOfficer
+  - DHCarrierEWOfficer
   - DHCarrierSupportOfficer
-
-- type: department
-  id: DHRepublicGarrison
-  name: dh-department-republic-garrison
-  description: dh-department-republic-garrison-description
-  color: "#4E6B2E"
-  weight: 90
-  dhMode: dh-jobs-mode-assault
-  dhModeOrder: 1
-  dhSide: dh-jobs-side-republic
-  dhSideOrder: 1
-  dhComponents: # эмоция боевого клича своей стороны
-  - type: DHRepublicWarcry
-  roles:
-  - DHGarrisonRifleman
-  - DHGarrisonMachinegunner
-  - DHGarrisonSniper
-  - DHGarrisonFlamer
-  - DHGarrisonAAGunner
-  - DHGarrisonMedic
-  - DHGarrisonSapper
-  - DHGarrisonRadioTechnician
-  - DHGarrisonMortarCommander
-  - DHGarrisonMortarOperator
-  - DHGarrisonFieldArtillerist
-  - DHGarrisonTankCommander
-  - DHGarrisonTankCrew
-  - DHGarrisonAPCCommander
-  - DHGarrisonAPCCrew
 
 - type: department
   id: DHImperialCarrier
   name: dh-department-imperial-carrier
   description: dh-department-imperial-carrier-description
   color: "#D8D4CC"
-  weight: 80
-  dhMode: dh-jobs-mode-assault
+  weight: 90
+  dhMode: dh-jobs-faction-empire
   dhModeOrder: 1
-  dhSide: dh-jobs-side-empire
-  dhSideOrder: 2
-  dhComponents: # эмоция боевого клича своей стороны
+  dhSide: dh-jobs-sub-imp
+  dhSideOrder: 1
+  dhComponents:
   - type: DHImperialWarcry
   roles:
-  - DHCarrierEWOfficer
-  - DHCarrierPilot
-  - DHCarrierAttackPilot
   - DHCarrierArtillerist
+  - DHCarrierAttackPilot
+  - DHCarrierPilot
   - DHCarrierTechnician
+
+- type: department
+  id: DHImperialSupport
+  name: dh-department-imperial-support
+  description: dh-department-imperial-support-description
+  color: "#E0C050"
+  weight: 85
+  dhMode: dh-jobs-faction-empire
+  dhModeOrder: 1
+  dhSide: dh-jobs-sub-imp
+  dhSideOrder: 1
+  dhComponents:
+  - type: DHImperialWarcry
+  roles:
+  - DHMarineTankCommander
+  - DHMarineTankCrew
+  - DHMarineAPCCommander
+  - DHMarineAPCCrew
+  - DHMarineMortarOperator
+  - DHMarineFieldArtillerist
+  - DHMarineMortarCommander
 
 - type: department
   id: DHImperialMarines
@@ -1396,25 +1441,19 @@
   description: dh-department-imperial-marines-description
   color: "#F2C230"
   weight: 70
-  dhMode: dh-jobs-mode-assault
+  dhMode: dh-jobs-faction-empire
   dhModeOrder: 1
-  dhSide: dh-jobs-side-empire
-  dhSideOrder: 2
-  dhComponents: # эмоция боевого клича своей стороны
+  dhSide: dh-jobs-sub-imp
+  dhSideOrder: 1
+  dhComponents:
   - type: DHImperialWarcry
   roles:
   - DHMarineSquadLeader
   - DHMarineWeaponsSpecialist
-  - DHMarineFieldMedic
   - DHMarineMachinegunner
+  - DHMarineCombatEngineer
+  - DHMarineFieldMedic
   - DHMarineRifleman
-  - DHMarineMortarCommander
-  - DHMarineMortarOperator
-  - DHMarineFieldArtillerist
-  - DHMarineTankCommander
-  - DHMarineTankCrew
-  - DHMarineAPCCommander
-  - DHMarineAPCCrew
 
 - type: playTimeTracker
   id: JobDHGarrisonCommander

@@ -5,6 +5,7 @@ using Content.Shared._DarkestHour.HeavyGuns;
 using Content.Shared._DarkestHour.Paradrop;
 using Content.Shared._DarkestHour.Supply;
 using Content.Shared._DarkestHour.Vehicles;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
@@ -38,6 +39,15 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+
+    /// <summary>Vehicle key string → key entity proto (tank keys are not in commander loadouts).</summary>
+    private static readonly Dictionary<string, EntProtoId> TankKeyProtos = new()
+    {
+        ["TankRepublic"] = "DHVehicleKeyTankRepublic",
+        ["TankEmpire"] = "DHVehicleKeyTankEmpire",
+        ["TankExpedition"] = "DHVehicleKeyTankExpedition",
+    };
 
     public override void Initialize()
     {
@@ -375,6 +385,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
 
             lift.Comp.Cargo = null;
             lift.Comp.UnpackCargo = false;
+            lift.Comp.RaisedBy = args.Actor;
             lift.Comp.DoneAt = _timing.CurTime + lift.Comp.RaiseTime;
             SetMode(lift, DHSupplyElevatorMode.Raising);
             _audio.PlayPvs(lift.Comp.RaisingSound, lift);
@@ -410,6 +421,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
         lift.Comp.Stored.Remove(cargo.Value);
         lift.Comp.Cargo = cargo;
         lift.Comp.UnpackCargo = pallet && !args.AsPallet;
+        lift.Comp.RaisedBy = args.Actor;
         lift.Comp.DoneAt = _timing.CurTime + lift.Comp.RaiseTime;
         SetMode(lift, DHSupplyElevatorMode.Raising);
         _audio.PlayPvs(lift.Comp.RaisingSound, lift);
@@ -469,6 +481,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
                 SetMode(ent, DHSupplyElevatorMode.Raised);
                 var xform = Transform(uid);
                 var coordinates = new EntityCoordinates(xform.ParentUid, xform.LocalPosition);
+                EntityUid? raisedVehicle = null;
                 if (lift.Cargo is { } cargo && Exists(cargo))
                 {
                     if (lift.UnpackCargo && HasComp<DHDropPalletComponent>(cargo))
@@ -476,13 +489,18 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
                         var vehicle = _vehicles.SpawnFromPallet(cargo, coordinates, lift.Faction); // с выбранными модулями
                         _transform.SetLocalRotation(vehicle, xform.LocalRotation);
                         Del(cargo);
+                        raisedVehicle = vehicle;
                     }
                     else
                     {
                         _transform.SetCoordinates(cargo, coordinates);
                         _transform.SetLocalRotation(cargo, xform.LocalRotation);
+                        raisedVehicle = cargo;
                     }
                 }
+
+                if (raisedVehicle is { } vehicleUid)
+                    TryGrantTankKey(ent, vehicleUid, lift.RaisedBy);
 
                 // Riders return with the platform (same pad coords, slight offset so they don't stack).
                 var riders = lift.Riders.Where(Exists).ToList();
@@ -498,6 +516,7 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
 
                 lift.Cargo = null;
                 lift.UnpackCargo = false;
+                lift.RaisedBy = null;
             }
             else if (lift.Mode == DHSupplyElevatorMode.Lowering)
             {
@@ -525,5 +544,24 @@ public sealed partial class DHVehicleLiftSystem : EntitySystem
 
             UpdateAllConsoles();
         }
+    }
+
+    /// <summary>
+    /// Siege overhaul §15: tank commander no longer starts with a tank key — grant it when the tank is raised.
+    /// </summary>
+    private void TryGrantTankKey(Entity<DHVehicleLiftComponent> lift, EntityUid vehicle, EntityUid? recipient)
+    {
+        if (!TryComp<DHVehicleComponent>(vehicle, out var vehicleComp) || vehicleComp.Key is not { } keyId)
+            return;
+
+        if (!TankKeyProtos.TryGetValue(keyId, out var keyProto))
+            return;
+
+        var coords = Transform(vehicle).Coordinates;
+        var key = Spawn(keyProto, coords);
+        if (recipient is { } user && Exists(user))
+            _hands.PickupOrDrop(user, key);
+        else
+            _popup.PopupCoordinates(Loc.GetString("dh-vehicle-lift-tank-key-spawned"), coords);
     }
 }

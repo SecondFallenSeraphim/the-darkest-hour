@@ -155,6 +155,10 @@ public sealed partial class DHVehicleLiftComponent : Component
     /// <summary>Поднимаемый поддон распаковать в машину на платформе.</summary>
     [ViewVariables]
     public bool UnpackCargo;
+
+    /// <summary>Who started the current raise — receives the tank key when a tank finishes raising.</summary>
+    [ViewVariables]
+    public EntityUid? RaisedBy;
 }
 
 [Serializable, NetSerializable]

@@ -38,9 +38,10 @@ public sealed partial class DHJoinMenu : DefaultWindow
     [Dependency] private IClientPreferencesManager _preferences = default!;
     [Dependency] private IPrototypeManager _proto = default!;
 
-    private const string EmpireSide = "dh-jobs-side-empire";
-    private const string RepublicSide = "dh-jobs-side-republic";
-    private const string OnkSide = "dh-jobs-side-expedition-corps";
+    // Siege overhaul §15: join categories key off subdivision (ИМП / КРА / ЭК).
+    private const string EmpireSide = "dh-jobs-sub-imp";
+    private const string RepublicSide = "dh-jobs-sub-kra";
+    private const string OnkSide = "dh-jobs-sub-ek";
 
     /// <summary>Категории в меню: сторона (вкладка отдела <c>dhSide</c>) или заготовка.</summary>
     private sealed record Category(string Key, string Name, Color Color, bool Placeholder, string? Hint);

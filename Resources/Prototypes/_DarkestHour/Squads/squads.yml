@@ -248,6 +248,42 @@
   icon: DHSquadIconOmega
   leaderIcon: DHSquadIconOmegaLeader
 
+# Четвёртый отряд Империи (тотальная переработка §15). Иконки — плейсхолдер Omega до респрайта.
+- type: radioChannel
+  id: DHSquadSigma
+  name: dh-chat-radio-squad-sigma
+  keycode: '0'
+  frequency: 122.7
+  color: "#a0e84a"
+  longRange: true
+
+- type: entity
+  parent: [ EncryptionKey, BaseCentcommContraband ]
+  id: DHEncryptionKeySquadSigma
+  name: Sigma squad encryption key
+  description: An encryption key for the Sigma squad net. Squad keys are swapped by the squad console.
+  components:
+  - type: EncryptionKey
+    channels:
+    - DHSquadSigma
+    defaultChannel: DHSquadSigma
+  - type: Sprite
+    layers:
+    - state: crypt_red
+    - state: nano_label
+
+- type: dhSquad
+  id: Sigma
+  name: dh-squad-name-sigma
+  faction: Empire
+  channel: DHSquadSigma
+  key: DHEncryptionKeySquadSigma
+  color: "#a0e84a"
+  order: 3
+  trackerAlert: DHSquadTrackerOmega
+  icon: DHSquadIconOmega
+  leaderIcon: DHSquadIconOmegaLeader
+
 # --- Консоли отрядов ---
 
 - type: entity
@@ -292,7 +328,7 @@
   parent: DHComputerSquadsBase
   id: DHComputerSquadsEmpire
   name: landing force squad console
-  description: The Imperial Command's roster of landing force squads. Assign marines to the Tau, Epsilon and Omega squads; their headsets get the squad key at once.
+  description: The Imperial Command's roster of landing force squads. Assign marines to the Tau, Epsilon, Omega and Sigma squads; their headsets get the squad key at once.
   components:
   - type: DHSquadConsole
     faction: Empire
@@ -322,5 +358,5 @@
   id: Empire
   faction: Empire
   leaders: [ DHMarineSquadLeader ]
-  spread: [ DHMarineFieldMedic, DHMarineMachinegunner, DHMarineWeaponsSpecialist ]
+  spread: [ DHMarineFieldMedic, DHMarineMachinegunner, DHMarineWeaponsSpecialist, DHMarineCombatEngineer ]
   members: [ DHMarineRifleman ]

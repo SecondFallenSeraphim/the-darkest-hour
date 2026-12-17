@@ -49,13 +49,28 @@
     Warden: 5
     Psychologist: 0
     Reporter: 0
-    # DarkestHour: командование «Штурма» — сверху списка и первым при раздаче должностей (решение автора 2026-11-13).
+    # DarkestHour: командование «Штурма» — сверху списка и первым при раздаче должностей (решение автора 2026-11-13; §15 2026-12-17).
     DHCarrierOperationCommander: 40
     DHCarrierCaptain: 35
     DHMarineCommander: 30
+    DHCarrierScoutOfficer: 28
     DHCarrierSupportOfficer: 25
-    DHCarrierEWOfficer: 15 # офицер РЭР (2026-12-03)
+    DHCarrierEWOfficer: 15
     DHGarrisonCommander: 40
-    DHGarrisonOfficer: 30
-    DHGarrisonArtilleryOfficer: 25
-    DHMarineSquadLeader: 20 # раздаётся раньше стрелков: командир на каждый отряд
+    DHGarrisonInfantryOfficer: 32
+    DHGarrisonEngineeringOfficer: 28
+    DHGarrisonScoutOfficer: 28
+    DHGarrisonEWOfficer: 26
+    DHGarrisonSupportOfficer: 25
+    DHGarrisonOfficer: 22
+    DHGarrisonArtilleryOfficer: 20
+    DHMarineSquadLeader: 20
+    DHMarineCombatEngineer: 12
+    DHEKPlatoonCommander: 40
+    DHEKTransportCaptain: 35
+    DHEKInfantryOfficer: 30
+    DHEKEngineeringOfficer: 28
+    DHEKScoutOfficer: 28
+    DHEKEWOfficer: 26
+    DHEKSupportOfficer: 25
+    DHEKSergeant: 20

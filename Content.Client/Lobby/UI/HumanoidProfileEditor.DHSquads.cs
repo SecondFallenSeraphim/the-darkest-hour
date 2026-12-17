@@ -10,11 +10,15 @@ namespace Content.Client.Lobby.UI;
 // DarkestHour: любимый отряд во вкладках ролей Империи и Республики (решение автора 2026-11-19, как в RMC).
 public sealed partial class HumanoidProfileEditor
 {
-    /// <summary>Вкладка стороны → сторона «Осады», у которой есть отряды.</summary>
+    /// <summary>Вкладка подразделения / стороны → фракция с отрядами.</summary>
     private static readonly Dictionary<string, DHAssaultFaction> DHSquadSides = new()
     {
         ["dh-jobs-side-republic"] = DHAssaultFaction.Republic,
         ["dh-jobs-side-empire"] = DHAssaultFaction.Empire,
+        ["dh-jobs-sub-kra"] = DHAssaultFaction.Republic,
+        ["dh-jobs-sub-imp"] = DHAssaultFaction.Empire,
+        ["dh-jobs-sub-ek"] = DHAssaultFaction.Expedition,
+        ["dh-jobs-side-expedition-corps"] = DHAssaultFaction.Expedition,
     };
 
     /// <summary>Строка «Любимый отряд» наверху вкладки стороны.</summary>
@@ -45,9 +49,13 @@ public sealed partial class HumanoidProfileEditor
             button.AddItem(Loc.GetString(squads[i].Name), i + 1);
         }
 
-        var current = faction == DHAssaultFaction.Republic
-            ? Profile?.DHDetails.RepublicSquad
-            : Profile?.DHDetails.EmpireSquad;
+        var current = faction switch
+        {
+            DHAssaultFaction.Republic => Profile?.DHDetails.RepublicSquad,
+            DHAssaultFaction.Empire => Profile?.DHDetails.EmpireSquad,
+            DHAssaultFaction.Expedition => Profile?.DHDetails.ExpeditionSquad,
+            _ => null,
+        };
         var index = squads.FindIndex(s => s.ID == current);
         button.SelectId(index + 1);
 
@@ -59,10 +67,18 @@ public sealed partial class HumanoidProfileEditor
 
             var squad = args.Id == 0 ? null : squads[args.Id - 1].ID;
             var details = Profile.DHDetails.Clone();
-            if (faction == DHAssaultFaction.Republic)
-                details.RepublicSquad = squad;
-            else
-                details.EmpireSquad = squad;
+            switch (faction)
+            {
+                case DHAssaultFaction.Republic:
+                    details.RepublicSquad = squad;
+                    break;
+                case DHAssaultFaction.Empire:
+                    details.EmpireSquad = squad;
+                    break;
+                case DHAssaultFaction.Expedition:
+                    details.ExpeditionSquad = squad;
+                    break;
+            }
 
             Profile = Profile.WithDHDetails(details);
             UpdateDHDetails();

@@ -1,0 +1,22 @@
+# Сектор Вальден — конфликты (тотальная переработка §8). Голосование в лобби — stub; Atk/Def по лору.
+
+- type: dhWaldenConflict
+  id: DHWaldenVAL18
+  name: dh-walden-conflict-val18-name
+  description: dh-walden-conflict-val18-desc
+  attacker: Empire
+  defender: Expedition
+
+- type: dhWaldenConflict
+  id: DHWaldenVAL7
+  name: dh-walden-conflict-val7-name
+  description: dh-walden-conflict-val7-desc
+  attacker: Empire
+  defender: Republic
+
+- type: dhWaldenConflict
+  id: DHWaldenVAL24
+  name: dh-walden-conflict-val24-name
+  description: dh-walden-conflict-val24-desc
+  attacker: Expedition
+  defender: Republic

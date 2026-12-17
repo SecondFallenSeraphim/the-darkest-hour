@@ -230,6 +230,7 @@
     - DHSquadTau
     - DHSquadEpsilon
     - DHSquadOmega
+    - DHSquadSigma
 
 # Переносной ретранслятор Империи (решение автора 2026-11-05): без него у десанта на планете нет радиосвязи (ни между
 # собой, ни с авианосцем). Несут в руках (тяжёлый), разворачивают на месте (6 с), сворачивают альт-действием.
@@ -287,6 +288,7 @@
     - DHSquadTau
     - DHSquadEpsilon
     - DHSquadOmega
+    - DHSquadSigma
   - type: DHPortableRelay
     folded: DHCommsRelayPortableEmpireFolded
   - type: DHSectorCommsMast # мачта сектора (граф Осады, 2026-12-10)

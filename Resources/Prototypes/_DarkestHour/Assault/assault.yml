@@ -728,7 +728,7 @@
     suitstorage: DHWeaponSMGRAPTORM1216
   storage:
     back:
-    - DHVehicleKeyTankRepublic
+    # Tank key granted on vehicle lift raise / spawn (siege overhaul §15) — not in loadout.
     - DHPainkillerAutoinjector
     - DHIFAKFilled
     - DHMagazine10x24E
@@ -944,7 +944,7 @@
     suitstorage: DHWeaponSMGIMG17L
   storage:
     back:
-    - DHVehicleKeyTankEmpire
+    # Tank key granted on vehicle lift raise / spawn (siege overhaul §15) — not in loadout.
     - DHPainkillerAutoinjector
     - DHIFAKFilled
     - PinpointerSyndicateNuclear
@@ -1341,31 +1341,33 @@
   - type: Transform
   - type: StationJobs
     availableJobs:
-      # Всего 51 (решение автора 2026-11-05; +пилот штурмовика 2026-11-12).
-      # Авианосец (13)
-      DHCarrierCaptain: [ 1, 1 ]
+      # Тотальная переработка §15 — Империя атакует (полный экипаж авианосца).
+      # Командование
       DHCarrierOperationCommander: [ 1, 1 ]
-      DHCarrierSupportOfficer: [ 1, 1 ]
-      DHCarrierEWOfficer: [ 1, 1 ] # офицер РЭР (решение автора 2026-12-03)
-      DHCarrierPilot: [ 3, 3 ]
-      DHCarrierAttackPilot: [ 1, 1 ]
-      DHCarrierArtillerist: [ 3, 3 ]
-      DHCarrierTechnician: [ 3, 3 ]
-      # Десант (25)
       DHMarineCommander: [ 1, 1 ]
-      DHMarineWeaponsSpecialist: [ 3, 3 ]
-      DHMarineFieldMedic: [ 4, 4 ]
-      DHMarineMachinegunner: [ 3, 3 ]
-      DHMarineSquadLeader: [ 3, 3 ] # командиры отрядов Тау, Эпсилон, Омега (решение автора 2026-11-19)
-      DHMarineRifleman: [ 11, 11 ]
-      # Расчёты и экипажи (13)
-      DHMarineMortarCommander: [ 1, 1 ]
-      DHMarineMortarOperator: [ 4, 4 ]
-      DHMarineFieldArtillerist: [ 2, 2 ]
+      DHCarrierCaptain: [ 1, 1 ]
+      DHCarrierScoutOfficer: [ 1, 1 ]
+      DHCarrierEWOfficer: [ 1, 1 ]
+      DHCarrierSupportOfficer: [ 1, 1 ]
+      # Экипаж авианосца
+      DHCarrierArtillerist: [ 4, 4 ]
+      DHCarrierAttackPilot: [ 1, 1 ]
+      DHCarrierPilot: [ 1, 1 ] # пилот челнока
+      DHCarrierTechnician: [ 4, 4 ]
+      # Вспом. поддержка
       DHMarineTankCommander: [ 1, 1 ]
       DHMarineTankCrew: [ 2, 2 ]
       DHMarineAPCCommander: [ 1, 1 ]
       DHMarineAPCCrew: [ 2, 2 ]
+      DHMarineMortarOperator: [ 1, 1 ]
+      DHMarineFieldArtillerist: [ 2, 2 ]
+      # Пехота — 4 отряда; стрелок ∞ (overflow вместо Passenger)
+      DHMarineSquadLeader: [ 4, 4 ]
+      DHMarineWeaponsSpecialist: [ 4, 4 ]
+      DHMarineMachinegunner: [ 4, 4 ]
+      DHMarineCombatEngineer: [ 8, 8 ]
+      DHMarineFieldMedic: [ 8, 8 ]
+      DHMarineRifleman: [ -1, -1 ]
   - type: DHAssaultFactionStation
     faction: Empire
 
@@ -1376,6 +1378,7 @@
   parent: BaseGameRule
   components:
   - type: DHAssaultRule
+  - type: DHWaldenConflictRule
 
 - type: gamePreset
   id: DHAssault
