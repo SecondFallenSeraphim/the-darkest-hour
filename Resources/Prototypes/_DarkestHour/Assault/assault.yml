@@ -1391,7 +1391,8 @@
   rules:
   - DHAssaultRule
 
-# Assault/Siege lobby map pool: Military Base only (Terminus retired from vote; gameMap protos remain for editor).
+# Assault/Siege lobby map pool: single ops map (Military Base). Distress is not in this pool.
+# Terminus / other sector gameMaps stay loadable for editor; multi-sector graph is idle (see sectors.yml).
 - type: gameMapPool
   id: DHAssaultMapPool
   maps:

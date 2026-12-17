@@ -1,4 +1,6 @@
 # Граф секторов Осады (решения автора 2026-12-10 / ops 3×3 2026-12-11).
+# Active play (2026-12-17): ONE surface map — MilitaryBase only. Carrier orbit / OpsZone belts stay.
+# Full 3×3 sector list kept commented so multi-map can be re-enabled later without ripping code.
 # Id совпадают с #21 MilitaryBase / #20 Spaceport: MilitaryBase, Spaceport, DesertRls, FoothillsPko…
 # MapPath — когда карты из тех PR на месте; иначе runtime stub.
 # OpsX/OpsY — ячейки 3×3 (0…2), MilitaryBase в центре (1,1). X → восток, Y → север.
@@ -9,16 +11,17 @@
   id: DHSiegeSectorGraph
   sectors:
   - MilitaryBase
-  - Spaceport
-  - CoastDam
-  - OilRig
-  - Forest
-  - FieldVillage
-  - DesertRls
-  - FoothillsPko
-  - Mountains
+  # Idle multi-map sector play (re-enable by uncommenting):
+  # - Spaceport
+  # - CoastDam
+  # - OilRig
+  # - Forest
+  # - FieldVillage
+  # - DesertRls
+  # - FoothillsPko
+  # - Mountains
 
-# 3×3 layout (user lock):
+# 3×3 layout (user lock; prototypes below remain for later):
 #   (0,2) Mountains  | (1,2) FoothillsPko | (2,2) DesertRls
 #   (0,1) Forest     | (1,1) MilitaryBase | (2,1) Spaceport
 #   (0,0) OilRig     | (1,0) CoastDam     | (2,0) FieldVillage

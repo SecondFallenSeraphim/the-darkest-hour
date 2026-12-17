@@ -458,7 +458,7 @@ public sealed partial class DHSectorSystem : EntitySystem
         _carrierOrbit.RefreshOverSector(comp);
         RefreshCampaignSnapshot();
         comp.Loaded = true;
-        Log.Info($"Assault sectors: loaded {comp.Sectors.Count} sectors (ops 3×3) for {system}/{body}");
+        Log.Info($"Assault sectors: loaded {comp.Sectors.Count} sector(s) from {comp.Graph} for {system}/{body}");
     }
 
     private void RegisterOpsCell(ProtoId<DHPlanetSectorPrototype> sectorId, DHPlanetSectorPrototype sector)
