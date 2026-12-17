@@ -629,7 +629,7 @@ public sealed partial class DHSurgerySystem : EntitySystem
                 _trauma.StopInternalBleeding(patient, category);
                 return true;
             case DHSurgeryEffect.RemoveShrapnel:
-                _trauma.RemoveShrapnel(patient, category);
+                _trauma.RemoveShrapnel(patient, category, user);
                 return true;
             case DHSurgeryEffect.RepairOrgans:
                 _trauma.RepairOrgans(patient, category);

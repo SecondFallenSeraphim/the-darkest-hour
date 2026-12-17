@@ -4,6 +4,8 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
+using Content.Shared.Tools;
+using Content.Shared.Tools.Systems;
 using Content.Shared.Verbs;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
@@ -20,8 +22,12 @@ public sealed partial class DHVestPlateSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private DHModularArmorSystem _modular = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedToolSystem _tool = default!;
+
+    private static readonly ProtoId<ToolQualityPrototype> Welding = "Welding";
 
     public override void Initialize()
     {
@@ -38,6 +44,9 @@ public sealed partial class DHVestPlateSystem : EntitySystem
         SubscribeLocalEvent<DHVestPlateCarrierComponent, EntRemovedFromContainerMessage>(OnPlateRemoved);
 
         SubscribeLocalEvent<DHArmorPlateComponent, AfterInteractEvent>(OnPlateAfterInteract);
+        SubscribeLocalEvent<DHArmorPlateComponent, InteractUsingEvent>(OnPlateInteractUsing);
+        SubscribeLocalEvent<DHArmorPlateComponent, DHArmorExtractBulletDoAfterEvent>(OnPlateExtractDoAfter);
+        SubscribeLocalEvent<DHArmorPlateComponent, DHArmorPlateRepairDoAfterEvent>(OnPlateRepairDoAfter);
         SubscribeLocalEvent<DHArmorPlateComponent, ExaminedEvent>(OnPlateExamined);
     }
 
@@ -119,7 +128,43 @@ public sealed partial class DHVestPlateSystem : EntitySystem
 
     private void OnInteractUsing(Entity<DHVestPlateCarrierComponent> ent, ref InteractUsingEvent args)
     {
-        if (args.Handled || !TryComp<DHArmorPlateComponent>(args.Used, out var plate))
+        if (args.Handled)
+            return;
+
+        // Инструмент по жилету с пластиной: извлечение пуль / сварка пластины на месте.
+        if (TryGetPlate(ent, out var seated))
+        {
+            if (seated.Comp.StuckBullets > 0 && _modular.IsExtractTool(args.Used))
+            {
+                var extract = new DoAfterArgs(EntityManager, args.User, 5f,
+                    new DHArmorExtractBulletDoAfterEvent(), seated.Owner, target: seated.Owner, used: args.Used)
+                {
+                    BreakOnMove = true,
+                    BreakOnDamage = true,
+                    NeedHand = true,
+                };
+                args.Handled = _doAfter.TryStartDoAfter(extract);
+                return;
+            }
+
+            if (seated.Comp.StuckBullets > 0 && _tool.HasQuality(args.Used, Welding))
+            {
+                _popup.PopupClient(Loc.GetString("dh-armor-stuck-bullets-block-repair",
+                    ("count", seated.Comp.StuckBullets)), ent, args.User);
+                args.Handled = true;
+                return;
+            }
+
+            if (seated.Comp.Integrity < seated.Comp.MaxIntegrity &&
+                _tool.UseTool(args.Used, args.User, seated.Owner, 4f, Welding,
+                    new DHArmorPlateRepairDoAfterEvent(), fuel: 5f))
+            {
+                args.Handled = true;
+                return;
+            }
+        }
+
+        if (!TryComp<DHArmorPlateComponent>(args.Used, out var plate))
             return;
 
         args.Handled = true;
@@ -266,6 +311,11 @@ public sealed partial class DHVestPlateSystem : EntitySystem
                 ("level", level),
                 ("required", ent.Comp.RequiredPlateClass),
                 ("percent", (int) MathF.Round(plateComp.Integrity / MathF.Max(1f, plateComp.MaxIntegrity) * 100f))));
+            if (plateComp.StuckBullets > 0)
+            {
+                args.PushMarkup(Loc.GetString("dh-armor-stuck-bullets-examine",
+                    ("count", plateComp.StuckBullets)));
+            }
         }
         else
         {
@@ -284,5 +334,82 @@ public sealed partial class DHVestPlateSystem : EntitySystem
             ? Loc.GetString("dh-armor-plate-examine-broken")
             : Loc.GetString("dh-armor-plate-examine-integrity",
                 ("percent", (int) MathF.Round(ent.Comp.Integrity / MathF.Max(1f, ent.Comp.MaxIntegrity) * 100f))));
+        if (ent.Comp.StuckBullets > 0)
+        {
+            args.PushMarkup(Loc.GetString("dh-armor-stuck-bullets-examine",
+                ("count", ent.Comp.StuckBullets)));
+        }
+    }
+
+    private void OnPlateInteractUsing(Entity<DHArmorPlateComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        if (ent.Comp.StuckBullets > 0 && _modular.IsExtractTool(args.Used))
+        {
+            var extract = new DoAfterArgs(EntityManager, args.User, 5f,
+                new DHArmorExtractBulletDoAfterEvent(), ent, target: ent, used: args.Used)
+            {
+                BreakOnMove = true,
+                BreakOnDamage = true,
+                NeedHand = true,
+            };
+            args.Handled = _doAfter.TryStartDoAfter(extract);
+            return;
+        }
+
+        if (ent.Comp.Integrity >= ent.Comp.MaxIntegrity)
+            return;
+
+        if (ent.Comp.StuckBullets > 0)
+        {
+            _popup.PopupClient(Loc.GetString("dh-armor-stuck-bullets-block-repair",
+                ("count", ent.Comp.StuckBullets)), ent, args.User);
+            args.Handled = true;
+            return;
+        }
+
+        if (_tool.UseTool(args.Used, args.User, ent, 4f, Welding, new DHArmorPlateRepairDoAfterEvent(), fuel: 5f))
+            args.Handled = true;
+    }
+
+    private void OnPlateExtractDoAfter(Entity<DHArmorPlateComponent> ent, ref DHArmorExtractBulletDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || ent.Comp.StuckBullets <= 0)
+            return;
+
+        args.Handled = true;
+        var count = ent.Comp.StuckBullets;
+        ent.Comp.StuckBullets = 0;
+        Dirty(ent);
+        _modular.DropExtractedBullets(args.User, count);
+        _popup.PopupClient(Loc.GetString("dh-armor-stuck-bullets-extracted", ("count", count)), ent, args.User);
+    }
+
+    private void OnPlateRepairDoAfter(Entity<DHArmorPlateComponent> ent, ref DHArmorPlateRepairDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled)
+            return;
+
+        if (ent.Comp.StuckBullets > 0)
+        {
+            _popup.PopupClient(Loc.GetString("dh-armor-stuck-bullets-block-repair",
+                ("count", ent.Comp.StuckBullets)), ent, args.User);
+            return;
+        }
+
+        args.Handled = true;
+        ent.Comp.Integrity = MathF.Min(ent.Comp.MaxIntegrity, ent.Comp.Integrity + ent.Comp.RepairAmount);
+        Dirty(ent);
+
+        // Жилет снова даёт класс, если пластина была разбита.
+        if (_container.TryGetContainingContainer((ent.Owner, null, null), out var container) &&
+            TryComp<DHVestPlateCarrierComponent>(container.Owner, out var carrier))
+        {
+            SyncPartArmor((container.Owner, carrier));
+        }
+
+        _popup.PopupClient(Loc.GetString("dh-armor-module-repaired"), ent, args.User);
     }
 }

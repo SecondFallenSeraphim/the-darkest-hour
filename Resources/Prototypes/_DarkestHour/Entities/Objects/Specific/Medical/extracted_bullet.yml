@@ -1,0 +1,16 @@
+# Пуля/осколок, извлечённый из тела или бронепластины (осада 2026-12-17).
+# Спрайт — CMSS13/RMC shrapnel (CC-BY-SA-3.0).
+
+- type: entity
+  parent: BaseItem
+  id: DHExtractedBullet
+  name: extracted bullet
+  description: A deformed slug pulled from armour plate or flesh. Bent, bloody, and no longer useful as ammunition.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/shrapnel.rsi
+    state: shrapnel_human
+  - type: Item
+    size: Tiny
+  - type: StaticPrice
+    price: 5

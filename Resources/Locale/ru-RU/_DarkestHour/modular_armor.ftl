@@ -100,6 +100,21 @@ dh-armor-plate-examine-integrity = Прочность: { $percent }%.
 dh-armor-plate-examine-broken = [color=red]Разбита[/color] — нет защиты, пока не почините или не замените.
 dh-armor-plate-broken = { CAPITALIZE($plate) } раскалывается!
 
+## Застрявшие пули (этап ремонта до сварки; тот же предмет, что при хирургии)
+dh-armor-stuck-bullets-examine = [color=orange]Застряло пуль: { $count }[/color] — сначала извлеките гемостатом, потом варите.
+dh-armor-stuck-bullets-block-repair = Металл в пластине мешает сварке ({ $count }). Сначала извлеките пули.
+dh-armor-stuck-bullets-extracted = Вы извлекаете { $count } { $count ->
+    [one] деформированную пулю
+    [few] деформированные пули
+   *[other] деформированных пуль
+}.
+dh-armor-status-integrity = Прочность: [color=cyan]{ $percent }%[/color]
+dh-armor-status-broken = [color=red]Разбита[/color]
+dh-armor-status-stuck = [color=orange]Застряло: { $count }[/color]
+
+ent-DHExtractedBullet = извлечённая пуля
+ent-DHExtractedBullet-desc = Деформированная пуля из бронепластины или тела. Гнутая, в крови, как патрон уже не годится.
+
 # Экзоскелеты (DHExoskeletonComponent)
 dh-exo-speed-same = без изменений
 dh-exo-class-light = лёгкий

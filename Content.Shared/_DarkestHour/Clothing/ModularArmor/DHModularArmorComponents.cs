@@ -272,6 +272,13 @@ public sealed partial class DHArmorModuleComponent : Component
     [DataField]
     public float RepairAmount = 60f;
 
+    /// <summary>
+    /// Пули/осколки, застрявшие в пластине (осада 2026-12-17): сначала извлечь хирургическим инструментом,
+    /// потом варить. При извлечении выпадают предметы <c>DHExtractedBullet</c>.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public int StuckBullets;
+
     public bool Broken => Integrity <= 0f;
 }
 
@@ -410,6 +417,14 @@ public sealed partial class DHArmorPlateComponent : Component
     [DataField, AutoNetworkedField]
     public float Integrity = 120f;
 
+    /// <summary>Сколько прочности восстанавливает одна сварка (после извлечения застрявших пуль).</summary>
+    [DataField]
+    public float RepairAmount = 50f;
+
+    /// <summary>Пули, застрявшие в пластине жилета — извлечение до сварки (как у модулей).</summary>
+    [DataField, AutoNetworkedField]
+    public int StuckBullets;
+
     public bool Broken => Integrity <= 0f;
 }
 
@@ -483,6 +498,13 @@ public sealed partial class DHArmorModuleRemoveDoAfterEvent : DoAfterEvent
 
 [Serializable, NetSerializable]
 public sealed partial class DHArmorModuleRepairDoAfterEvent : SimpleDoAfterEvent;
+
+[Serializable, NetSerializable]
+public sealed partial class DHArmorPlateRepairDoAfterEvent : SimpleDoAfterEvent;
+
+/// <summary>Извлечение застрявшей пули из модуля или пластины (этап ремонта до сварки).</summary>
+[Serializable, NetSerializable]
+public sealed partial class DHArmorExtractBulletDoAfterEvent : SimpleDoAfterEvent;
 
 public sealed partial class DHArmorSpecialActionEvent : InstantActionEvent
 {
@@ -561,6 +583,18 @@ public static class DHModularArmor
 
     /// <summary>Износ модуля при пробитии — доля урона пули.</summary>
     public const float PenetratedWear = 0.5f;
+
+    /// <summary>Макс. застрявших пуль в одной пластине/модуле (как осколки в травме).</summary>
+    public const int MaxStuckBullets = 5;
+
+    /// <summary>Шанс застрять при непробитии (пуля остановилась в пластине).</summary>
+    public const float StuckOnBlockChance = 0.45f;
+
+    /// <summary>Шанс застрять при пробитии (часть металла осталась в пластине).</summary>
+    public const float StuckOnPenChance = 0.15f;
+
+    /// <summary>Предмет, выпадающий при извлечении пули из пластины или тела.</summary>
+    public static readonly EntProtoId ExtractedBulletProto = "DHExtractedBullet";
 
     /// <summary>Контейнер жилетной пластины (классы 1–3).</summary>
     public const string VestPlateContainerId = "dh_vest_plate";

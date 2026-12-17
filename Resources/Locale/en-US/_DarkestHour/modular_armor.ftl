@@ -98,6 +98,20 @@ dh-armor-plate-examine-integrity = Integrity: { $percent }%.
 dh-armor-plate-examine-broken = [color=red]Broken[/color] — no protection until repaired or replaced.
 dh-armor-plate-broken = { CAPITALIZE($plate) } shatters!
 
+## Stuck bullets (repair stage before welding; same drop as surgery extract)
+dh-armor-stuck-bullets-examine = [color=orange]Lodged rounds: { $count }[/color] — extract with a hemostat before welding.
+dh-armor-stuck-bullets-block-repair = Lodged metal blocks the weld ({ $count }). Extract the rounds first.
+dh-armor-stuck-bullets-extracted = You pull out { $count } { $count ->
+    [one] deformed slug
+   *[other] deformed slugs
+}.
+dh-armor-status-integrity = Integrity: [color=cyan]{ $percent }%[/color]
+dh-armor-status-broken = [color=red]Broken[/color]
+dh-armor-status-stuck = [color=orange]Lodged: { $count }[/color]
+
+ent-DHExtractedBullet = extracted bullet
+ent-DHExtractedBullet-desc = A deformed slug pulled from armour plate or flesh. Bent, bloody, and no longer useful as ammunition.
+
 # Exoskeletons (DHExoskeletonComponent)
 dh-exo-speed-same = unchanged
 dh-exo-class-light = light

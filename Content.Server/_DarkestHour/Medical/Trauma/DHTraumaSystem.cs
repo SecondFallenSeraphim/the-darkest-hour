@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._DarkestHour.Medical.Surgery;
 using Content.Server.Chat.Systems;
+using Content.Shared._DarkestHour.Clothing.ModularArmor;
 using Content.Shared._DarkestHour.Medical.Trauma;
 using Content.Shared._DarkestHour.Medical.Omnireazin;
 using Content.Shared.Alert;
@@ -990,10 +991,27 @@ public sealed partial class DHTraumaSystem : EntitySystem
             p.InternalBleeding = 0f;
     }
 
-    public void RemoveShrapnel(EntityUid uid, string category)
+    /// <summary>
+    /// Извлечь осколки/пули из части тела. Хирургу в руки падают предметы <c>DHExtractedBullet</c>
+    /// (тот же предмет, что при извлечении из бронепластины).
+    /// </summary>
+    public void RemoveShrapnel(EntityUid uid, string category, EntityUid? surgeon = null)
     {
-        if (TryComp<DHTraumaComponent>(uid, out var comp) && comp.Parts.TryGetValue(category, out var p))
-            p.Shrapnel = 0;
+        if (!TryComp<DHTraumaComponent>(uid, out var comp) || !comp.Parts.TryGetValue(category, out var p))
+            return;
+
+        var count = p.Shrapnel;
+        p.Shrapnel = 0;
+        if (count <= 0 || surgeon is not { } user)
+            return;
+
+        for (var i = 0; i < count; i++)
+        {
+            var bullet = Spawn(DHModularArmor.ExtractedBulletProto, Transform(user).Coordinates);
+            _hands.PickupOrDrop(user, bullet);
+        }
+
+        _popup.PopupEntity(Loc.GetString("dh-armor-stuck-bullets-extracted", ("count", count)), uid, user);
     }
 
     public void RepairOrgans(EntityUid uid, string category)

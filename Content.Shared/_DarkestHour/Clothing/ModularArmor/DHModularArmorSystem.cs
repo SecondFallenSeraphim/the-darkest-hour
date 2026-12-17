@@ -12,6 +12,7 @@ using Content.Shared.Item;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Storage.EntitySystems;
+using Content.Shared._DarkestHour.Medical.Surgery;
 using Content.Shared.Tools;
 using Content.Shared.Tools.Systems;
 using Content.Shared.Verbs;
@@ -47,6 +48,7 @@ public sealed partial class DHModularArmorSystem : EntitySystem
     [Dependency] private SharedToolSystem _tool = default!;
 
     private static readonly ProtoId<ToolQualityPrototype> Welding = "Welding";
+    private static readonly ProtoId<ToolQualityPrototype> Cutting = "Cutting";
 
     public override void Initialize()
     {
@@ -70,6 +72,7 @@ public sealed partial class DHModularArmorSystem : EntitySystem
         SubscribeLocalEvent<DHArmorModuleComponent, AfterInteractEvent>(OnModuleAfterInteract);
         SubscribeLocalEvent<DHArmorModuleComponent, InteractUsingEvent>(OnModuleInteractUsing);
         SubscribeLocalEvent<DHArmorModuleComponent, DHArmorModuleRepairDoAfterEvent>(OnRepairDoAfter);
+        SubscribeLocalEvent<DHArmorModuleComponent, DHArmorExtractBulletDoAfterEvent>(OnModuleExtractDoAfter);
         SubscribeLocalEvent<DHArmorModuleComponent, ExaminedEvent>(OnModuleExamined);
         SubscribeLocalEvent<DHPartArmorComponent, ExaminedEvent>(OnPartArmorExamined);
 
@@ -248,7 +251,52 @@ public sealed partial class DHModularArmorSystem : EntitySystem
 
     private void OnInteractUsing(Entity<DHModularArmorComponent> ent, ref InteractUsingEvent args)
     {
-        if (args.Handled || !TryComp<DHArmorModuleComponent>(args.Used, out var module))
+        if (args.Handled)
+            return;
+
+        // Инструмент по корпусу: извлечение пуль / сварка модулей, пока они стоят в слотах.
+        if (IsExtractTool(args.Used) || _tool.HasQuality(args.Used, Welding))
+        {
+            foreach (var slot in DHModularArmor.Slots)
+            {
+                if (DHModularArmor.IsSpecial(slot) || GetModule(ent, slot) is not { } moduleUid ||
+                    !TryComp<DHArmorModuleComponent>(moduleUid, out var moduleComp))
+                {
+                    continue;
+                }
+
+                if (moduleComp.StuckBullets > 0 && IsExtractTool(args.Used))
+                {
+                    var extract = new DoAfterArgs(EntityManager, args.User, 5f,
+                        new DHArmorExtractBulletDoAfterEvent(), moduleUid, target: moduleUid, used: args.Used)
+                    {
+                        BreakOnMove = true,
+                        BreakOnDamage = true,
+                        NeedHand = true,
+                    };
+                    args.Handled = _doAfter.TryStartDoAfter(extract);
+                    return;
+                }
+
+                if (moduleComp.StuckBullets > 0 && _tool.HasQuality(args.Used, Welding))
+                {
+                    _popup.PopupClient(Loc.GetString("dh-armor-stuck-bullets-block-repair",
+                        ("count", moduleComp.StuckBullets)), ent, args.User);
+                    args.Handled = true;
+                    return;
+                }
+
+                if (moduleComp.Integrity < moduleComp.MaxIntegrity && moduleComp.StuckBullets <= 0 &&
+                    _tool.UseTool(args.Used, args.User, moduleUid, 4f, Welding,
+                        new DHArmorModuleRepairDoAfterEvent(), fuel: 5f))
+                {
+                    args.Handled = true;
+                    return;
+                }
+            }
+        }
+
+        if (!TryComp<DHArmorModuleComponent>(args.Used, out var module))
             return;
 
         args.Handled = true;
@@ -459,6 +507,11 @@ public sealed partial class DHModularArmorSystem : EntitySystem
 
                 args.PushMarkup(Loc.GetString("dh-armor-examine-module", ("module", Name(module)),
                     ("percent", (int) MathF.Round(comp.Integrity / MathF.Max(1f, comp.MaxIntegrity) * 100f))));
+                if (comp.StuckBullets > 0)
+                {
+                    args.PushMarkup(Loc.GetString("dh-armor-stuck-bullets-examine",
+                        ("count", comp.StuckBullets)));
+                }
             }
 
             if (!any)
@@ -504,6 +557,11 @@ public sealed partial class DHModularArmorSystem : EntitySystem
             ? Loc.GetString("dh-armor-module-examine-broken")
             : Loc.GetString("dh-armor-module-examine-integrity",
                 ("percent", (int) MathF.Round(ent.Comp.Integrity / MathF.Max(1f, ent.Comp.MaxIntegrity) * 100f))));
+        if (ent.Comp.StuckBullets > 0)
+        {
+            args.PushMarkup(Loc.GetString("dh-armor-stuck-bullets-examine",
+                ("count", ent.Comp.StuckBullets)));
+        }
     }
 
     /// <summary>
@@ -601,8 +659,33 @@ public sealed partial class DHModularArmorSystem : EntitySystem
 
     private void OnModuleInteractUsing(Entity<DHArmorModuleComponent> ent, ref InteractUsingEvent args)
     {
-        if (args.Handled || ent.Comp.Integrity >= ent.Comp.MaxIntegrity)
+        if (args.Handled || DHModularArmor.IsSpecial(ent.Comp.Slot))
             return;
+
+        // Сначала извлечь застрявшие пули (этап ремонта), потом варить.
+        if (ent.Comp.StuckBullets > 0 && IsExtractTool(args.Used))
+        {
+            var extract = new DoAfterArgs(EntityManager, args.User, 5f,
+                new DHArmorExtractBulletDoAfterEvent(), ent, target: ent, used: args.Used)
+            {
+                BreakOnMove = true,
+                BreakOnDamage = true,
+                NeedHand = true,
+            };
+            args.Handled = _doAfter.TryStartDoAfter(extract);
+            return;
+        }
+
+        if (ent.Comp.Integrity >= ent.Comp.MaxIntegrity)
+            return;
+
+        if (ent.Comp.StuckBullets > 0)
+        {
+            _popup.PopupClient(Loc.GetString("dh-armor-stuck-bullets-block-repair",
+                ("count", ent.Comp.StuckBullets)), ent, args.User);
+            args.Handled = true;
+            return;
+        }
 
         if (_tool.UseTool(args.Used, args.User, ent, 4f, Welding, new DHArmorModuleRepairDoAfterEvent(), fuel: 5f))
             args.Handled = true;
@@ -613,10 +696,55 @@ public sealed partial class DHModularArmorSystem : EntitySystem
         if (args.Cancelled || args.Handled)
             return;
 
+        if (ent.Comp.StuckBullets > 0)
+        {
+            _popup.PopupClient(Loc.GetString("dh-armor-stuck-bullets-block-repair",
+                ("count", ent.Comp.StuckBullets)), ent, args.User);
+            return;
+        }
+
         args.Handled = true;
         ent.Comp.Integrity = MathF.Min(ent.Comp.MaxIntegrity, ent.Comp.Integrity + ent.Comp.RepairAmount);
         Dirty(ent);
         _popup.PopupClient(Loc.GetString("dh-armor-module-repaired"), ent, args.User);
+    }
+
+    private void OnModuleExtractDoAfter(Entity<DHArmorModuleComponent> ent, ref DHArmorExtractBulletDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || ent.Comp.StuckBullets <= 0)
+            return;
+
+        args.Handled = true;
+        var count = ent.Comp.StuckBullets;
+        ent.Comp.StuckBullets = 0;
+        Dirty(ent);
+        DropExtractedBullets(args.User, count);
+        _popup.PopupClient(Loc.GetString("dh-armor-stuck-bullets-extracted", ("count", count)), ent, args.User);
+    }
+
+    /// <summary>Гемостат или режущий инструмент — как шаг извлечения осколков в хирургии.</summary>
+    public bool IsExtractTool(EntityUid tool)
+    {
+        if (TryComp<DHSurgicalToolComponent>(tool, out var surgical) &&
+            surgical.Kind is DHSurgicalToolKind.Hemostat or DHSurgicalToolKind.MicroForceps)
+        {
+            return true;
+        }
+
+        return _tool.HasQuality(tool, Cutting);
+    }
+
+    /// <summary>Выдать хирургу/ремонтнику извлечённые пули предметами.</summary>
+    public void DropExtractedBullets(EntityUid user, int count)
+    {
+        if (_net.IsClient || count <= 0)
+            return;
+
+        for (var i = 0; i < count; i++)
+        {
+            var bullet = Spawn(DHModularArmor.ExtractedBulletProto, Transform(user).Coordinates);
+            _hands.PickupOrDrop(user, bullet);
+        }
     }
 
     #endregion

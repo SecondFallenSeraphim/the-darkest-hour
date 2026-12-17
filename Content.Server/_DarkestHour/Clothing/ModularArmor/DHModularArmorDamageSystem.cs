@@ -171,6 +171,7 @@ public sealed partial class DHModularArmorDamageSystem : EntitySystem
             args.Outcome = DHBulletArmorOutcome.Penetrated;
             WearModule(ent, module, physical * DHModularArmor.PenetratedWear);
             WearVestPlate(ent, vestPlate, physical * DHModularArmor.PenetratedWear);
+            TryLodgeBullet(module, vestPlate, DHModularArmor.StuckOnPenChance);
         }
         else
         {
@@ -181,6 +182,7 @@ public sealed partial class DHModularArmorDamageSystem : EntitySystem
             var wearFrac = DHModularArmor.BlockedWearFraction(pen, level);
             WearModulePercent(ent, module, wearFrac);
             WearVestPlatePercent(ent, vestPlate, wearFrac);
+            TryLodgeBullet(module, vestPlate, DHModularArmor.StuckOnBlockChance);
             if (_random.Prob(DHModularArmor.BlockedFractureChance(physical)))
                 _trauma.TryBreakBoneFromImpact(ent, part);
         }
@@ -317,6 +319,27 @@ public sealed partial class DHModularArmorDamageSystem : EntitySystem
             return;
 
         WearVestPlate(wearer, p, p.Comp.MaxIntegrity * fraction);
+    }
+
+    /// <summary>Пуля может застрять в модуле или жилетной пластине — извлечение до сварки.</summary>
+    private void TryLodgeBullet(Entity<DHArmorModuleComponent>? module, Entity<DHArmorPlateComponent>? vestPlate,
+        float chance)
+    {
+        if (!_random.Prob(chance))
+            return;
+
+        if (module is { } m && m.Comp.StuckBullets < DHModularArmor.MaxStuckBullets)
+        {
+            m.Comp.StuckBullets++;
+            Dirty(m);
+            return;
+        }
+
+        if (vestPlate is { } p && p.Comp.StuckBullets < DHModularArmor.MaxStuckBullets)
+        {
+            p.Comp.StuckBullets++;
+            Dirty(p);
+        }
     }
 
     private void NotifyModuleBroken(EntityUid wearer, Entity<DHArmorModuleComponent> module)
