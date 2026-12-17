@@ -1,5 +1,6 @@
 # Граф секторов Осады (решения автора 2026-12-10 / ops 3×3 2026-12-11).
-# Active play (2026-12-17): ONE surface map — MilitaryBase only. Carrier orbit / OpsZone belts stay.
+# Active play (2026-12-17): ONE surface map — MilitaryBase only. Carrier orbit stays.
+# Live 3×3 lattice hard-gated via DHSiegeOpsLattice.LiveMultiCell=false (tacmap/overflight/XY resolve).
 # Full 3×3 sector list kept commented so multi-map can be re-enabled later without ripping code.
 # Id совпадают с #21 MilitaryBase / #20 Spaceport: MilitaryBase, Spaceport, DesertRls, FoothillsPko…
 # MapPath — когда карты из тех PR на месте; иначе runtime stub.

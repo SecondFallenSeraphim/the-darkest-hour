@@ -2,7 +2,8 @@ namespace Content.Shared._DarkestHour.Assault;
 
 /// <summary>
 /// Сводка пролёта ops-зоны по непрерывной долготе λ и <see cref="DHCarrierOrbitState.AngularRate"/>.
-/// Пояса — <see cref="DHCarrierOpsZone"/> (180° ops / 180° OutsideOps, 9×20°).
+/// Пояса — <see cref="DHCarrierOpsZone"/> (180° ops / 180° OutsideOps, 9×20° when multi-cell).
+/// One-map live path collapses the ops arc to MilitaryBase only.
 /// </summary>
 public static class DHCarrierOverflight
 {
@@ -28,11 +29,14 @@ public static class DHCarrierOverflight
     public static float CellDwellSeconds(float absRateDegPerSec) =>
         absRateDegPerSec < 1e-6f ? float.PositiveInfinity : CellWidthDegrees / absRateDegPerSec;
 
-    /// <summary>Индекс пояса 0…8 или −1 (OutsideOps).</summary>
+    /// <summary>Индекс пояса 0…8 или −1 (OutsideOps). One-map: 0 inside ops arc, else −1.</summary>
     public static int BeltIndexAt(float orbitAngleRad)
     {
         if (!DHCarrierOpsZone.InOpsArc(orbitAngleRad))
             return -1;
+
+        if (!DHSiegeOpsLattice.LiveMultiCell)
+            return 0;
 
         for (var i = 0; i < DHCarrierOpsZone.Cells.Length; i++)
         {
@@ -64,10 +68,21 @@ public static class DHCarrierOverflight
         var belt = BeltIndexAt(orbitAngleRad);
         if (belt >= 0)
         {
-            var center = DHCarrierOrbitMath.ToDegrees(DHCarrierOpsZone.CellCenterAngle(belt));
-            if (center > 180f)
-                center -= 360f;
-            var half = CellWidthDegrees * 0.5f;
+            float center;
+            float half;
+            if (!DHSiegeOpsLattice.LiveMultiCell)
+            {
+                center = 0f;
+                half = OpsArcHalfDegrees;
+            }
+            else
+            {
+                center = DHCarrierOrbitMath.ToDegrees(DHCarrierOpsZone.CellCenterAngle(belt));
+                if (center > 180f)
+                    center -= 360f;
+                half = CellWidthDegrees * 0.5f;
+            }
+
             var lo = center - half;
             var hi = center + half;
             remainingDeg = angularRateRad >= 0f ? hi - signed : signed - lo;
@@ -96,6 +111,9 @@ public static class DHCarrierOverflight
     /// <summary>Порядок секторов по направлению ротации (W→E при +rate).</summary>
     public static IReadOnlyList<string> PathIds(float angularRateRad)
     {
+        if (!DHSiegeOpsLattice.LiveMultiCell)
+            return new[] { DHCarrierOpsZone.CenterSector };
+
         var cells = DHCarrierOpsZone.Cells;
         if (angularRateRad >= 0f)
         {
@@ -116,10 +134,13 @@ public static class DHCarrierOverflight
         if (string.IsNullOrEmpty(overSector))
             return "OutsideOps";
 
+        var name = localize?.Invoke(overSector) ?? overSector;
+        if (!DHSiegeOpsLattice.LiveMultiCell)
+            return name;
+
         if (!DHCarrierOpsZone.TryGetOpsCell(overSector, out var x, out var y))
             return overSector;
 
-        var name = localize?.Invoke(overSector) ?? overSector;
         return $"{name} (ops {x},{y})";
     }
 
@@ -127,6 +148,9 @@ public static class DHCarrierOverflight
     {
         var ids = PathIds(angularRateRad);
         localize ??= static id => id;
+        if (!DHSiegeOpsLattice.LiveMultiCell)
+            return localize(ids[0]);
+
         var dir = angularRateRad >= 0f ? "W→E" : "E→W";
         var parts = new string[ids.Count];
         for (var i = 0; i < ids.Count; i++)
@@ -140,11 +164,14 @@ public static class DHCarrierOverflight
         if (rateDeg < 1e-6f)
             return "rate 0 °/s · parked on λ";
 
-        var cell = CellDwellSeconds(rateDeg);
         var ops = OpsPassSeconds(rateDeg);
         var period = PeriodSeconds(rateDeg);
         var remain = RemainingSeconds(orbitAngleRad, angularRateRad);
         var remainText = remain is { } r ? $" · remain ~{r:0.#}s" : string.Empty;
+        if (!DHSiegeOpsLattice.LiveMultiCell)
+            return $"ops pass ~{ops:0.#}s · period ~{period:0.#}s{remainText}";
+
+        var cell = CellDwellSeconds(rateDeg);
         return $"cell ~{cell:0.#}s · ops pass ~{ops:0.#}s · period ~{period:0.#}s{remainText}";
     }
 

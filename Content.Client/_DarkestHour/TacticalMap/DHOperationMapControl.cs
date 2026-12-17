@@ -8,8 +8,9 @@ using Robust.Client.UserInterface;
 namespace Content.Client._DarkestHour.TacticalMap;
 
 /// <summary>
-/// «Карта операции»: 3×3 ops-решётка (Military Base в центре) или свободный граф layoutX/Y;
-/// владение, мачты, дуга покрытия авианосца. <see cref="Large"/> — крупный вид для авиаконсолей.
+/// «Карта операции»: 3×3 ops-решётка (когда <see cref="DHSiegeOpsLattice.LiveMultiCell"/>)
+/// или свободный / one-map граф; владение, мачты, дуга покрытия авианосца.
+/// <see cref="Large"/> — крупный вид для авиаконсолей.
 /// </summary>
 public sealed class DHOperationMapControl : Control
 {
@@ -33,7 +34,7 @@ public sealed class DHOperationMapControl : Control
     private readonly Font _fontSmall;
     private DHOperationMapState? _state;
 
-    /// <summary>Крупная 3×3 карта для пилота (flight / weapons).</summary>
+    /// <summary>Крупная карта операции для пилота (flight / weapons).</summary>
     public bool Large;
 
     public DHOperationMapControl()
@@ -72,6 +73,9 @@ public sealed class DHOperationMapControl : Control
 
     private static bool UseLattice(DHOperationMapState state)
     {
+        if (!DHSiegeOpsLattice.ShouldDrawLattice(state.Sectors.Count))
+            return false;
+
         var withOps = 0;
         foreach (var sector in state.Sectors)
         {
@@ -262,15 +266,27 @@ public sealed class DHOperationMapControl : Control
     private void DrawOpsBelts(DrawingHandleScreen handle, Vector2 center, float radius, DHCarrierOrbitState orbit)
     {
         var current = DHCarrierOpsZone.SectorAtLongitude(orbit.OrbitAngle);
-        for (var i = 0; i < DHCarrierOpsZone.Cells.Length; i++)
+        if (!DHSiegeOpsLattice.LiveMultiCell)
         {
-            var cell = DHCarrierOpsZone.Cells[i];
-            var mid = DHCarrierOpsZone.CellCenterAngle(i);
-            var half = DHCarrierOpsZone.CellHalfWidth;
-            var color = string.Equals(cell.Id, current, StringComparison.Ordinal)
-                ? OpsBeltActive
-                : OpsBeltColor;
-            DrawArcSegment(handle, center, radius, mid - half, mid + half, color);
+            // One contiguous ops arc → MilitaryBase; no 9-cell lattice paint.
+            var color = current != null ? OpsBeltActive : OpsBeltColor;
+            DrawArcSegment(handle, center, radius,
+                DHCarrierOpsZone.OpsArcCenter - DHCarrierOpsZone.OpsArcHalfWidth,
+                DHCarrierOpsZone.OpsArcCenter + DHCarrierOpsZone.OpsArcHalfWidth,
+                color);
+        }
+        else
+        {
+            for (var i = 0; i < DHCarrierOpsZone.Cells.Length; i++)
+            {
+                var cell = DHCarrierOpsZone.Cells[i];
+                var mid = DHCarrierOpsZone.CellCenterAngle(i);
+                var half = DHCarrierOpsZone.CellHalfWidth;
+                var color = string.Equals(cell.Id, current, StringComparison.Ordinal)
+                    ? OpsBeltActive
+                    : OpsBeltColor;
+                DrawArcSegment(handle, center, radius, mid - half, mid + half, color);
+            }
         }
 
         // OutsideOps arc (dim).

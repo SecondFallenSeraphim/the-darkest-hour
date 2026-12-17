@@ -4,6 +4,8 @@ namespace Content.Shared._DarkestHour.Assault;
 /// Каноническая 3×3 ops-zone на кольце орбиты: contiguous longitude belts → cells,
 /// вне дуги → <see cref="DHCarrierOrbitState.OverSector"/> = null (OutsideOps).
 /// Layout MilitaryBase (1,1) — как PR #35 / docs/siege-ops-zone-3x3.md.
+/// When <see cref="DHSiegeOpsLattice.LiveMultiCell"/> is false, the whole ops arc maps to
+/// MilitaryBase only (orbit kept; multi-cell overflight idle).
 /// </summary>
 public static class DHCarrierOpsZone
 {
@@ -74,6 +76,10 @@ public static class DHCarrierOpsZone
         if (!InOpsArc(orbitAngleRad))
             return null;
 
+        // One-map live path: entire 180° ops arc is MilitaryBase (no phantom neighbor cells).
+        if (!DHSiegeOpsLattice.LiveMultiCell)
+            return CenterSector;
+
         for (var i = 0; i < Cells.Length; i++)
         {
             if (DHCarrierOrbitMath.InArc(orbitAngleRad, CellCenterAngle(i), CellHalfWidth))
@@ -101,7 +107,7 @@ public static class DHCarrierOpsZone
 
     /// <summary>
     /// Заполняет/обновляет пояса CenterAngle/HalfWidth и OpsX/OpsY на списке секторов.
-    /// Если список пуст — создаёт 9 stub-узлов 3×3 (до merge sector-graph / #35).
+    /// Пустой список: one-map → только MilitaryBase; multi-cell → 9 stub-узлов 3×3.
     /// </summary>
     public static void ApplyBelts(List<DHPlanetSectorEntry> sectors, Func<string, string>? localize = null)
     {
@@ -109,10 +115,15 @@ public static class DHCarrierOpsZone
 
         if (sectors.Count == 0)
         {
-            foreach (var cell in Cells)
+            if (!DHSiegeOpsLattice.LiveMultiCell)
             {
-                sectors.Add(MakeEntry(cell, localize(cell.NameLocId)));
+                var center = CenterCell();
+                sectors.Add(MakeEntry(center, localize(center.NameLocId), oneMap: true));
+                return;
             }
+
+            foreach (var cell in Cells)
+                sectors.Add(MakeEntry(cell, localize(cell.NameLocId)));
 
             return;
         }
@@ -121,6 +132,7 @@ public static class DHCarrierOpsZone
         foreach (var sector in sectors)
             byId[sector.Id] = sector;
 
+        var oneMap = !DHSiegeOpsLattice.LiveMultiCell || sectors.Count < 5;
         for (var i = 0; i < Cells.Length; i++)
         {
             var cell = Cells[i];
@@ -132,31 +144,54 @@ public static class DHCarrierOpsZone
             sector.OpsY = (sbyte)(cell.OpsY - 1);
             sector.LayoutX = cell.OpsX - 1;
             sector.LayoutY = cell.OpsY - 1;
-            sector.CenterAngle = CellCenterAngle(i);
-            sector.HalfWidth = CellHalfWidth;
+            if (oneMap)
+            {
+                // Whole ops arc belongs to the sole live surface.
+                sector.CenterAngle = OpsArcCenter;
+                sector.HalfWidth = OpsArcHalfWidth;
+                sector.Neighbors = new List<string>();
+            }
+            else
+            {
+                sector.CenterAngle = CellCenterAngle(i);
+                sector.HalfWidth = CellHalfWidth;
+                if (sector.Neighbors.Count == 0 && Neighbors.TryGetValue(cell.Id, out var n))
+                    sector.Neighbors = new List<string>(n);
+            }
+
             if (sector.OrbitSlots.Count == 0)
                 sector.OrbitSlots = new List<string> { cell.Id };
-            if (sector.Neighbors.Count == 0 && Neighbors.TryGetValue(cell.Id, out var n))
-                sector.Neighbors = new List<string>(n);
         }
     }
 
-    private static DHPlanetSectorEntry MakeEntry(OpsCellDef cell, string name)
+    private static OpsCellDef CenterCell()
+    {
+        foreach (var cell in Cells)
+        {
+            if (cell.Id == CenterSector)
+                return cell;
+        }
+
+        return new OpsCellDef(CenterSector, 1, 1, "dh-operation-map-sector-military-base");
+    }
+
+    private static DHPlanetSectorEntry MakeEntry(OpsCellDef cell, string name, bool oneMap = false)
     {
         var index = Array.FindIndex(Cells, c => c.Id == cell.Id);
         Neighbors.TryGetValue(cell.Id, out var n);
+        var multiNeighbors = !oneMap && n != null;
         return new DHPlanetSectorEntry
         {
             Id = cell.Id,
             Name = name,
-            Neighbors = n != null ? new List<string>(n) : new List<string>(),
+            Neighbors = multiNeighbors ? new List<string>(n!) : new List<string>(),
             OpsX = (sbyte)(cell.OpsX - 1),
             OpsY = (sbyte)(cell.OpsY - 1),
             LayoutX = cell.OpsX - 1,
             LayoutY = cell.OpsY - 1,
             OrbitSlots = new List<string> { cell.Id },
-            CenterAngle = CellCenterAngle(index),
-            HalfWidth = CellHalfWidth,
+            CenterAngle = oneMap ? OpsArcCenter : CellCenterAngle(index),
+            HalfWidth = oneMap ? OpsArcHalfWidth : CellHalfWidth,
         };
     }
 

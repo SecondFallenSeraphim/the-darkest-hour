@@ -52,7 +52,8 @@ public sealed partial class DHSectorSystem : EntitySystem
 
     /// <summary>
     /// Размер ячейки ops-lattice в мировых единицах для резолва XY→sector на общем (legacy) слое атмосферы.
-    /// Per-sector atmo maps — основной путь; lattice — запасной.
+    /// Per-sector atmo maps — основной путь; lattice — запасной (idle while
+    /// <see cref="DHSiegeOpsLattice.LiveMultiCell"/> is false).
     /// </summary>
     public const float OpsCellSize = 256f;
 
@@ -272,7 +273,9 @@ public sealed partial class DHSectorSystem : EntitySystem
         if (atmosphere.Sector is { } atmoSector && TryGetSectorMap(atmoSector, out var fromAtmo))
             return fromAtmo;
 
-        if (worldPosition is { } pos &&
+        // Multi-cell XY lattice only when live 3×3 is enabled; otherwise hub / tagged atmo.
+        if (DHSiegeOpsLattice.LiveMultiCell &&
+            worldPosition is { } pos &&
             TryResolveOpsFromWorld(pos, out _, out _, out var cellSector) &&
             TryGetSectorMap(cellSector, out var fromCell))
             return fromCell;
@@ -283,9 +286,15 @@ public sealed partial class DHSectorSystem : EntitySystem
         return _landing.GetSurface(atmosphere.System, atmosphere.Body);
     }
 
-    /// <summary>Мировые XY на общем слое атмосферы → ячейка 3×3 и id сектора.</summary>
+    /// <summary>Мировые XY на общем слое атмосферы → ячейка 3×3 и id сектора (idle when one-map).</summary>
     public bool TryResolveOpsFromWorld(Vector2 worldPosition, out int opsX, out int opsY, out string sector)
     {
+        opsX = 0;
+        opsY = 0;
+        sector = string.Empty;
+        if (!DHSiegeOpsLattice.LiveMultiCell)
+            return false;
+
         opsX = Math.Clamp((int) MathF.Floor(worldPosition.X / OpsCellSize), 0, OpsSize - 1);
         opsY = Math.Clamp((int) MathF.Floor(worldPosition.Y / OpsCellSize), 0, OpsSize - 1);
         if (_opsCells.TryGetValue((opsX, opsY), out var id))
@@ -294,7 +303,6 @@ public sealed partial class DHSectorSystem : EntitySystem
             return true;
         }
 
-        sector = string.Empty;
         return false;
     }
 
@@ -453,12 +461,33 @@ public sealed partial class DHSectorSystem : EntitySystem
             AppendCampaignEntry(comp, sectorId, sector);
         }
 
+        if (!DHSiegeOpsLattice.LiveMultiCell)
+            StripUnloadedNeighbors(comp);
+
         LinkTunnelPairs();
         DHCarrierOpsZone.ApplyBelts(comp.Sectors, Loc.GetString);
         _carrierOrbit.RefreshOverSector(comp);
         RefreshCampaignSnapshot();
         comp.Loaded = true;
-        Log.Info($"Assault sectors: loaded {comp.Sectors.Count} sector(s) from {comp.Graph} for {system}/{body}");
+        Log.Info(
+            $"Assault sectors: loaded {comp.Sectors.Count} sector(s) from {comp.Graph} for {system}/{body}" +
+            (DHSiegeOpsLattice.LiveMultiCell ? " (ops 3×3)" : " (one-map; 3×3 lattice gated)"));
+    }
+
+    /// <summary>Drop road/tunnel edges to sectors that are not in the active campaign graph.</summary>
+    private static void StripUnloadedNeighbors(DHPlanetCampaignStateComponent campaign)
+    {
+        var loaded = new HashSet<string>(campaign.Sectors.Count);
+        foreach (var entry in campaign.Sectors)
+            loaded.Add(entry.Id);
+
+        foreach (var entry in campaign.Sectors)
+        {
+            if (entry.Neighbors.Count == 0)
+                continue;
+
+            entry.Neighbors.RemoveAll(n => !loaded.Contains(n));
+        }
     }
 
     private void RegisterOpsCell(ProtoId<DHPlanetSectorPrototype> sectorId, DHPlanetSectorPrototype sector)

@@ -59,6 +59,7 @@ dh-operation-map-no-masts = нет мачт
 dh-operation-map-masts-more = + ещё { $count }
 dh-operation-map-status-stub = Stub: один сектор Terminus + заготовки соседей. Граф заполнит PR секторов.
 dh-operation-map-status-stub-3x3 = Stub 3×3: Military Base в центре (DHSiegeOpsLattice). Граф #23 / atmo-slice заполнят ячейки.
+dh-operation-map-status-stub-one-map = Одна карта операции: Военная база. Орбита авианосца жива; решётка 3×3 отключена.
 dh-operation-map-status-live = Данные кампании (DHPlanetCampaignState).
 dh-operation-map-status-orbit-live = Секторы — stub; орбита авианосца — живая (S0).
 dh-operation-map-sector-terminus = Терминус

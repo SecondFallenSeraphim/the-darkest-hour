@@ -8,7 +8,8 @@ namespace Content.Server._DarkestHour.ControlPoints;
 
 /// <summary>
 /// Снимок «Карты операции» для tacmap / авиаконсолей: читает <see cref="DHPlanetCampaignStateComponent"/>,
-/// иначе stub 3×3 (<see cref="DHSiegeOpsLattice"/>) + мачты из зон захвата на центральной ячейке.
+/// иначе one-map stub (MilitaryBase) + мачты из зон захвата. Full 3×3 stub only if
+/// <see cref="DHSiegeOpsLattice.LiveMultiCell"/> is re-enabled.
 /// </summary>
 public sealed partial class DHOperationMapSystem : EntitySystem
 {
@@ -56,24 +57,46 @@ public sealed partial class DHOperationMapSystem : EntitySystem
     private DHOperationMapState BuildStub(string? activeSectorId)
     {
         var masts = CollectControlPointMasts(out var centerOwner);
-        var sectors = new List<DHPlanetSectorEntry>(DHSiegeOpsLattice.Cells.Count);
+        var sectors = new List<DHPlanetSectorEntry>();
 
-        foreach (var (id, cell) in DHSiegeOpsLattice.Cells)
+        if (DHSiegeOpsLattice.LiveMultiCell)
         {
-            var isCenter = id == DHSiegeOpsLattice.CenterSectorId;
-            DHSiegeOpsLattice.CardinalNeighbors.TryGetValue(id, out var neighbors);
+            sectors.Capacity = DHSiegeOpsLattice.Cells.Count;
+            foreach (var (id, cell) in DHSiegeOpsLattice.Cells)
+            {
+                var isCenter = id == DHSiegeOpsLattice.CenterSectorId;
+                DHSiegeOpsLattice.CardinalNeighbors.TryGetValue(id, out var neighbors);
+                sectors.Add(new DHPlanetSectorEntry
+                {
+                    Id = id,
+                    Name = Loc.GetString($"dh-operation-map-sector-{id.ToLowerInvariant()}"),
+                    Neighbors = neighbors != null ? new List<string>(neighbors) : [],
+                    LayoutX = cell.X,
+                    LayoutY = cell.Y,
+                    OpsX = cell.X,
+                    OpsY = cell.Y,
+                    Owner = isCenter ? centerOwner : null,
+                    Masts = isCenter ? masts : [],
+                    OrbitSlots = [id],
+                });
+            }
+        }
+        else
+        {
+            // One-map live path: never emit a hollow 3×3 stub.
+            DHSiegeOpsLattice.TryGetCell(DHSiegeOpsLattice.CenterSectorId, out var cx, out var cy);
             sectors.Add(new DHPlanetSectorEntry
             {
-                Id = id,
-                Name = Loc.GetString($"dh-operation-map-sector-{id.ToLowerInvariant()}"),
-                Neighbors = neighbors != null ? new List<string>(neighbors) : [],
-                LayoutX = cell.X,
-                LayoutY = cell.Y,
-                OpsX = cell.X,
-                OpsY = cell.Y,
-                Owner = isCenter ? centerOwner : null,
-                Masts = isCenter ? masts : [],
-                OrbitSlots = [id],
+                Id = DHSiegeOpsLattice.CenterSectorId,
+                Name = Loc.GetString("dh-operation-map-sector-military-base"),
+                Neighbors = [],
+                LayoutX = cx,
+                LayoutY = cy,
+                OpsX = cx,
+                OpsY = cy,
+                Owner = centerOwner,
+                Masts = masts,
+                OrbitSlots = [DHSiegeOpsLattice.CenterSectorId],
             });
         }
 
@@ -86,7 +109,9 @@ public sealed partial class DHOperationMapSystem : EntitySystem
             Sectors = sectors,
             Orbit = orbit,
             IsStub = true,
-            StatusText = Loc.GetString("dh-operation-map-status-stub-3x3"),
+            StatusText = Loc.GetString(DHSiegeOpsLattice.LiveMultiCell
+                ? "dh-operation-map-status-stub-3x3"
+                : "dh-operation-map-status-stub-one-map"),
             ActiveSectorId = activeSectorId ?? DHSiegeOpsLattice.CenterSectorId,
         };
     }

@@ -3,11 +3,20 @@ namespace Content.Shared._DarkestHour.Assault;
 /// <summary>
 /// Каноническая 3×3 ops-решётка Осады (docs/siege-ops-zone-3x3.md): Military Base в центре.
 /// Runtime индексы −1…+1 (центр 0,0); прототипы/пояса хранят 0…2 (MilitaryBase = 1,1).
+/// Live play (2026-12-17): <see cref="LiveMultiCell"/> = false — одна карта MilitaryBase;
+/// полный 3×3 остаётся в словарях для позднего re-enable, но живой путь его не строит.
 /// </summary>
 public static class DHSiegeOpsLattice
 {
     public const string CenterSectorId = "MilitaryBase";
     public const string GraphId = "DHSiegeSectorGraph";
+
+    /// <summary>
+    /// Hard-gate: live ops path must not assume a filled 3×3 lattice.
+    /// Keep orbit; overflight/tacmap collapse to MilitaryBase until multi-map returns.
+    /// Readonly (not const) so gated multi-cell branches stay compilable for re-enable.
+    /// </summary>
+    public static readonly bool LiveMultiCell = false;
 
     /// <summary>
     /// Ячейки: OpsX −1…+1 (W→E), OpsY −1…+1 (S→N). Центр (0,0) = MilitaryBase.
@@ -73,4 +82,7 @@ public static class DHSiegeOpsLattice
         sector.LayoutX = x;
         sector.LayoutY = y;
     }
+
+    /// <summary>Live UI/orbit may draw the 3×3 grid only when the gate is on and enough cells are present.</summary>
+    public static bool ShouldDrawLattice(int sectorCount) => LiveMultiCell && sectorCount >= 5;
 }

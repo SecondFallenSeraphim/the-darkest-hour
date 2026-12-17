@@ -186,7 +186,7 @@ public sealed partial class DHCarrierOrbitSystem : EntitySystem
             return;
         }
 
-        // Канон: λ → пояс 3×3 или OutsideOps (null). Не падать на sectors[0].
+        // Канон: λ → ops sector или OutsideOps (null). One-map: whole ops arc → MilitaryBase.
         orbit.OverSector = DHCarrierOpsZone.SectorAtLongitude(orbit.OrbitAngle);
 
         if (orbit.Mode is DHCarrierOrbitMode.AtmosphereHover)
