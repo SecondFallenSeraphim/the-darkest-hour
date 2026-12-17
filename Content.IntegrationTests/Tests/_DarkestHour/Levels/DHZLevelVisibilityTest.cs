@@ -964,4 +964,55 @@ public sealed class DHZLevelVisibilityTest : GameTest
         });
     }
 
+    [Test]
+    public async Task CreateEmptyLevelCopiesGroundParallaxAndRelativeOffset()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var ground = mapSystem.CreateMap(out _);
+            var parallax = entityManager.AddComponent<Content.Shared.Parallax.ParallaxComponent>(ground);
+            parallax.Parallax = "Sky";
+
+            Assert.That(DHZCreateCommandHelper.TryParseLevel("+1", ground, server.System<DHZLevelSystem>(),
+                out var relativeUp, out _), Is.True);
+            Assert.That(relativeUp, Is.EqualTo(1));
+            Assert.That(DHZCreateCommandHelper.TryParseLevel("abs:2", ground, server.System<DHZLevelSystem>(),
+                out var absolute, out _), Is.True);
+            Assert.That(absolute, Is.EqualTo(2));
+
+            var transit = server.System<DHZTransitSystem>();
+            var created = transit.CreateEmptyLevel(ground, 1, out var error);
+            Assert.That(error, Is.Null);
+            Assert.That(created, Is.Not.Null);
+
+            var createdLevel = entityManager.GetComponent<DHZLevelComponent>(created!.Value);
+            Assert.That(createdLevel.Level, Is.EqualTo(1));
+            Assert.That(entityManager.TryGetComponent(created.Value, out Content.Shared.Parallax.ParallaxComponent? copied),
+                Is.True);
+            Assert.That(copied!.Parallax, Is.EqualTo("Sky"));
+
+            Assert.That(DHZCreateCommandHelper.TryParseLevel("+1", created.Value, server.System<DHZLevelSystem>(),
+                out var fromRoof, out _), Is.True);
+            Assert.That(fromRoof, Is.EqualTo(2));
+            Assert.That(transit.CreateEmptyLevel(created.Value, fromRoof, out _), Is.Not.Null);
+            Assert.That(server.System<DHZLevelSystem>().LevelMap(createdLevel.Stack, 2), Is.Not.Null);
+
+            // Relative −1 from level 1 → absolute 0 — rejected (level 0 is ground, not creatable).
+            Assert.That(DHZCreateCommandHelper.TryParseLevel("-1", created.Value, server.System<DHZLevelSystem>(),
+                out _, out var rangeError), Is.False);
+            Assert.That(rangeError, Is.EqualTo("cmd-dhzlevel-range"));
+
+            Assert.That(DHZCreateCommandHelper.TryParseLevel("-2", ground, server.System<DHZLevelSystem>(),
+                out var underground, out _), Is.True);
+            Assert.That(underground, Is.EqualTo(-2));
+            Assert.That(transit.CreateEmptyLevel(ground, underground, out _), Is.Not.Null);
+            Assert.That(entityManager.HasComponent<Content.Shared.Parallax.ParallaxComponent>(
+                server.System<DHZLevelSystem>().LevelMap(createdLevel.Stack, -2)!.Value), Is.False);
+        });
+    }
+
 }
