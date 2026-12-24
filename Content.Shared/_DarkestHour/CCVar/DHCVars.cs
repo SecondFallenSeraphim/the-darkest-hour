@@ -68,6 +68,21 @@ public sealed class DHCVars
         CVarDef.Create("dh.world_grade_black_point", 0.02f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
+    /// Existing Hybrisa rain at the 64 look, plus fog, clouds and wet surfaces.
+    /// Off restores the previous weather sprites. Does not change weather hazards, roofs or FOV.
+    /// </summary>
+    public static readonly CVarDef<bool> WeatherFx =
+        CVarDef.Create("dh.weather_fx", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>Unused rain density leftover; rain now uses the existing Hybrisa sprite.</summary>
+    public static readonly CVarDef<float> WeatherFxRain =
+        CVarDef.Create("dh.weather_fx_rain", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>Fog density multiplier for the decorative weather overlay.</summary>
+    public static readonly CVarDef<float> WeatherFxFog =
+        CVarDef.Create("dh.weather_fx_fog", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
     /// После Preset/Map в лобби запускать голосование за конфликт Вальдена (VAL-18-E / VAL-7-B / VAL-24-2f),
     /// если выбран режим Осады (siege total overhaul §8 / §13).
     /// </summary>
