@@ -134,11 +134,15 @@ def tiles(root, density):
             for i, frame in enumerate(frames):
                 image.paste(frame.resize((size, size), Image.Resampling.LANCZOS), (size * i, 0))
             image.save(target / f"hangar_{name}{suffix}.png")
+            if suffix:
+                (target / f"hangar_{name}{suffix}.png.yml").write_text("preload: false\n")
         if density == 64:
             # Never resize or composite the packed RGBA: A is specular strength, not opacity.
             output = target / f"hangar_{name}.material.png"
             raw = np.concatenate(channels, axis=1)
             Image.fromarray(raw).save(output)
+            # Only the fork's native material loader needs this non-colour data.
+            output.with_suffix(".png.yml").write_text("preload: false\nsrgb: false\n")
             with Image.open(output) as restored:
                 assert restored.mode == "RGBA" and restored.size == (256, 64)
                 np.testing.assert_array_equal(np.asarray(restored), raw)

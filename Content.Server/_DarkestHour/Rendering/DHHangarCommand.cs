@@ -7,6 +7,7 @@ using Content.Shared.Administration;
 using Content.Shared.Atmos;
 using Content.Shared.Doors.Systems;
 using Content.Shared.Gravity;
+using Content.Shared.Light.Components;
 using Robust.Shared.Console;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Map;
@@ -137,6 +138,10 @@ public sealed partial class DHHangarCommand : LocalizedEntityCommands
         _map.SetAmbientLight(_deck, _ambient);
         var ground = _map.CreateGridEntity(lower);
         var deck = _map.CreateGridEntity(_deck);
+        // ShuttleSystem gives new grids a black ImplicitRoof. Let the controlled map fill
+        // reach both decks instead, including the 2x3 opening and the blackout transition.
+        EntityManager.RemoveComponent<ImplicitRoofComponent>(ground.Owner);
+        EntityManager.RemoveComponent<ImplicitRoofComponent>(deck.Owner);
         _upperGrid = deck.Owner;
         _lowerGrid = ground.Owner;
         var top = new List<(Vector2i, Tile)>();
@@ -204,7 +209,7 @@ public sealed partial class DHHangarCommand : LocalizedEntityCommands
         Place("ToolboxMechanical", 4.5f, 2.5f);
         Place("AirCanister", 5.5f, 2.5f);
         Place(hd ? "DHBayRover" : "DHBayRoverV1", -2.8f, .45f);
-        Place(hd ? "DHBayLamp" : "DHBayLampV1", 3.5f, 1.5f);
+        Place(hd ? "DHBayLamp" : "DHBayLampV1", 3.5f, 2.5f);
         var crate = hd ? "DHBayCase" : "DHBayCaseV1";
         Place(crate, 2.5f, -.5f);
         Place(crate, 3.5f, -.5f);
@@ -213,7 +218,7 @@ public sealed partial class DHHangarCommand : LocalizedEntityCommands
         Place(crate, -5.5f, -1.5f);
 
         _mains.Add(Place(dawn ? "DHBayKey" : "DHBayCeiling", -.5f, 4.5f));
-        _mains.Add(Place(dawn ? "DHBayWork" : "DHBayCeiling", 3.5f, 1.5f));
+        _mains.Add(Place(dawn ? "DHBayWork" : "DHBayCeiling", 3.5f, 2.5f));
         Place("DHBayExit", -5.5f, .5f);
         Place("DHBayExit", 5.5f, -3.5f);
         _soldier = Place("DHBayMarine", .5f, -.5f);

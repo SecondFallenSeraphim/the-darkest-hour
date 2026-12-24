@@ -55,6 +55,7 @@
     color: "#ff4833"
     radius: 3.5
     energy: 1.5
+    castShadows: false
 
 - type: entity
   parent: MobHuman
@@ -65,6 +66,7 @@
     enabled: false
     lightMask: ConeSingle
     autoRot: true
+    castShadows: true
     color: "#def1ff"
     radius: 8
     energy: 5
