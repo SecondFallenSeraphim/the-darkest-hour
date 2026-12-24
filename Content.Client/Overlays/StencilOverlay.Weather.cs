@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Client._DarkestHour.Environment;
+using Content.Shared._DarkestHour.CCVar;
 using Content.Shared.Light.Components;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Weather;
@@ -35,8 +37,15 @@ public sealed partial class StencilOverlay
         worldHandle.DrawTextureRect(stencil.Texture, worldBounds);
         var curTime = _timing.RealTime;
 
+        var weatherFx = _cfg.GetCVar(DHCVars.WeatherFx);
+
         foreach (var (uid, weather, status) in weathers)
         {
+            var proto = _entManager.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID;
+            // DarkestHour: decorative rain replaces the flat sprite; do not draw both.
+            if (weatherFx && proto != null && DHWeatherFxOverlay.IsRainWeather(proto))
+                continue;
+
             var alpha = _weather.GetWeatherPercent((uid, status));
             var sprite = _sprite.GetFrame(weather.Sprite, curTime);
 
