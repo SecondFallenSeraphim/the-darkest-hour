@@ -187,6 +187,16 @@ public sealed partial class DHWaldenConflictSystem : EntitySystem
             assault.TargetSystem = conflict.System;
             assault.TargetBody = conflict.Body;
             assault.StartSystem = conflict.StartSystem;
+            if (conflict.CarrierPath is { } carrierPath)
+                assault.CarrierPath = carrierPath;
+            if (conflict.CarrierStation is { } carrierStation)
+                assault.CarrierStation = carrierStation;
+            if (conflict.CarrierName is { } carrierName)
+                assault.CarrierName = carrierName;
+            if (conflict.DropshipPath is { } dropshipPath)
+                assault.DropshipPath = dropshipPath;
+            if (conflict.DropshipNames is { } dropshipNames)
+                assault.DropshipNames = dropshipNames;
         }
 
         _orbit.EnsureCampaign(rule, conflict.System.Id, conflict.Body);

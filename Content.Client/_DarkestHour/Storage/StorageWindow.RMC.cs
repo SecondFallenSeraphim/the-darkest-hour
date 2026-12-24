@@ -1,5 +1,4 @@
 using Content.Shared._DarkestHour.Storage;
-using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 
@@ -8,31 +7,19 @@ using Robust.Client.UserInterface.Controls;
 namespace Content.Client.UserInterface.Systems.Storage.Controls;
 
 /// <summary>
-/// RMC/CMU storage chrome helpers: FixedItemSize slot borders between cells.
-/// Port of Content.Client/_RMC14/Storage/StorageWindow.cs from RMC-14.
+/// RMC/CMU storage chrome helpers.
+/// Slot cell borders (WrapBorders) are intentionally disabled so FixedItemSize
+/// boards read as a continuous ribbed strip/grid without boxed cells.
 /// </summary>
 public sealed partial class StorageWindow
 {
+    /// <summary>
+    /// Previously drew 1px black hairlines between FixedItemSize cells (RMC port).
+    /// Disabled to match the ideal CMU open-bag look without visible cell/grid lines.
+    /// Hit targets and slot sizes are unchanged — only the separator chrome is omitted.
+    /// </summary>
     private PanelContainer? WrapBorders(Control control, int? fixedSizeX, int x, int right)
     {
-        if (fixedSizeX != null &&
-            x != 0 &&
-            (x != right || x % fixedSizeX == 0))
-        {
-            var thickness = x % fixedSizeX == 0
-                ? new Thickness(1, 0, 0, 0)
-                : new Thickness(0, 0, 1, 0);
-            var panel = new PanelContainer();
-            panel.PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.Transparent,
-                BorderColor = Color.Black,
-                BorderThickness = thickness
-            };
-            panel.AddChild(control);
-            return panel;
-        }
-
         return null;
     }
 

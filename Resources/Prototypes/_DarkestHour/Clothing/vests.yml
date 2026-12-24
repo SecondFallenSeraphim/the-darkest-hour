@@ -25,7 +25,7 @@
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestRepublic
   name: "RAC flak vest"
-  description: "A Republican Army Corps USMC-pattern soft vest. Class 1 only with a matching ultra-light plate inserted."
+  description: "A Republican Army Corps soft vest. Class 1 only with a matching ultra-light plate inserted."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jungle_armor_one.rsi
@@ -59,7 +59,7 @@
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestRepublicHeavy
   name: "RAC plated vest"
-  description: "A Republican Army Corps USMC-pattern heavy plate carrier. Class 3 only with a matching heavy plate inserted."
+  description: "A Republican Army Corps heavy plate carrier. Class 3 only with a matching heavy plate inserted."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jungle_armor_three.rsi
@@ -76,7 +76,7 @@
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestImperial
   name: "Imperial flak vest"
-  description: "A Ve-Yu / ИТМ soft armour vest in olive drab. Class 1 only with a matching ultra-light plate inserted."
+  description: "An Imperial Marine Corps soft armour vest in olive drab. Class 1 only with a matching ultra-light plate inserted."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_flak.rsi
@@ -110,7 +110,7 @@
   parent: DHClothingOuterVestBase
   id: DHClothingOuterVestImperialHeavy
   name: "Imperial plated vest"
-  description: "A Ve-Yu / ИТМ heavy plate carrier in olive drab. Class 3 only with a matching heavy plate inserted."
+  description: "An Imperial Marine Corps heavy plate carrier in olive drab. Class 3 only with a matching heavy plate inserted."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_plated.rsi

@@ -1,4 +1,6 @@
 using Content.Shared._DarkestHour.Assault;
+using Content.Shared._DarkestHour.Skills;
+using Content.Shared.Actions;
 using Content.Shared.DoAfter;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -174,3 +176,100 @@ public sealed class DHIntelPasswordMessage(string password) : BoundUserInterface
 {
     public string Password = password;
 }
+
+#region Каталог разведданных + сканер (CMU/RMC View Intel)
+
+/// <summary>Тип улики в личном каталоге (вкладки UI).</summary>
+[Serializable, NetSerializable]
+public enum DHIntelClueKind : byte
+{
+    Document,
+    DiskKey,
+    TerminalPassword,
+    Research,
+}
+
+/// <summary>Одна найденная улика: название источника, код, тип.</summary>
+[DataDefinition]
+[Serializable, NetSerializable]
+public sealed partial class DHIntelClueEntry
+{
+    [DataField]
+    public DHIntelClueKind Kind;
+
+    [DataField]
+    public string Title = string.Empty;
+
+    [DataField]
+    public string Code = string.Empty;
+
+    [DataField]
+    public string Source = string.Empty;
+}
+
+/// <summary>Личный каталог улик бойца (после чтения / скана / расшифровки диска).</summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(SharedDHIntelSystem))]
+public sealed partial class DHIntelKnowledgeComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public List<DHIntelClueEntry> Clues = new();
+}
+
+/// <summary>
+/// Как RMC <c>ViewIntelObjectives</c>: действие открывает окно найденных паролей/документов.
+/// На развед-офицерах; на intel-компьютере <see cref="AddAction"/> = false — открытие рукой.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(SharedDHIntelSystem))]
+public sealed partial class DHViewIntelComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public EntProtoId ActionId = "DHActionViewIntel";
+
+    [DataField, AutoNetworkedField]
+    public bool AddAction = true;
+
+    [DataField, AutoNetworkedField]
+    public EntityUid? Action;
+}
+
+/// <summary>Карманный сканер документов: InteractUsing по <see cref="DHIntelReadableComponent"/>.</summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class DHDocumentScannerComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public TimeSpan Delay = TimeSpan.FromSeconds(2.5);
+
+    /// <summary>Навык, ускоряющий скан; без него (у кого есть набор навыков) — медленнее / запрет при MinLevel.</summary>
+    [DataField, AutoNetworkedField]
+    public ProtoId<DHSkillPrototype> Skill = "DHSkillIntel";
+
+    [DataField, AutoNetworkedField]
+    public int MinSkillLevel = 1;
+}
+
+public sealed partial class DHViewIntelActionEvent : InstantActionEvent;
+
+[Serializable, NetSerializable]
+public sealed partial class DHIntelScanDoAfterEvent : SimpleDoAfterEvent;
+
+[Serializable, NetSerializable]
+public enum DHIntelReviewUiKey : byte
+{
+    Key,
+}
+
+[Serializable, NetSerializable]
+public sealed class DHIntelReviewState(List<DHIntelClueEntry> clues) : BoundUserInterfaceState
+{
+    public List<DHIntelClueEntry> Clues = clues;
+}
+
+[Serializable, NetSerializable]
+public sealed class DHIntelReviewRefreshMessage : BoundUserInterfaceMessage;
+
+#endregion
+
+/// <summary>Общая логика каталога/скана; серверная реализация — <c>DHIntelSystem</c>.</summary>
+public abstract partial class SharedDHIntelSystem : EntitySystem;

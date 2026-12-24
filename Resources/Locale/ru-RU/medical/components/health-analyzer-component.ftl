@@ -37,3 +37,13 @@ health-analyzer-window-scan-mode-active = АКТИВЕН
 health-analyzer-window-scan-mode-inactive = НЕАКТИВЕН
 
 health-analyzer-window-scan-mode-text = Режим сканирования:
+
+health-analyzer-window-body-model-tooltip = Выберите часть тела для осмотра
+health-analyzer-window-selected-part = {$part}
+health-analyzer-window-part-severity-ok = Состояние: в норме
+health-analyzer-window-part-severity-moderate = Состояние: умеренные повреждения
+health-analyzer-window-part-severity-severe = Состояние: тяжёлые повреждения
+health-analyzer-window-part-severity-missing = Состояние: отсутствует
+health-analyzer-window-part-healthy = Травм на этой части нет.
+health-analyzer-window-part-unknown = Состояние: неизвестно
+health-analyzer-window-part-no-data = Нет данных о травмах этой части.

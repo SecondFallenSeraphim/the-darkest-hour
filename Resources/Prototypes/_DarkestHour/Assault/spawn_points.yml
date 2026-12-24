@@ -20,6 +20,10 @@
     - DHGarrisonArtilleryOfficer
     - DHGarrisonQuartermaster
     - DHGarrisonRadioTechnician # пост РЭР — в бункере под комендатурой
+    - DHGarrisonInfantryOfficer
+    - DHGarrisonScoutOfficer
+    - DHGarrisonEWOfficer
+    - DHGarrisonSupportOfficer
   - type: Sprite
     layers:
     - state: green
@@ -92,6 +96,7 @@
     - DHGarrisonMortarCommander
     - DHGarrisonMortarOperator
     - DHGarrisonFieldArtillerist
+    - DHGarrisonEngineeringOfficer
   - type: Sprite
     layers:
     - state: green
@@ -172,6 +177,7 @@
     job_id: DHCarrierSupportOfficer
     jobs:
     - DHCarrierEWOfficer # офицер РЭР — в соседней каюте штаба
+    - DHCarrierScoutOfficer
   - type: Sprite
     layers:
     - state: green
@@ -252,6 +258,7 @@
     - DHMarineSquadLeader
     - DHMarineWeaponsSpecialist
     - DHMarineMachinegunner
+    - DHMarineCombatEngineer
   - type: Sprite
     layers:
     - state: green

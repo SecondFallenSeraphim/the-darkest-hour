@@ -6,7 +6,7 @@
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformService
   name: "Republican officer service uniform"
-  description: "USMC-pattern senior dress blues of a Republican Army commanding officer."
+  description: "Senior dress blues of a Republican Army commanding officer."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/dress_blues_senior.rsi
@@ -17,7 +17,7 @@
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformStaff
   name: "Republican staff uniform"
-  description: "USMC-pattern enlisted dress blues of Republican Army headquarters staff."
+  description: "Enlisted dress blues of Republican Army headquarters staff."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/dress_blues_enlisted.rsi
@@ -72,7 +72,7 @@
   parent: ClothingUniformBase
   id: DHImperialClothingUniformSupportOfficer
   name: "Imperial support officer uniform"
-  description: "A Ve-Yu / ИТМ staff uniform of an Imperial auxiliary support officer in olive drab with ochre buttons."
+  description: "A staff uniform of an Imperial auxiliary support officer in olive drab with ochre buttons."
   components:
   - type: Sprite
     sprite: _DarkestHour/_RMC14/Objects/Clothing/Uniforms/Command/ASO/aso_formal.rsi
@@ -83,7 +83,7 @@
   parent: ClothingOuterBase
   id: DHImperialClothingOuterTunicSupportOfficer
   name: "Imperial support officer tunic"
-  description: "A Ve-Yu / ИТМ tunic of an Imperial auxiliary support officer in olive drab with ochre trim. No armour."
+  description: "A tunic of an Imperial auxiliary support officer in olive drab with ochre trim. No armour."
   components:
   - type: Sprite
     sprite: _DarkestHour/_RMC14/Objects/Clothing/OuterClothing/Coats/aso/black.rsi

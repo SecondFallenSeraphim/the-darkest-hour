@@ -13,8 +13,9 @@
     materialComposition:
       Glass: 25
   - type: SpaceGarbage
+  # DarkestHour: CMU/RMC chemistry bottles (5 fill levels)
   - type: Sprite
-    sprite: Objects/Specific/Chemistry/bottle.rsi
+    sprite: _RMC14/Objects/Chemistry/bottles.rsi
     layers:
     - state: bottle-1
     - state: bottle-1-1
@@ -22,7 +23,7 @@
       visible: false
   - type: Appearance
   - type: SolutionContainerVisuals
-    maxFillLevels: 6
+    maxFillLevels: 5
     fillBaseName: bottle-1-
   - type: Edible
     edible: Drink

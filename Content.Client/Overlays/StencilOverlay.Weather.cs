@@ -1,8 +1,11 @@
 using System.Numerics;
+using Content.Client._DarkestHour.Environment;
+using Content.Shared._DarkestHour.CCVar;
 using Content.Shared.Light.Components;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Weather;
 using Robust.Client.Graphics;
+using Robust.Shared.Utility;
 
 namespace Content.Client.Overlays;
 
@@ -35,19 +38,37 @@ public sealed partial class StencilOverlay
         worldHandle.DrawTextureRect(stencil.Texture, worldBounds);
         var curTime = _timing.RealTime;
 
+        var weatherFx = _cfg.GetCVar(DHCVars.WeatherFx);
+
         foreach (var (uid, weather, status) in weathers)
         {
+            var proto = _entManager.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID;
+            var rain = proto != null && DHWeatherFxOverlay.IsRainWeather(proto);
             var alpha = _weather.GetWeatherPercent((uid, status));
-            var sprite = _sprite.GetFrame(weather.Sprite, curTime);
+            var spriteSpec = weather.Sprite;
+            var scale = 1f;
+            var shader = StencilDraw;
 
-            // Draw the rain
-            worldHandle.UseShader(_protoManager.Index(StencilDraw).Instance());
+            // Same Hybrisa marks, nearest 2x, drawn at half scale so one frame still covers one tile.
+            if (weatherFx && rain && weather.Sprite is SpriteSpecifier.Rsi rsi)
+            {
+                spriteSpec = new SpriteSpecifier.Rsi(Rain64Rsi, rsi.RsiState);
+                scale = 0.5f;
+                shader = RainDrawShader;
+                // Unshaded downpour marks are opaque; keep the street readable at night.
+                if (proto!.Contains("Downpour", StringComparison.Ordinal) || proto == "WeatherStorm")
+                    alpha = Math.Min(alpha, 0.30f);
+            }
+
+            var sprite = _sprite.GetFrame(spriteSpec, curTime);
+            worldHandle.UseShader(_protoManager.Index(shader).Instance());
             _parallax.DrawParallax(worldHandle,
                 worldAABB,
                 sprite,
                 curTime,
                 position,
                 weather.Scrolling ?? Vector2.Zero,
+                scale: scale,
                 modulate: (weather.Color ?? Color.White).WithAlpha(alpha));
         }
 

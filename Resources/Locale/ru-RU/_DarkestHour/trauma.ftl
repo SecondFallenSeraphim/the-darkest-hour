@@ -13,6 +13,7 @@ dh-trauma-pain-moderate = От боли трудно думать.
 dh-trauma-pain-mild = Раны ноют.
 
 dh-trauma-desc-damage = Раны: {$brute} механических, {$burn} ожоговых
+dh-trauma-desc-missing = Часть отсутствует
 dh-trauma-desc-fracture = Перелом кости
 dh-trauma-desc-fracture-splinted = Перелом кости (шина)
 dh-trauma-desc-internal-bleeding = Внутреннее кровотечение

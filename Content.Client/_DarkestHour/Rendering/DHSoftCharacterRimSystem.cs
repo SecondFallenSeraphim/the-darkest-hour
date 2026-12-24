@@ -20,7 +20,8 @@ public sealed partial class DHSoftCharacterRimSystem : EntitySystem
     [Dependency] private SpriteSystem _sprite = default!;
 
     private static readonly ProtoId<ShaderPrototype> ShaderProto = "DHSoftCharacterRim";
-    private static readonly Color RimColor = Color.FromHex("#0A101866");
+    // Clarity look: denser dark contact rim (still muted, not neon).
+    private static readonly Color RimColor = Color.FromHex("#080E166F");
 
     private readonly Dictionary<EntityUid, ShaderInstance> _shaders = new();
     private readonly HashSet<EntityUid> _seen = new();
@@ -108,8 +109,8 @@ public sealed partial class DHSoftCharacterRimSystem : EntitySystem
             shader.SetParameter("outline_fullbright", false);
             shader.SetParameter("outline_color", RimColor);
             shader.SetParameter("outline_width", 1f);
-            shader.SetParameter("light_boost", 1.35f);
-            shader.SetParameter("light_gamma", 1.05f);
+            shader.SetParameter("light_boost", 1.5f);
+            shader.SetParameter("light_gamma", 0.98f);
             shader.SetParameter("light_whitepoint", 32f);
             _shaders[uid] = shader;
         }

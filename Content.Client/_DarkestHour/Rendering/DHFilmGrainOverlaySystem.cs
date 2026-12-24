@@ -139,8 +139,8 @@ public sealed partial class DHFilmGrainOverlay : Overlay
         if (ScreenTexture == null)
             return;
 
-        // Cap intensity low — cinematic dust, not CRT snow.
-        var intensity = 0.028f + 0.022f * Strength;
+        // Clarity: restrained cinematic dust, not CRT snow.
+        var intensity = 0.022f + 0.016f * Strength;
         _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
         _shader.SetParameter("intensity", intensity);
 

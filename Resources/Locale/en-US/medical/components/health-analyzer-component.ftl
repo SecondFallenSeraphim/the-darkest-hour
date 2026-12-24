@@ -24,3 +24,13 @@ health-analyzer-window-scan-mode-active = Active
 health-analyzer-window-scan-mode-inactive = Inactive
 
 health-analyzer-popup-scan-target = {CAPITALIZE(THE($user))} is trying to scan you!
+
+health-analyzer-window-body-model-tooltip = Select a body part to inspect
+health-analyzer-window-selected-part = {$part}
+health-analyzer-window-part-severity-ok = Status: healthy
+health-analyzer-window-part-severity-moderate = Status: moderate damage
+health-analyzer-window-part-severity-severe = Status: severe damage
+health-analyzer-window-part-severity-missing = Status: missing
+health-analyzer-window-part-healthy = No trauma on this part.
+health-analyzer-window-part-unknown = Status: unknown
+health-analyzer-window-part-no-data = No trauma data for this part.

@@ -18,6 +18,9 @@ dh-skill-artillery-desc = Naval artillery, anti-orbital guns, field guns, mortar
 dh-skill-command = Command
 dh-skill-command-desc = Com-module orders and command computers.
 
+dh-skill-intel = Intelligence
+dh-skill-intel-desc = Field intel: document scanners, faster reading of folders and reports, reviewing found passwords and codes.
+
 dh-skill-level-0 = untrained
 dh-skill-level-1 = basic training
 dh-skill-level-2 = specialist

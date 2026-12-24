@@ -158,6 +158,22 @@
     - Handcuffs
     - DHIFAKFilled
 
+# Офицер разведки: сверхлёгкий жилет класса 1 + сканер документов (CMU/RMC intel).
+- type: startingGear
+  parent: DHRepublicGearBase
+  id: DHGarrisonScoutOfficerGear
+  equipment:
+    id: DHDogtagsGarrisonSniper
+    outerClothing: DHClothingOuterVestRepublic
+  storage:
+    back:
+    - DHArmorSpecialCamo
+    - DHPainkillerAutoinjector
+    - DHIFAKFilled
+    - Binoculars
+    - DHArmorPlateClass1
+    - DHDocumentScanner
+
 - type: startingGear
   parent: DHRepublicFlamerGear
   id: DHGarrisonFlamerGear
@@ -856,6 +872,28 @@
     - DHOverwatchTabletEmpire
     - DHPocketScanner
 
+# Офицер разведки: сверхлёгкий жилет класса 1 + сканер документов (CMU/RMC intel).
+- type: startingGear
+  parent: DHCarrierCommandGearBase
+  id: DHCarrierScoutOfficerGear
+  equipment:
+    id: DHDogtagsCarrierScoutOfficer
+    ears: DHClothingHeadsetAltImperialCommand
+    jumpsuit: DHImperialClothingUniformSupportOfficer
+    head: DHImperialClothingHeadCapSupportOfficer
+    outerClothing: DHClothingOuterVestImperial
+  storage:
+    back:
+    - DHPainkillerAutoinjector
+    - DHIFAKFilled
+    - PinpointerSyndicateNuclear
+    - DHMagazine145x114Std
+    - DHMagazine145x114Std
+    - Binoculars
+    - DHArmorPlateClass1
+    - DHOverwatchTabletEmpire
+    - DHDocumentScanner
+
 # Командир отряда десанта (решение автора 2026-11-19): снаряжение стрелка, плюс ЛЦУ, бинокль, планшет тактической
 # карты, детектор движения и сигнальные ракеты — как у офицера гарнизона Республики. Основное оружие — из вендомата.
 - type: startingGear
@@ -1101,6 +1139,14 @@
   components:
   - type: PresetIdCard
     job: DHCarrierEWOfficer
+
+- type: entity
+  parent: DHDogtags
+  id: DHDogtagsCarrierScoutOfficer
+  suffix: Scout Officer
+  components:
+  - type: PresetIdCard
+    job: DHCarrierScoutOfficer
 
 - type: entity
   parent: DHDogtags

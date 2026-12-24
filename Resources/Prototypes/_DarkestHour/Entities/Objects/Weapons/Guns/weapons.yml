@@ -2377,7 +2377,7 @@
   parent: DHWeaponRifleIR17
   id: DHWeaponRifleIR7
   name: "IR-7"
-  description: "A lighter Ve-Yu / Three Worlds Shock carbine cut from the IR-17 pattern. Black receiver with white polymer handguard slots, cheek rest and optic. Uses 8.42x54mm ImpS, ImpR and ImpZ."
+  description: "A lighter Imperial Marine Corps carbine cut from the IR-17 pattern. Black receiver with white polymer handguard slots, cheek rest and optic. Uses 8.42x54mm ImpS, ImpR and ImpZ."
   components:
   - type: Sprite
     sprite: _DarkestHour/Objects/Weapons/Guns/ir7.rsi

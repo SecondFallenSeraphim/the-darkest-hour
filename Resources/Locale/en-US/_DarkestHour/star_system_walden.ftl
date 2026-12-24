@@ -1,5 +1,12 @@
 # Walden sector star systems (dense)
 
+dh-star-system-val1 = VAL-1 system
+dh-celestial-val1 = VAL-1
+dh-celestial-val1-desc = A dim staging star on a quiet Walden transit lane. Empty space near the chart origin — carriers muster here before rift jumps.
+dh-celestial-val1-rock-desc = A lonely rock on the VAL-1 lane.
+dh-celestial-val1-rock-a = VAL-1 rock
+dh-celestial-val1-rock-b = VAL-1 rock
+
 dh-star-system-val18 = VAL-18 system
 dh-celestial-val18 = VAL-18
 dh-celestial-val18-desc = A warm main-sequence star on the Walden frontier. Inner orbits are bright but survivable.

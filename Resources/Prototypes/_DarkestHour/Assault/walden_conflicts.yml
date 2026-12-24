@@ -1,5 +1,6 @@
 # Сектор Вальден — конфликты (тотальная переработка §8). Лобби-голосование VAL-18-E / VAL-7-B / VAL-24-2f; Atk/Def по лору.
 # System/Body/StartSystem wire cruise + campaign defaults (legacy REP-27 / Tau / Varda are hidden).
+# All conflicts stage the assault carrier in empty transit VAL-1 (not a contested star-center).
 
 - type: dhWaldenConflict
   id: DHWaldenVAL18
@@ -9,7 +10,7 @@
   defender: Expedition
   system: DHSystemVAL18
   body: E
-  startSystem: DHSystemVAL7
+  startSystem: DHSystemVAL1
   plotId: VAL-18
 
 - type: dhWaldenConflict
@@ -20,7 +21,7 @@
   defender: Republic
   system: DHSystemVAL7
   body: B
-  startSystem: DHSystemVAL18
+  startSystem: DHSystemVAL1
   plotId: VAL-7
 
 - type: dhWaldenConflict
@@ -31,5 +32,9 @@
   defender: Republic
   system: DHSystemVAL24
   body: P2F
-  startSystem: DHSystemVAL7
+  startSystem: DHSystemVAL1
   plotId: VAL-24
+  carrierPath: /Maps/_DarkestHour/Distress/onk_carrier.yml
+  carrierStation: DHStationEKCarrier
+  carrierName: dh-assault-carrier-name-onk
+  dropshipNames: []

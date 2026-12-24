@@ -2,6 +2,7 @@ using Content.Server._DarkestHour.Mapping;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._DarkestHour.Levels;
 using Robust.Shared.ContentPack;
+using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Utility;
@@ -11,6 +12,28 @@ namespace Content.IntegrationTests.Tests._DarkestHour.Mapping;
 [TestFixture]
 public sealed class DHMapSaveTest : GameTest
 {
+    [Test]
+    public async Task OnkCarrierDeckLoads()
+    {
+        var server = Pair.Server;
+        var entityManager = server.ResolveDependency<IEntityManager>();
+        var mapSystem = entityManager.System<SharedMapSystem>();
+        var loader = entityManager.System<MapLoaderSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var map = mapSystem.CreateMap(out var mapId);
+            try
+            {
+                Assert.That(loader.TryLoadGrid(mapId, new ResPath("/Maps/_DarkestHour/Distress/onk_carrier_deck.yml"), out _), Is.True);
+            }
+            finally
+            {
+                entityManager.DeleteEntity(map);
+            }
+        });
+    }
+
     [Test]
     public async Task SavemapPersistsLinkedZLevelsBesidePrimary()
     {

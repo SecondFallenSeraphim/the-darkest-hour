@@ -84,6 +84,14 @@
   components:
   - type: SpawnPoint
     job_id: DHEKPlatoonCommander
+    jobs:
+    - DHEKInfantryOfficer
+    - DHEKTransportCaptain
+    - DHEKEngineeringOfficer
+    - DHEKScoutOfficer
+    - DHEKEWOfficer
+    - DHEKSupportOfficer
+    - DHEKSergeant
   - type: Sprite
     layers:
     - state: green
@@ -189,6 +197,8 @@
   components:
   - type: SpawnPoint
     job_id: DHEKRifleman
+    jobs:
+    - DHEKWeaponsSpecialist
   - type: Sprite
     layers:
     - state: green
@@ -400,6 +410,8 @@
   components:
   - type: SpawnPoint
     job_id: DHEKEngineer
+    jobs:
+    - DHEKTechnician
   - type: Sprite
     layers:
     - state: green
@@ -504,8 +516,30 @@
   components:
   - type: SpawnPoint
     job_id: DHEKPilot
+    jobs:
+    - DHEKAttackPilot
   - type: Sprite
     layers:
     - state: green
     - sprite: _DarkestHour/Interface/ek_job_icons.rsi
       state: ek_pilot
+
+- type: entity
+  parent: SpawnPointJobBase
+  id: SpawnPointDHEKArtillerist
+  name: EC artillery and vehicle crew spawn point
+  components:
+  - type: SpawnPoint
+    job_id: DHEKArtillerist
+    jobs:
+    - DHEKTankCommander
+    - DHEKTankCrew
+    - DHEKAPCCommander
+    - DHEKAPCCrew
+    - DHEKMortarOperator
+    - DHEKFieldArtillerist
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _DarkestHour/Interface/ek_job_icons.rsi
+      state: ek_rifleman

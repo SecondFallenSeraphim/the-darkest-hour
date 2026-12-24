@@ -345,9 +345,11 @@ opening('zone', 'hangar', margin=2)
 # --- ангарная палуба (уровень 0, под ВПП): орудия, снаряжение десанта, экипажи и расчёты
 rx0, ry0, rx1, ry1 = ibox('hangar')
 # ОНК: без полевых орудий — здесь сборный пункт пулемётчиков и огнемётчиков.
-spawn('SpawnPointDHEKMachinegunner', [(rx1 - 3, ry1 - 8 - i) for i in range(4)], 2)
+spawn('SpawnPointDHEKMachinegunner', [(rx1 - 3, ry1 - 8 - i) for i in range(4)], 4)
 spawn('SpawnPointDHEKFlamer', [(rx1 - 3, ry1 - 14 - i) for i in range(4)], 2)
 spawn('SpawnPointDHEKEngineer', [(rx1 - 3, ry1 - 20 - i) for i in range(4)], 2)
+artillery_cells = [(x, y) for y in range(ry1 - 6, ry0 + 2, -2) for x in range(rx0 + 4, rx1 - 2, 3)]
+spawn('SpawnPointDHEKArtillerist', artillery_cells, 13)
 assert put('DHPowerLoader', rx0 + 2, ry1 - 2), 'погрузчик на ангарной палубе'
 
 # --- погреб (уровень 0, под ПВО): запас ракет-перехватчиков
@@ -448,6 +450,8 @@ for room, point in CABINS:
     put('ChairOfficeDark', a0, b0 + 1, FACE['S'])
     put('PottedPlantRandom', a1, b0)
     spawn(point, [(a0 + 2, (b0 + b1) // 2), (a0 + 3, (b0 + b1) // 2)], 1)
+x0, y0, x1, y1 = ibox('wardroom')
+spawn('SpawnPointDHEKPlatoonCommander', [(x0 + 2 + i, y0 + 5) for i in range(6)], 6)
 door('cmd3', 'engR', 'AirlockEngineering')
 
 # --- инженерный отсек
@@ -468,6 +472,7 @@ for i, proto in enumerate(('LockerEngineerFilled', 'LockerEngineerFilled', 'Vend
                            'WeldingFuelTankFull', 'WaterTankFull')):
     put(proto, x0 + 1 + i * 2, y0)
 spawn('SpawnPointDHEKEngineer', [(cx + d, y0 + 3) for d in (-3, -2, 2, 3)], 2)
+spawn('SpawnPointDHEKEngineer', [(x0 + 2 + i, y0 + 3) for i in range(x1 - x0 - 2)], 8)
 door('eng', 'engL', 'AirlockEngineeringLocked', width=2)
 door('eng', 'engR', 'AirlockEngineeringLocked', width=2)
 door('eng', 'labs', 'AirlockMedicalGlassLocked', width=3)
@@ -509,7 +514,9 @@ put('HandheldHealthAnalyzer', x1 - 5, y0, force=True)
 put('MedkitCombatFilled', x1 - 5, y0, force=True)
 put('DHBloodPackFull', x1 - 4, y0, n=4, force=True)
 put('VendingMachineWallMedical', x0 - 1, (y0 + y1) // 2, PI / 2, force=True)
-spawn('SpawnPointDHEKMedic', [(x, (y0 + y1) // 2) for x in range(x0 + 2, x1 - 1, 3)], 2)
+spawn('SpawnPointDHEKMedic', [(x, (y0 + y1) // 2) for x in (x0 + 2, x0 + 5)], 2)
+spawn('SpawnPointDHEKMedic', [(x, (y0 + y1) // 2) for x in range(x0 + 8, x1 - 1, 2)], 6)
+spawn('SpawnPointDHEKMedic', [(x1 - 3, (y0 + y1) // 2)], 1)
 for room in ('or1', 'or2'):
     a0, b0, a1, b1 = ibox(room)
     cx = (a0 + a1) // 2
@@ -556,7 +563,7 @@ for room, side in (('rift', 'W'), ('art', 'W'), ('zone', 'N'), ('hangar', 'E'), 
     apc(room, side)
 
 # --- пилоты челнока — у рампы в ангаре
-spawn('SpawnPointDHEKPilot', sorted((p for p in INNER['zone'] if p not in HOLE), key=lambda p: (-p[0], -p[1])), 1)
+spawn('SpawnPointDHEKPilot', sorted((p for p in INNER['zone'] if p not in HOLE), key=lambda p: (-p[0], -p[1])), 2)
 
 # --- СН: от подстанций до каждого ЛКП по клеткам корабля
 ship = set(T)

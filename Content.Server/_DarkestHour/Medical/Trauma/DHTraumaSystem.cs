@@ -639,18 +639,34 @@ public sealed partial class DHTraumaSystem : EntitySystem
         return false;
     }
 
-    /// <summary>Строки для анализатора здоровья: по частям тела (без общего урона) и уровень боли.</summary>
+    /// <summary>
+    /// Снимок для медсканера: кукла по зонам + глобальные строки (боль, реанимация…).
+    /// Находки по частям уходят в <see cref="DHTraumaComponent.AnalyzerParts"/>, а не в общий список.
+    /// </summary>
     private void UpdateSummary(Entity<DHTraumaComponent> ent)
     {
         UpdateAlerts(ent);
         var comp = ent.Comp;
         var lines = new List<string>();
+        var organs = GetOrgans(ent);
+        var analyzerParts = new List<DHAnalyzerPartStatus>(DHTraumaConstants.Parts.Length);
 
         foreach (var category in DHTraumaConstants.Parts)
         {
+            var present = organs.ContainsKey(category);
             var findings = new List<string>();
-            if (comp.Parts.TryGetValue(category, out var part))
+            DHPartTrauma? part = null;
+            if (comp.Parts.TryGetValue(category, out var stored))
+                part = stored;
+
+            if (part != null)
             {
+                if (part.Brute >= 1f || part.Burn >= 1f)
+                {
+                    findings.Add(Loc.GetString("dh-trauma-desc-damage",
+                        ("brute", (int) part.Brute), ("burn", (int) part.Burn)));
+                }
+
                 if (part.Fracture)
                     findings.Add(Loc.GetString(part.Splinted ? "dh-trauma-desc-fracture-splinted" : "dh-trauma-desc-fracture"));
                 if (part.InternalBleeding > 0f)
@@ -687,8 +703,17 @@ public sealed partial class DHTraumaSystem : EntitySystem
                 }
             }
 
-            if (findings.Count > 0)
-                lines.Add(Loc.GetString("dh-trauma-analyzer-part", ("part", PartName(category)), ("findings", string.Join(", ", findings))));
+            if (!present)
+                findings.Insert(0, Loc.GetString("dh-trauma-desc-missing"));
+
+            analyzerParts.Add(new DHAnalyzerPartStatus
+            {
+                Category = category,
+                Severity = ClassifyAnalyzerSeverity(comp, category, part, present),
+                Brute = part?.Brute ?? 0f,
+                Burn = part?.Burn ?? 0f,
+                Findings = findings,
+            });
         }
 
         var painKey = comp.Pain switch
@@ -706,11 +731,106 @@ public sealed partial class DHTraumaSystem : EntitySystem
         _implants.AddSummary(ent, lines);
         _stims.AddSummary(ent, lines);
 
-        if (lines.SequenceEqual(comp.Summary))
+        if (lines.SequenceEqual(comp.Summary) && AnalyzerPartsEqual(comp.AnalyzerParts, analyzerParts))
             return;
 
         comp.Summary = lines;
+        comp.AnalyzerParts = analyzerParts;
         Dirty(ent);
+    }
+
+    private static bool AnalyzerPartsEqual(List<DHAnalyzerPartStatus> a, List<DHAnalyzerPartStatus> b)
+    {
+        if (a.Count != b.Count)
+            return false;
+
+        for (var i = 0; i < a.Count; i++)
+        {
+            var left = a[i];
+            var right = b[i];
+            if (left.Category != right.Category ||
+                left.Severity != right.Severity ||
+                MathF.Abs(left.Brute - right.Brute) > 0.5f ||
+                MathF.Abs(left.Burn - right.Burn) > 0.5f ||
+                !left.Findings.SequenceEqual(right.Findings))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Цвет зоны на кукле: отсутствует / тяжёлая / умеренная / здоровая.</summary>
+    private static DHAnalyzerPartSeverity ClassifyAnalyzerSeverity(
+        DHTraumaComponent comp,
+        string category,
+        DHPartTrauma? part,
+        bool present)
+    {
+        if (!present)
+            return DHAnalyzerPartSeverity.Missing;
+
+        var max = MaxOf(comp, category);
+        var damage = (part?.Brute ?? 0f) + (part?.Burn ?? 0f);
+        var ratio = max > 0f ? damage / max : 0f;
+
+        var severeInjury =
+            part is { Fracture: true, Splinted: false } ||
+            part is { InternalBleeding: > 0.5f } ||
+            part is { DeepBurn: true } ||
+            part is { Unexploded: true } ||
+            (category == "Head" && comp.BrainInjury) ||
+            (category == "Head" && comp.AirwayBlocked) ||
+            (category == "Torso" && comp.Pneumothorax >= 0.45f) ||
+            (category == "Torso" && comp.Spinal != DHSpinalInjury.None) ||
+            OrganFailingIn(comp, category);
+
+        if (ratio >= 0.6f || severeInjury)
+            return DHAnalyzerPartSeverity.Severe;
+
+        var moderateInjury =
+            part is { Fracture: true } ||
+            part is { InternalBleeding: > 0f } ||
+            part is { Shrapnel: > 0 } ||
+            part is { Nerve: true } ||
+            part is { Tourniquet: not null } ||
+            (category == "Head" && comp.Disfigured) ||
+            (category == "Torso" && comp.Pneumothorax > 0f) ||
+            OrganDamagedIn(comp, category);
+
+        if (ratio >= 0.2f || moderateInjury)
+            return DHAnalyzerPartSeverity.Moderate;
+
+        return DHAnalyzerPartSeverity.Ok;
+    }
+
+    private static bool OrganDamagedIn(DHTraumaComponent comp, string category)
+    {
+        if (!DHTraumaConstants.OrgansIn.TryGetValue(category, out var inside))
+            return false;
+
+        foreach (var organ in inside)
+        {
+            if (comp.Organs.TryGetValue(organ, out var damage) && damage >= 1f)
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool OrganFailingIn(DHTraumaComponent comp, string category)
+    {
+        if (!DHTraumaConstants.OrgansIn.TryGetValue(category, out var inside))
+            return false;
+
+        foreach (var organ in inside)
+        {
+            if (comp.Organs.TryGetValue(organ, out var damage) && damage >= comp.OrganMaxDamage)
+                return true;
+        }
+
+        return false;
     }
 
     private void Tick(Entity<DHTraumaComponent> ent, TimeSpan now)

@@ -1,3 +1,4 @@
+using Content.Client._DarkestHour.Medical.HealthAnalyzer; // DarkestHour
 using Content.Shared._DarkestHour.Medical.Blood; // DarkestHour
 using Content.Shared._DarkestHour.Medical.Trauma; // DarkestHour
 using System.Linq;
@@ -34,6 +35,10 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
     private readonly DamageableSystem _damageable;
     private readonly SpriteSystem _spriteSystem;
 
+    private readonly DHHealthAnalyzerDoll _bodyDoll = new();
+    private string _selectedPart = "Torso";
+    private List<DHAnalyzerPartStatus> _analyzerParts = new();
+
     public HealthAnalyzerControl()
     {
         RobustXamlLoader.Load(this);
@@ -44,6 +49,15 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
         _prototypes = dependencies.Resolve<IPrototypeManager>();
         _spriteSystem = _entityManager.System<SpriteSystem>();
         _damageable = _entityManager.System<DamageableSystem>();
+
+        BodyDollHost.AddChild(_bodyDoll);
+        _bodyDoll.OnZoneSelected += OnBodyPartSelected;
+    }
+
+    private void OnBodyPartSelected(string category)
+    {
+        _selectedPart = category;
+        RefreshSelectedPartPanel();
     }
 
     /// <summary>
@@ -80,6 +94,8 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
             ScanModeLabel.FontColorOverride = Color.Red;
             SpriteView.Visible = false;
             NoDataTex.Visible = true;
+            BodyScanContainer.Visible = false;
+            _bodyDoll.ClearSeverities();
             return;
         }
         NoPatientDataText.Visible = false;
@@ -140,8 +156,7 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
         // Total Damage
         DamageLabel.Text = _damageable.GetTotalDamage(target.Value).ToString();
 
-        // Alerts
-        // DarkestHour: травмы по частям тела (переломы, внутреннее кровотечение, осколки, органы, боль).
+        // Alerts: global only (pain / revive / implants). Per-part trauma is on the body doll panel.
         var traumaLines = _entityManager.TryGetComponent<DHTraumaComponent>(target.Value, out var trauma)
             ? trauma.Summary
             : null;
@@ -172,7 +187,6 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
             });
         }
 
-        // DarkestHour: травмы.
         if (traumaLines != null)
         {
             foreach (var line in traumaLines)
@@ -187,6 +201,22 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
             }
         }
 
+        // DarkestHour: body model coloured by part damage + selected-part readout.
+        if (trauma != null)
+        {
+            _analyzerParts = trauma.AnalyzerParts;
+            BodyScanContainer.Visible = true;
+            _bodyDoll.SetSeverities(_analyzerParts);
+            _bodyDoll.Selection = _selectedPart;
+            RefreshSelectedPartPanel();
+        }
+        else
+        {
+            _analyzerParts = new List<DHAnalyzerPartStatus>();
+            BodyScanContainer.Visible = false;
+            _bodyDoll.ClearSeverities();
+        }
+
         // Damage Groups
         var damageSortedGroups =
             _damageable.GetDamagePerGroup(target.Value)
@@ -196,6 +226,77 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
         var damagePerType = _damageable.GetAllDamage(target.Value).DamageDict;
 
         DrawDiagnosticGroups(damageSortedGroups, damagePerType);
+    }
+
+    private void RefreshSelectedPartPanel()
+    {
+        var partName = Loc.TryGetString($"dh-surgery-part-{_selectedPart}", out var localized) && localized != null
+            ? localized
+            : _selectedPart;
+        SelectedPartTitle.Text = Loc.GetString("health-analyzer-window-selected-part", ("part", partName));
+
+        var status = _analyzerParts.FirstOrDefault(p => p.Category == _selectedPart);
+        if (status == null)
+        {
+            SelectedPartSeverity.Text = Loc.GetString("health-analyzer-window-part-unknown");
+            SelectedPartSeverity.FontColorOverride = Color.Gray;
+            SelectedPartFindings.RemoveAllChildren();
+            SelectedPartEmpty.Visible = true;
+            SelectedPartEmpty.Text = Loc.GetString("health-analyzer-window-part-no-data");
+            return;
+        }
+
+        SelectedPartSeverity.Text = Loc.GetString(status.Severity switch
+        {
+            DHAnalyzerPartSeverity.Ok => "health-analyzer-window-part-severity-ok",
+            DHAnalyzerPartSeverity.Moderate => "health-analyzer-window-part-severity-moderate",
+            DHAnalyzerPartSeverity.Severe => "health-analyzer-window-part-severity-severe",
+            DHAnalyzerPartSeverity.Missing => "health-analyzer-window-part-severity-missing",
+            _ => "health-analyzer-window-part-unknown",
+        });
+        SelectedPartSeverity.FontColorOverride = status.Severity switch
+        {
+            DHAnalyzerPartSeverity.Ok => Color.FromHex("#2f8f4a"),
+            DHAnalyzerPartSeverity.Moderate => Color.FromHex("#c9a035"),
+            DHAnalyzerPartSeverity.Severe => Color.FromHex("#b03838"),
+            DHAnalyzerPartSeverity.Missing => Color.FromHex("#606060"),
+            _ => Color.Gray,
+        };
+
+        SelectedPartFindings.RemoveAllChildren();
+
+        var damageLine = status.Brute >= 1f || status.Burn >= 1f
+            ? Loc.GetString("dh-trauma-desc-damage", ("brute", (int) status.Brute), ("burn", (int) status.Burn))
+            : null;
+
+        if (damageLine != null)
+        {
+            SelectedPartFindings.AddChild(new Label
+            {
+                Text = "· " + damageLine,
+                FontColorOverride = Color.FromHex("#d0c8b0"),
+            });
+        }
+
+        foreach (var finding in status.Findings)
+        {
+            // Числа ран уже показаны выше из Brute/Burn.
+            if (damageLine != null && finding == damageLine)
+                continue;
+
+            var label = new Label
+            {
+                Text = "· " + finding,
+                Margin = new Thickness(0, 1),
+                MaxWidth = 220,
+            };
+            SelectedPartFindings.AddChild(label);
+        }
+
+        var hasContent = SelectedPartFindings.ChildCount > 0;
+        SelectedPartEmpty.Visible = !hasContent && status.Severity == DHAnalyzerPartSeverity.Ok;
+        if (SelectedPartEmpty.Visible)
+            SelectedPartEmpty.Text = Loc.GetString("health-analyzer-window-part-healthy");
     }
 
     /// <summary>

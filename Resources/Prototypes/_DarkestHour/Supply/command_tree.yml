@@ -2,7 +2,7 @@
 # Shared skeleton (2026-12-17): intel → supply → fire → engineering → aviation/air-defence → specials.
 # Faction accents via costs/effects (Empire orbital/SKAT/Black Queen; Republic FOB/med/ПВО+ПЗРК;
 # ONC chronite/OGC turrets/early AFV). Республика без авиации — слот 5 = ПВО и обнаружение.
-# Узлы — DHComputerCommandTree*. 1–2 базовые, 3 — доктрина (exclusive), 4 — вершина (requires + requiresAny).
+# Узлы — DHComputerCommandTree*. 1–2 базовые, 3 — доктрина (exclusive), 4 — вершина.
 # unlocks / equipment / hardpoints / incomeBonus / maxBonus / elevatorTime / discount.
 # ОБТ со старта у всех сторон; премиум-обвесы танка/БТР — через hardpoints узлов.
 # Сгенерировано: Tools/_DarkestHour/supply/gen_tree.py. Код — DHCommandPointsSystem.

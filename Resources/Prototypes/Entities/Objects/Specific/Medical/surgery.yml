@@ -22,11 +22,12 @@
   components:
   - type: DHSurgicalTool # DarkestHour: хирургия
     kind: Cautery
+  # DarkestHour: CMU/RMC surgical tool sprites
   - type: Sprite
-    sprite: Objects/Specific/Medical/Surgery/cautery.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/cautery.rsi
     state: cautery
   - type: Item
-    sprite: Objects/Specific/Medical/Surgery/cautery.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/cautery.rsi
     storedRotation: 90
   - type: MeleeWeapon
     damage:
@@ -46,10 +47,10 @@
   - type: DHSurgicalTool # DarkestHour: хирургия
     kind: Drill
   - type: Sprite
-    sprite: Objects/Specific/Medical/Surgery/drill.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/drill.rsi
     state: drill
   - type: Item
-    sprite: Objects/Specific/Medical/Surgery/drill.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/drill.rsi
     shape:
     - 0,0,1,0
     - 1,1,1,1
@@ -80,10 +81,10 @@
     types:
       - Knife
   - type: Sprite
-    sprite: Objects/Specific/Medical/Surgery/scalpel.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/scalpel.rsi
     state: scalpel
   - type: Item
-    sprite: Objects/Specific/Medical/Surgery/scalpel.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/scalpel.rsi
     storedRotation: 90
   - type: MeleeWeapon
     wideAnimationRotation: 90
@@ -164,11 +165,12 @@
   components:
   - type: DHSurgicalTool # DarkestHour: хирургия
     kind: Retractor
+  # DarkestHour: CMU/RMC retractor
   - type: Sprite
-    sprite: Objects/Specific/Medical/Surgery/scissors.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/retractor.rsi
     state: retractor
   - type: Item
-    sprite: Objects/Specific/Medical/Surgery/scissors.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/retractor.rsi
     storedRotation: 90
 
 - type: entity
@@ -180,8 +182,10 @@
   - type: DHSurgicalTool # DarkestHour: хирургия
     kind: Hemostat
   - type: Sprite
+    sprite: _RMC14/Objects/Medical/Surgery/hemostat.rsi
     state: hemostat
   - type: Item
+    sprite: _RMC14/Objects/Medical/Surgery/hemostat.rsi
     heldPrefix: hemostat
     storedRotation: 90
 
@@ -204,12 +208,13 @@
   - type: Utensil
     types:
       - Knife
+  # DarkestHour: CMU/RMC bonesaw
   - type: Sprite
-    sprite: Objects/Specific/Medical/Surgery/saw.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/saw.rsi
     state: saw
   - type: Item
     size: Normal
-    sprite: Objects/Specific/Medical/Surgery/saw.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/saw.rsi
     storedRotation: 90
   - type: Tool
     qualities:

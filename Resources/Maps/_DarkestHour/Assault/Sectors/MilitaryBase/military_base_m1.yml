@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/10/2026 12:00:00
-  entityCount: 2738
+  entityCount: 2746
 maps: []
 grids:
 - 1
@@ -14097,4 +14097,46 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.5,-24.5
+- proto: DHSpawnPointRepublicCommand
+  entities:
+  - uid: 2739
+    components:
+    - type: Transform
+      parent: 1
+      pos: -3.5,-13.5
+  - uid: 2740
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,-13.5
+  - uid: 2741
+    components:
+    - type: Transform
+      parent: 1
+      pos: -1.5,-13.5
+  - uid: 2742
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-13.5
+  - uid: 2743
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,-13.5
+  - uid: 2744
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-13.5
+  - uid: 2745
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,-13.5
+  - uid: 2746
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,-13.5
 ...

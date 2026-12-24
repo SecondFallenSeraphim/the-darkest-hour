@@ -37,7 +37,7 @@
       types:
         Piercing: 40.5
   - type: DHBallistics
-    penetrationClass: 5
+    penetrationClass: 6
     armorPenetration: 0.7
     unarmoredMultiplier: 1.0
     armoredMultiplier: 1.0
@@ -54,7 +54,7 @@
         Piercing: 69.8
         Structural: 33.8
   - type: DHBallistics
-    penetrationClass: 5
+    penetrationClass: 6
     armorPenetration: 0.85
     unarmoredMultiplier: 1.0
     armoredMultiplier: 1.0
@@ -71,7 +71,7 @@
         Piercing: 48
         Structural: 12
   - type: DHBallistics
-    penetrationClass: 5
+    penetrationClass: 6
     armorPenetration: 0.75
     unarmoredMultiplier: 1.0
     armoredMultiplier: 1.05
@@ -88,7 +88,7 @@
         Piercing: 45
         Structural: 18
   - type: DHBallistics
-    penetrationClass: 5
+    penetrationClass: 6
     armorPenetration: 0.72
     unarmoredMultiplier: 1.0
     armoredMultiplier: 1.0

@@ -23,8 +23,8 @@
     color: "#FFEFD2"
     energy: 1
     radius: 10
-    # Cleaner indoor falloff (DarkestHour shader polish): softer edge, less hard circle.
-    softness: 1.8
+    # Clarity look: firmer indoor falloff — less muddy mid-pools, still soft edge.
+    softness: 1.55
     offset: "0, -0.5"
   - type: PoweredLightVisuals
     spriteStateMap:
@@ -428,8 +428,8 @@
     color: "#FFEFD2"
     energy: 1.0
     radius: 6
-    # Cleaner indoor falloff (DarkestHour shader polish).
-    softness: 1.75
+    # Clarity look: firmer indoor falloff for small bulbs.
+    softness: 1.5
     enabled: true
   - type: PoweredLightVisuals
     spriteStateMap:

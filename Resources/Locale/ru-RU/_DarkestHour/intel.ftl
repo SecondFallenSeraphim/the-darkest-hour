@@ -48,3 +48,18 @@ dh-intel-password-ui-enter = Ввод
 
 dh-intel-homeworld-deployed = {CAPITALIZE($user)} разворачивает переносной релей на метрополию.
 dh-intel-homeworld-fold-verb = Свернуть релей
+
+dh-intel-scanner-start = Вы начинаете сканировать {$thing}.
+dh-intel-scanner-finished = Скан завершён: {$thing} внесён в ваш каталог разведданных.
+dh-intel-scanner-already = Этот документ уже обработан.
+
+dh-intel-review-ui-title = Каталог разведданных
+dh-intel-review-ui-refresh = Обновить
+dh-intel-review-ui-count = Записей: {$count}
+dh-intel-review-ui-empty-tab = Пока пусто.
+dh-intel-review-tab-documents = Документы
+dh-intel-review-tab-disks = Ключи дисков
+dh-intel-review-tab-passwords = Пароли терминалов
+dh-intel-review-tab-research = Исследования
+dh-intel-review-row = [bold]{$title}[/bold] — код [color=#7fc4e8]{$code}[/color]
+dh-intel-review-row-no-code = [bold]{$title}[/bold] — полезного кода нет

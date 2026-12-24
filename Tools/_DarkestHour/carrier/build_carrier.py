@@ -493,6 +493,8 @@ for room, point in CABINS:
     put('ChairOfficeDark', a0, b0 + 1, FACE['S'])
     put('PottedPlantRandom', a1, b0)
     spawn(point, [(a0 + 2, (b0 + b1) // 2), (a0 + 3, (b0 + b1) // 2)], 1)
+rx0, ry0, rx1, ry1 = ibox('wardroom')
+spawn('DHSpawnPointImperialSupportOfficer', [(rx0 + 2, ry0 + 4), (rx1 - 2, ry0 + 4)], 2)
 door('cmd3', 'engR', 'AirlockEngineeringLocked')
 
 # --- инженерный отсек

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server.Body.Systems;
 using Content.Server.EUI;
 using Content.Server.Ghost;
 using Content.Shared._DarkestHour.CCVar;
@@ -6,6 +7,7 @@ using Content.Shared._DarkestHour.Medical.LifeSupport;
 using Content.Shared._DarkestHour.Medical.Trauma;
 using Content.Shared.Alert;
 using Content.Shared.Atmos.Rotting;
+using Content.Server.Body.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
@@ -35,12 +37,12 @@ namespace Content.Server._DarkestHour.Medical.LifeSupport;
 /// (ванильный Unrevivable: дефибриллятор не поможет);</item>
 /// <item>СЛР — повторяющееся действие над пациентом в критическом состоянии или мёртвым: дыхание «рот в рот» снимает
 /// удушье, массаж сердца останавливает отсчёт клинической смерти и изредка запускает сердце; может сломать рёбра;</item>
-/// <item>аппарат ИВЛ и система жизнеобеспечения — подключаются к пациенту рядом (койка, операционный стол).
-/// ИВЛ дышит за пациента; жизнеобеспечение не даёт умереть (поднимает порог смерти), заменяет сердце и лёгкие
-/// при операциях и останавливает отсчёт клинической смерти.</item>
+/// <item>аппарат ИВЛ и система жизнеобеспечения — подключаются к пациенту как капельница (перетащить на пациента /
+/// отключить кликом). ИВЛ и ЖО компенсируют удушье в крите и от травм дыхания; ЖО поднимает порог смерти и
+/// заменяет сердце/лёгкие при операциях.</item>
 /// </list>
 /// </summary>
-public sealed partial class DHLifeSupportSystem : EntitySystem
+public sealed partial class DHLifeSupportSystem : SharedDHMedicalMachineSystem
 {
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -54,9 +56,9 @@ public sealed partial class DHLifeSupportSystem : EntitySystem
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private RespiratorSystem _respirator = default!;
     [Dependency] private SharedRottingSystem _rotting = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
 
     private static readonly ProtoId<DamageTypePrototype> Asphyxiation = "Asphyxiation";
     private static readonly ProtoId<AlertPrototype> ClinicalDeathAlert = "DHClinicalDeath";
@@ -89,7 +91,6 @@ public sealed partial class DHLifeSupportSystem : EntitySystem
         SubscribeLocalEvent<DHTraumaComponent, GetVerbsEvent<InteractionVerb>>(OnGetCprVerbs);
         SubscribeLocalEvent<DHTraumaComponent, DHCPRDoAfterEvent>(OnCprDoAfter);
 
-        SubscribeLocalEvent<DHMedicalMachineComponent, GetVerbsEvent<AlternativeVerb>>(OnGetMachineVerbs);
         SubscribeLocalEvent<DHMedicalMachineComponent, ComponentShutdown>(OnMachineShutdown);
         SubscribeLocalEvent<DHMachinePatientComponent, ComponentShutdown>(OnPatientShutdown);
     }
@@ -266,46 +267,47 @@ public sealed partial class DHLifeSupportSystem : EntitySystem
 
     #region Аппараты
 
-    private void OnGetMachineVerbs(Entity<DHMedicalMachineComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+    protected override void TryAttach(Entity<DHMedicalMachineComponent> machine, EntityUid user, EntityUid target)
     {
-        if (!args.CanAccess || !args.CanInteract)
+        if (machine.Comp.Patient != null)
             return;
 
-        var user = args.User;
-        if (ent.Comp.Patient is { } patient)
+        if (!IsAttachTarget(target) || !InRange(machine, target, machine.Comp.Range))
         {
-            args.Verbs.Add(new AlternativeVerb
-            {
-                Text = Loc.GetString("dh-machine-disconnect-verb"),
-                Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/eject.svg.192dpi.png")),
-                Act = () => Disconnect(ent, user),
-            });
+            _popup.PopupEntity(Loc.GetString("dh-machine-no-patient"), machine, user);
             return;
         }
 
-        args.Verbs.Add(new AlternativeVerb
+        if (!HasComp<DHTraumaComponent>(target))
         {
-            Text = Loc.GetString("dh-machine-connect-verb"),
-            Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/plus.svg.192dpi.png")),
-            Act = () => Connect(ent, user),
-        });
+            _popup.PopupEntity(Loc.GetString("dh-machine-no-patient"), machine, user);
+            return;
+        }
+
+        if (Occupied(target, machine.Comp.Kind))
+        {
+            _popup.PopupEntity(Loc.GetString("dh-machine-already-connected"), machine, user);
+            return;
+        }
+
+        ConnectTo(machine, user, target);
     }
 
-    private void Connect(Entity<DHMedicalMachineComponent> ent, EntityUid user)
+    protected override void TryAttachNearest(Entity<DHMedicalMachineComponent> machine, EntityUid user)
     {
-        if (ent.Comp.Patient != null)
+        if (machine.Comp.Patient != null)
             return;
 
-        // Ближайший подходящий пациент: без сознания (или мёртвый) — к ИВЛ и жизнеобеспечению подключают только таких.
-        var coords = _transform.GetMapCoordinates(ent);
+        // Глагол: ближайший пациент с травмами в радиусе (как раньше, но без требования «без сознания»).
+        var coords = TransformSystem.GetMapCoordinates(machine.Owner);
         EntityUid? best = null;
         var bestDist = float.MaxValue;
-        foreach (var candidate in _lookup.GetEntitiesInRange<DHTraumaComponent>(coords, ent.Comp.Range))
+        foreach (var candidate in _lookup.GetEntitiesInRange<DHTraumaComponent>(coords, machine.Comp.Range))
         {
-            if (!_mobState.IsIncapacitated(candidate) || Occupied(candidate, ent.Comp.Kind))
+            if (Occupied(candidate, machine.Comp.Kind))
                 continue;
 
-            var dist = (_transform.GetMapCoordinates(candidate).Position - coords.Position).Length();
+            var dist = (TransformSystem.GetMapCoordinates(candidate).Position - coords.Position).Length();
             if (dist < bestDist)
             {
                 bestDist = dist;
@@ -315,10 +317,20 @@ public sealed partial class DHLifeSupportSystem : EntitySystem
 
         if (best is not { } patient)
         {
-            _popup.PopupEntity(Loc.GetString("dh-machine-no-patient"), ent, user);
+            _popup.PopupEntity(Loc.GetString("dh-machine-no-patient"), machine, user);
             return;
         }
 
+        ConnectTo(machine, user, patient);
+    }
+
+    protected override void TryDetach(Entity<DHMedicalMachineComponent> machine, EntityUid? user)
+    {
+        Disconnect(machine, user);
+    }
+
+    private void ConnectTo(Entity<DHMedicalMachineComponent> ent, EntityUid user, EntityUid patient)
+    {
         ent.Comp.Patient = patient;
         var link = EnsureComp<DHMachinePatientComponent>(patient);
         if (ent.Comp.Kind == DHMedicalMachineKind.Ventilator)
@@ -330,6 +342,9 @@ public sealed partial class DHLifeSupportSystem : EntitySystem
             link.LifeSupport = ent;
             RaiseDeathThreshold((patient, link), ent.Comp.DeathThresholdBonus);
         }
+
+        // Сразу компенсируем удушье крита: насыщение дыхания поднимается, как будто аппарат дышит за пациента.
+        SupportBreathing(patient);
 
         UpdateMachineAlert((patient, link));
         _popup.PopupEntity(Loc.GetString(ent.Comp.Kind == DHMedicalMachineKind.Ventilator
@@ -371,6 +386,22 @@ public sealed partial class DHLifeSupportSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString(user == null ? "dh-machine-tubes-pulled" : "dh-machine-disconnected",
                 ("target", patient)), patient, PopupType.SmallCaution);
         }
+    }
+
+    /// <summary>ИВЛ или ЖО дышат за пациента: не копятся повреждения от удушья в крите / от пневмоторакса.</summary>
+    public bool IsBreathingSupported(EntityUid patient)
+    {
+        return TryComp<DHMachinePatientComponent>(patient, out var link) &&
+               (link.Ventilator != null || link.LifeSupport != null);
+    }
+
+    private void SupportBreathing(EntityUid patient)
+    {
+        if (!TryComp<RespiratorComponent>(patient, out var respirator))
+            return;
+
+        // Держим насыщение у потолка — в крите ваниль не делает вдох, без этого идёт Asphyxiation.
+        _respirator.UpdateSaturation(patient, respirator.MaxSaturation, respirator);
     }
 
     /// <summary>Значок «подключён к аппарату»: жизнеобеспечение важнее ИВЛ.</summary>
@@ -432,11 +463,14 @@ public sealed partial class DHLifeSupportSystem : EntitySystem
                 continue;
 
             if (TerminatingOrDeleted(patient) ||
-                !_transform.InRange(Transform(uid).Coordinates, Transform(patient).Coordinates, machine.Range + 0.5f))
+                !TransformSystem.InRange(Transform(uid).Coordinates, Transform(patient).Coordinates, machine.Range + 0.5f))
             {
                 Disconnect((uid, machine), null);
                 continue;
             }
+
+            // Компенсация удушья крита / отказа лёгких: насыщение дыхания + снятие Asphyxiation.
+            SupportBreathing(patient);
 
             switch (machine.Kind)
             {
@@ -446,7 +480,8 @@ public sealed partial class DHLifeSupportSystem : EntitySystem
                 case DHMedicalMachineKind.LifeSupport:
                     var heal = new DamageSpecifier();
                     heal.DamageDict[Bloodloss] = FixedPoint2.New(-machine.BloodlossHeal);
-                    heal.DamageDict[Asphyxiation] = FixedPoint2.New(-1);
+                    // ЖО тоже вентилирует: компенсирует крит-удушье и травмы дыхания.
+                    heal.DamageDict[Asphyxiation] = FixedPoint2.New(-machine.AsphyxiationHeal);
                     _damageable.TryChangeDamage(patient, heal, true, false);
                     break;
             }

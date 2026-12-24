@@ -61,6 +61,16 @@ dh-ek-set-engineer-carbine-name = Carbine: Firestarter-2S
 dh-ek-set-engineer-carbine-description = The shortened Firestarter with four RAS magazines.
 dh-ek-set-engineer-expedition-name = Carbine: Firestarter-2E
 dh-ek-set-engineer-expedition-description = The light expedition carbine with four RAS magazines.
+dh-ek-set-armor-ultralight-exit-name = Ultralight exit kit
+dh-ek-set-armor-ultralight-exit-description = Class-1 soft vest with a spare ultra-light plate and binoculars — light gear for surface exit and recon, not full MB-4.
+dh-ek-set-armor-modular-standard-name = Modular armour: MB-4
+dh-ek-set-armor-modular-standard-description = Standard MB-4 exoskeleton with auto-medic and helmet.
+dh-ek-set-armor-modular-light-name = Modular armour: MB-4L
+dh-ek-set-armor-modular-light-description = Light MB-4L exoskeleton with auto-medic and helmet.
+dh-ek-set-armor-modular-heavy-name = Modular armour: MB-4T
+dh-ek-set-armor-modular-heavy-description = Heavy MB-4T exoskeleton with auto-medic and helmet.
+dh-ek-set-armor-modular-pilot-name = Modular armour: MB-4KP
+dh-ek-set-armor-modular-pilot-description = Pilot MB-4KP exoskeleton and helmet.
 dh-loadout-group-ek-webbing = Webbing
 
 ## Siege departments and roles §15
@@ -80,7 +90,7 @@ dh-job-ek-transport-captain-desc = Command the ONC transport.
 dh-job-ek-engineering-officer-name = Engineering Officer
 dh-job-ek-engineering-officer-desc = Lead engineering when ONC is defending (separate role).
 dh-job-ek-scout-officer-name = Scout Officer
-dh-job-ek-scout-officer-desc = Run EC reconnaissance.
+dh-job-ek-scout-officer-desc = Run EC reconnaissance. Spawns in ultralight class-1 soft armour for surface exit; pick modular kits from the armour rack if needed.
 dh-job-ek-ew-officer-name = EW Officer
 dh-job-ek-ew-officer-desc = Run EC electronic warfare.
 dh-job-ek-artillerist-name = Transport Artillerist

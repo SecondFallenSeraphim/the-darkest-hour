@@ -47,6 +47,9 @@ dh-walden-map-intel-denied = На этой консоли нет инструм�
 dh-walden-map-intel-officer-only = Нужен допуск офицера разведки.
 
 dh-walden-sector-name = Сектор Вальден
+dh-walden-system-val1 = VAL-1
+dh-walden-system-val1-body = Транзит
+dh-walden-system-val1-blurb = Пустая транзитная трасса · сбор авианосцев · выход в разрыв
 dh-walden-system-val18 = VAL-18
 dh-walden-system-val18-body = VAL-18-E
 dh-walden-system-val18-blurb = Бывший «новый Эдем» · корона ОНК · рядом выход «Коронады»
@@ -59,6 +62,7 @@ dh-walden-system-val24-blurb = Спутник гиганта · тонкая а�
 dh-walden-faction-empire = Империя
 dh-walden-faction-republic = Республика
 dh-walden-faction-onc = ОНК
+dh-walden-link-transit = транзитная трасса
 dh-walden-link-rift-lane = разрывной коридор
 dh-walden-link-patrol = патрульная дуга
 dh-walden-link-chronite = хронитовый рейс

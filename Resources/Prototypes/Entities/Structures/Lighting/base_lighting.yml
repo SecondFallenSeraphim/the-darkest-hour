@@ -34,8 +34,8 @@
     color: "#FFE4CE" # 5000K color temp
     energy: 0.8
     radius: 10
-    # Cleaner indoor falloff (DarkestHour shader polish): softer edge than legacy 1.0.
-    softness: 1.75
+    # Clarity look: firmer indoor falloff — less muddy mid-pools than 1.75.
+    softness: 1.55
 #    offset: "0, 0.25"
   - type: RCDDeconstructable
     cost: 4

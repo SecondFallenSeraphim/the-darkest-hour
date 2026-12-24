@@ -240,7 +240,7 @@
         Piercing: 40.5
     penetrationThreshold: 45
   - type: DHBallistics
-    penetrationClass: 5
+    penetrationClass: 6
     armorPenetration: 0.7
     unarmoredMultiplier: 1.0
     armoredMultiplier: 1.0
@@ -380,7 +380,7 @@
         Structural: 33.8
     penetrationThreshold: 112.5
   - type: DHBallistics
-    penetrationClass: 5
+    penetrationClass: 6
     armorPenetration: 0.85
     unarmoredMultiplier: 1.0
     armoredMultiplier: 1.0

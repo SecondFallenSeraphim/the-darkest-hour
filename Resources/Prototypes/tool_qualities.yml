@@ -52,7 +52,7 @@
   name: tool-quality-sawing-name
   toolName: tool-quality-sawing-tool-name
   spawn: Saw
-  icon: { sprite: Objects/Specific/Medical/Surgery/saw.rsi, state: saw }
+  icon: { sprite: _RMC14/Objects/Medical/Surgery/saw.rsi, state: saw }
 
 - type: tool
   id: Honking

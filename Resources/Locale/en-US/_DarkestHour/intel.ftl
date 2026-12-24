@@ -48,3 +48,18 @@ dh-intel-password-ui-enter = Enter
 
 dh-intel-homeworld-deployed = {CAPITALIZE($user)} sets up the portable homeworld relay.
 dh-intel-homeworld-fold-verb = Fold relay
+
+dh-intel-scanner-start = You start scanning the {$thing}.
+dh-intel-scanner-finished = Scan complete: {$thing} filed into your intel catalog.
+dh-intel-scanner-already = This document is already processed.
+
+dh-intel-review-ui-title = Intelligence catalog
+dh-intel-review-ui-refresh = Refresh
+dh-intel-review-ui-count = Entries: {$count}
+dh-intel-review-ui-empty-tab = Nothing here yet.
+dh-intel-review-tab-documents = Documents
+dh-intel-review-tab-disks = Disk keys
+dh-intel-review-tab-passwords = Terminal passwords
+dh-intel-review-tab-research = Research
+dh-intel-review-row = [bold]{$title}[/bold] — code [color=#7fc4e8]{$code}[/color]
+dh-intel-review-row-no-code = [bold]{$title}[/bold] — no usable code

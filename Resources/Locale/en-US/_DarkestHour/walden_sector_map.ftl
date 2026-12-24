@@ -47,6 +47,9 @@ dh-walden-map-intel-denied = This console cannot run intel tools.
 dh-walden-map-intel-officer-only = Scout officer clearance required.
 
 dh-walden-sector-name = Walden Sector
+dh-walden-system-val1 = VAL-1
+dh-walden-system-val1-body = Transit
+dh-walden-system-val1-blurb = Empty transit lane · carrier muster · rift staging
 dh-walden-system-val18 = VAL-18
 dh-walden-system-val18-body = VAL-18-E
 dh-walden-system-val18-blurb = Former New Eden · ONC crownworld · Coronada rift exit nearby
@@ -59,6 +62,7 @@ dh-walden-system-val24-blurb = Gas-giant moon · thin air · chronite / uranium 
 dh-walden-faction-empire = Empire
 dh-walden-faction-republic = Republic
 dh-walden-faction-onc = ONC
+dh-walden-link-transit = transit lane
 dh-walden-link-rift-lane = rift lane
 dh-walden-link-patrol = patrol arc
 dh-walden-link-chronite = chronite run

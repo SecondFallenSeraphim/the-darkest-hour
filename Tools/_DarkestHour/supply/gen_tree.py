@@ -2,6 +2,7 @@
 """Древо командования «Осады»: узлы (command_tree.yml) и локализация.
 
 Shared skeleton (user OK 2026-12-17): intel → supply → fire → engineering → aviation/air-defence → specials.
+ОБТ starter tanks; premium modules via hardpoints (PR #113).
 Republic has no aviation — slot 5 is ПВО / spotting (prefs 2026-12-17). Imp/ONC keep aviation.
 Faction accents via costs/effects (not rename-only). CP also from intel PCs + Imp/ONC homeworld relays (PR #94).
 Запуск из корня репозитория.
@@ -188,7 +189,6 @@ n('DHNodeEmpireHumvee', E, b, 1, 1, 100, 'humvee',
   'Хамви', 'Лёгкая машина с пулемётом в турели.',
   'Humvee', 'A light vehicle with a turret machine gun.',
   unlocks=['humvee'])
-# ОБТ со старта на тяжёлом лифте; узел открывает премиум-обвесы (2026-12-17).
 n('DHNodeEmpireTank', E, b, 2, 0, 170, 'tank',
   'Обвесы танка',
   'Премиум-модули имперского танка: 30-мм автопушка, огнемёт DRG, ПТУР TOW, гранатомёт, сенсорный блок, форсаж и артиллерийский прицел. Танк в трюме доступен со старта со стоковым орудием, куполом и дымом.',
@@ -540,7 +540,7 @@ n('DHNodeExpeditionAirPrecision', X, b, 3, 1, 145, 'air-precision',
   unlocks=['aircraft-guided-bombs', 'aircraft-arm', 'aircraft-glide-cluster'])
 
 b = 'specials'
-# ОБТ/БТР со старта на лифтах корпуса; узлы открывают премиум-обвесы + брошюры (2026-12-17).
+# Tank + BTR earlier than Imp/Rep: tier 1 / lower cost; tank at T1.
 n('DHNodeExpeditionArmor', X, b, 1, 0, 70, 'armor',
   'Броня МБ-4', 'Комплекты МБ-4 / МБ-4Л раньше обычного.',
   'MB-4 armour', 'MB-4 / MB-4L kits earlier than usual.',
@@ -655,7 +655,6 @@ head = '''# DarkestHour: древо командования «Осады».
 # Faction accents via costs/effects (Empire orbital/SKAT/Black Queen; Republic FOB/med/ПВО+ПЗРК;
 # ONC chronite/OGC turrets/early AFV). Республика без авиации — слот 5 = ПВО и обнаружение.
 # Узлы — DHComputerCommandTree*. 1–2 базовые, 3 — доктрина (exclusive), 4 — вершина.
-# unlocks / equipment / incomeBonus / maxBonus / elevatorTime / discount.
 # unlocks / equipment / hardpoints / incomeBonus / maxBonus / elevatorTime / discount.
 # ОБТ со старта у всех сторон; премиум-обвесы танка/БТР — через hardpoints узлов.
 # Сгенерировано: Tools/_DarkestHour/supply/gen_tree.py. Код — DHCommandPointsSystem.

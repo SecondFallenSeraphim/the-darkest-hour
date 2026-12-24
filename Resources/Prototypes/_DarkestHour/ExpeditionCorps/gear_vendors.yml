@@ -428,6 +428,20 @@
       - proto: DHFieldSurgeryKitFilled
 
 
+# Сверхлёгкое снаряжение для выхода / деплоя (класс 1 + запасная пластина). Явный выбор на стойке брони
+# вместо полного МБ-4 — для разведки и лёгкого выхода на поверхность.
+- type: thiefBackpackSet
+  id: DHEKSetArmorUltralightExit
+  name: dh-ek-set-armor-ultralight-exit-name
+  description: dh-ek-set-armor-ultralight-exit-description
+  sprite:
+    sprite: _CMU14/Clothing/PRODIGY_REDUX/soft_vest.rsi
+    state: icon
+  content:
+  - DHClothingOuterVestOnc
+  - DHArmorPlateClass1
+  - Binoculars
+
 - type: thiefBackpackSet
   id: DHEKSetArmorModularStandard
   name: dh-ek-set-armor-modular-standard-name
@@ -490,6 +504,8 @@
     - id: armor
       name: dh-gear-section-armor
       entries:
+      # Ultralight exit kit first — clear class-1 soft option for surface deployment / scout recon.
+      - set: DHEKSetArmorUltralightExit
       - set: DHEKSetArmorModularStandard
       - set: DHEKSetArmorModularLight
       - set: DHEKSetArmorModularHeavy
@@ -499,6 +515,8 @@
       - proto: DHArmorSpecialTankStorage
       - proto: DHArmorSpecialShotgun
       - proto: DHArmorSpecialFlamer
+      - proto: DHArmorSpecialCamo
+        jobs: [ DHEKScoutOfficer ]
       - proto: DHArmorSpecialLifeSupport
         jobs: [ DHEKPilot ]
     - id: plates

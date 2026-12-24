@@ -4,8 +4,9 @@
   parent: BaseStorageItem
   id: Medkit
   components:
+  # DarkestHour: CMU/RMC first-aid kit sprites
   - type: Sprite
-    sprite: Objects/Specific/Medical/firstaidkits.rsi
+    sprite: _RMC14/Objects/Medical/first_aid_kits.rsi
     state: firstaid
   - type: Storage
     maxItemSize: Small
@@ -13,7 +14,7 @@
     - 0,0,3,1
   - type: Item
     size: Large
-    sprite: Objects/Specific/Medical/firstaidkits.rsi
+    sprite: _RMC14/Objects/Medical/first_aid_kits.rsi
     heldPrefix: firstaid
   - type: PhysicalComposition
     materialComposition:
@@ -29,9 +30,9 @@
   id: MedkitBurn
   components:
   - type: Sprite
-    state: burnkit
+    state: firefirstaid # DarkestHour: RMC fire kit
   - type: Item
-    heldPrefix: burnkit
+    heldPrefix: firefirstaid
 
 - type: entity
   name: toxin treatment kit
@@ -40,9 +41,9 @@
   id: MedkitToxin
   components:
   - type: Sprite
-    state: toxinkit
+    state: antitoxin # DarkestHour: RMC antitoxin kit
   - type: Item
-    heldPrefix: toxinkit
+    heldPrefix: antitoxin
 
 - type: entity
   name: oxygen deprivation treatment kit
@@ -51,9 +52,9 @@
   id: MedkitO2
   components:
   - type: Sprite
-    state: o2kit
+    state: o2 # DarkestHour: RMC O2 kit
   - type: Item
-    heldPrefix: o2kit
+    heldPrefix: o2
 
 - type: entity
   name: brute trauma treatment kit
@@ -62,9 +63,9 @@
   id: MedkitBrute
   components:
   - type: Sprite
-    state: brutekit
+    state: softpack_brute # DarkestHour: RMC brute softpack
   - type: Item
-    heldPrefix: brutekit
+    heldPrefix: firstaid
 
 - type: entity
   name: advanced first aid kit
@@ -73,9 +74,9 @@
   id: MedkitAdvanced
   components:
   - type: Sprite
-    state: advkit
+    state: advfirstaid # DarkestHour: RMC advanced kit
   - type: Item
-    heldPrefix: advkit
+    heldPrefix: advfirstaid
 
 - type: entity
   name: radiation treatment kit
@@ -84,9 +85,9 @@
   id: MedkitRadiation
   components:
   - type: Sprite
-    state: radkit
+    state: radfirstaid # DarkestHour: RMC rad kit
   - type: Item
-    heldPrefix: radkit
+    heldPrefix: radfirstaid
 
 - type: entity
   name: combat medical kit
@@ -95,8 +96,8 @@
   id: MedkitCombat
   components:
   - type: Sprite
-    state: blackkit
+    state: bezerk # DarkestHour: RMC combat kit
   - type: Item
-    heldPrefix: blackkit
+    heldPrefix: bezerk
     size: Normal
 

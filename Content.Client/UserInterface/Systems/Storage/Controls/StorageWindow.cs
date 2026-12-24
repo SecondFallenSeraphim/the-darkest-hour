@@ -52,7 +52,7 @@ public sealed partial class StorageWindow : BaseWindow
     public event Action<GUIBoundKeyEventArgs, ItemGridPiece>? OnPiecePressed;
     public event Action<GUIBoundKeyEventArgs, ItemGridPiece>? OnPieceUnpressed;
 
-    // DarkestHour / RMC-CMU: CM tile cells (not vanilla translucent tile_empty strip).
+    // DarkestHour / RMC-CMU: ribbed CM tile faces (continuous board, no boxed cells).
     private readonly string _emptyTexturePath = "Storage/cm_tile_empty";
     private Texture? _emptyTexture;
     private readonly string _blockedTexturePath = "Storage/tile_blocked";
@@ -131,12 +131,13 @@ public sealed partial class StorageWindow : BaseWindow
             }
         };
 
-        // RMC/CMU: black hairline frame over the slot grid (close-X lives in the sidebar).
+        // RMC/CMU: thin outer frame only — no per-cell grid (WrapBorders disabled).
+        // Close-X lives in the sidebar; slot faces use ribbed cm_tile / piece_center.
         var panel = new PanelContainer();
         panel.PanelOverride = new StyleBoxFlat()
         {
             BorderColor = Color.Black,
-            BorderThickness = new Thickness(2),
+            BorderThickness = new Thickness(1),
         };
 
         var container = new BoxContainer

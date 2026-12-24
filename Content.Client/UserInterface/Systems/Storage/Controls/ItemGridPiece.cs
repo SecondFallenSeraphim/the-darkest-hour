@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.Items.Systems;
+using Content.Shared._DarkestHour.Storage;
 using Content.Shared.Item;
 using Content.Shared.Storage;
 using Robust.Client.GameObjects;
@@ -128,6 +129,11 @@ public sealed class ItemGridPiece : Control, IEntityControl
         var marked = Marked != null;
         Vector2i? maybeMarkedPos = null;
 
+        // CMU/RMC FixedItemSize: draw only ribbed piece_center (no dark edge borders)
+        // so adjacent slots form a continuous board without boxed cell lines.
+        var seamlessFixed = StorageEntity is { } storageEnt &&
+                            _entityManager.HasComponent<DHFixedItemSizeStorageComponent>(storageEnt);
+
         _texturesPositions.Clear();
         for (var y = boundingGrid.Bottom; y <= boundingGrid.Top; y++)
         {
@@ -138,6 +144,29 @@ public sealed class ItemGridPiece : Control, IEntityControl
 
                 var offset = size * 2 * new Vector2(x - boundingGrid.Left, y - boundingGrid.Bottom);
                 var topLeft = PixelPosition + offset.Floored();
+
+                if (seamlessFixed)
+                {
+                    var center = _centerTexture!;
+                    var neOffset = new Vector2(size.X, 0);
+                    var seOffset = size;
+                    var swOffset = new Vector2(0, size.Y);
+                    handle.DrawTextureRect(center, new UIBox2(topLeft + neOffset, topLeft + neOffset + size), colorModulate);
+                    _texturesPositions.Add((center, Position + offset / UIScale));
+                    handle.DrawTextureRect(center, new UIBox2(topLeft, topLeft + size), colorModulate);
+                    handle.DrawTextureRect(center, new UIBox2(topLeft + seOffset, topLeft + seOffset + size), colorModulate);
+                    handle.DrawTextureRect(center, new UIBox2(topLeft + swOffset, topLeft + swOffset + size), colorModulate);
+
+                    var top = !adjustedShape.Contains(new Vector2i(x, y) - Vector2i.Up);
+                    var left = !adjustedShape.Contains(new Vector2i(x, y) + Vector2i.Left);
+                    if (marked && top && left)
+                    {
+                        maybeMarkedPos = topLeft;
+                        marked = false;
+                    }
+
+                    continue;
+                }
 
                 if (GetTexture(adjustedShape, new Vector2i(x, y), Direction.NorthEast) is {} neTexture)
                 {

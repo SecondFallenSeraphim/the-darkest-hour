@@ -67,7 +67,9 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillCommand: 2
-  startingGear: DHGarrisonSniperGear
+        DHSkillIntel: 2
+    - type: DHViewIntel
+  startingGear: DHGarrisonScoutOfficerGear
   icon: JobIconDHGarrisonSniper
   supervisors: dh-job-garrison-supervisors
   access:
@@ -142,7 +144,9 @@
         DHSkillMedical: 1
         DHSkillEngineering: 1
         DHSkillCommand: 2
-  startingGear: DHCarrierEWOfficerGear
+        DHSkillIntel: 2
+    - type: DHViewIntel
+  startingGear: DHCarrierScoutOfficerGear
   icon: JobIconDHCarrierEWOfficer
   supervisors: dh-job-empire-supervisors
   accessGroups:

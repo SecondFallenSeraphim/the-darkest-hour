@@ -140,6 +140,8 @@
         type: StrippableBoundUserInterface
       enum.DHSurgeryUiKey.Key: # DarkestHour: хирургия
         type: DHSurgeryBoundUserInterface
+      enum.DHIntelReviewUiKey.Key: # DarkestHour: каталог разведданных (View Intel)
+        type: DHIntelReviewBoundUserInterface
   - type: DHSurgeryPatient # DarkestHour: хирургия
   - type: DHTargeting # DarkestHour: выбор зоны попадания
   - type: Puller

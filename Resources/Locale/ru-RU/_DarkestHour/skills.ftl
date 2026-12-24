@@ -18,6 +18,9 @@ dh-skill-artillery-desc = Корабельная артиллерия, ПКО, �
 dh-skill-command = Командование
 dh-skill-command-desc = Приказы ком-модуля и командные компьютеры.
 
+dh-skill-intel = Разведданные
+dh-skill-intel-desc = Полевая разведка: сканер документов, быстрее читать папки и отчёты, просматривать найденные пароли и коды.
+
 dh-skill-level-0 = не обучен
 dh-skill-level-1 = базовая подготовка
 dh-skill-level-2 = специалист

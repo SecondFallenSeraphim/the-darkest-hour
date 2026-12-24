@@ -55,6 +55,13 @@
   description: dh-skill-command-desc
   delayMultipliers: [ 2, 1, 0.85, 0.7 ]
 
+# Штабная разведка (CMU/RMC SkillIntel): быстрее читать/сканировать документы; нужен для сканера.
+- type: dhSkill
+  id: DHSkillIntel
+  name: dh-skill-intel
+  description: dh-skill-intel-desc
+  delayMultipliers: [ 1.5, 1, 0.75, 0.5 ]
+
 # --- Брошюры (решение автора 2026-11-26), как в RMC-14: прочитать в руке — навык +1, не выше «специалиста» (2);
 # одна брошюра на бойца за раунд. Навыков-запретов (пилотирование, бронетехника, хирургия, артиллерия) в брошюрах нет.
 

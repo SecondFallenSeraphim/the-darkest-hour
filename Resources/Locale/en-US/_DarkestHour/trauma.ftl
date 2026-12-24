@@ -13,6 +13,7 @@ dh-trauma-pain-moderate = The pain makes it hard to think.
 dh-trauma-pain-mild = Your injuries ache.
 
 dh-trauma-desc-damage = Wounds: {$brute} brute, {$burn} burn
+dh-trauma-desc-missing = Part missing
 dh-trauma-desc-fracture = Fractured bone
 dh-trauma-desc-fracture-splinted = Fractured bone (splinted)
 dh-trauma-desc-internal-bleeding = Internal bleeding

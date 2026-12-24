@@ -1,12 +1,13 @@
 # Auto-generated bulk faction clothing ports (quantity pass).
-# Emp Ve-Yu/ИТМ · Rep USMC/CBRN · ONC (CMU Prodigy assets; never «Prodigy» in player text).
+# Asset refs: Emp Ve-Yu/ИТМ · Rep USMC/CBRN · ONC Prodigy (sprites only).
+# Player-facing names/descs: Imperial / Republican / ONC IC lore — never brand dumps.
 # regenerate via Tools/_DarkestHour/modular_armor/port_faction_clothing_bulk.py
 
 - type: entity
   parent: ClothingHeadBase
   id: DHImperialClothingHeadCommando
-  name: "Imperial PMC commando helmet"
-  description: "A commando helmet of Imperial PMC contractors (Ve-Yu)."
+  name: "Imperial commando helmet"
+  description: "Commando helmet of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/pmc_commando.rsi
@@ -16,8 +17,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHImperialClothingHeadCommandoAlt
-  name: "Imperial PMC commando helmet (alt)"
-  description: "An alternate commando helmet of Imperial PMC contractors (Ve-Yu)."
+  name: "Imperial commando alt helmet"
+  description: "Commando alt helmet of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/pmc_commando_alt.rsi
@@ -27,8 +28,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHImperialClothingHeadCorporate
-  name: "Imperial PMC corporate helmet"
-  description: "A corporate-pattern helmet of Imperial PMC contractors (Ve-Yu)."
+  name: "Imperial corporate helmet"
+  description: "Corporate helmet of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/pmc_corporate.rsi
@@ -38,8 +39,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHImperialClothingHeadHeavy
-  name: "Imperial PMC heavy helmet"
-  description: "A heavy helmet of Imperial PMC contractors (Ve-Yu)."
+  name: "Imperial heavy PMC helmet"
+  description: "Heavy PMC helmet of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/pmc_heavy.rsi
@@ -49,8 +50,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHImperialClothingHeadManager
-  name: "Imperial PMC manager helmet"
-  description: "A manager helmet of Imperial PMC leadership (Ve-Yu)."
+  name: "Imperial manager helmet"
+  description: "Manager helmet of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/pmc_manager.rsi
@@ -60,8 +61,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHImperialClothingUniformCommando
-  name: "Imperial PMC commando fatigues"
-  description: "Commando fatigues of Imperial PMC contractors (Ve-Yu)."
+  name: "Imperial pMC commando fatigues"
+  description: "PMC commando fatigues of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Uniforms/Imperial/pmc_commando.rsi
@@ -72,7 +73,7 @@
   parent: ClothingHandsGlovesCombat
   id: DHImperialClothingHandsGlovesRoyal
   name: "Imperial royal combat gloves"
-  description: "Combat gloves of the Imperial royal officer kit (ИТМ)."
+  description: "Royal combat gloves of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Hands/Imperial/royal_gloves.rsi
@@ -83,7 +84,7 @@
   parent: ClothingHeadBase
   id: DHImperialClothingHeadRoyalPeaked
   name: "Imperial royal peaked cap"
-  description: "A peaked cap of the Imperial Three Worlds Shock officers (ИТМ). No protection."
+  description: "Royal peaked cap of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/Head/Imperial/royal_peaked.rsi
@@ -115,8 +116,8 @@
 - type: entity
   parent: ClothingOuterBase
   id: DHImperialClothingOuterImperialCommando
-  name: "Imperial PMC commando vest"
-  description: "A commando vest of Imperial PMC contractors (Ve-Yu)."
+  name: "Imperial pMC commando vest"
+  description: "PMC commando vest of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_commando.rsi
@@ -126,8 +127,8 @@
 - type: entity
   parent: ClothingOuterBase
   id: DHImperialClothingOuterImperialHeavy
-  name: "Imperial PMC heavy vest"
-  description: "A heavy vest of Imperial PMC contractors (Ve-Yu)."
+  name: "Imperial pMC heavy vest"
+  description: "PMC heavy vest of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_heavy.rsi
@@ -137,8 +138,8 @@
 - type: entity
   parent: ClothingOuterBase
   id: DHImperialClothingOuterImperialCorporate
-  name: "Imperial PMC corporate vest"
-  description: "A corporate vest of Imperial PMC contractors (Ve-Yu)."
+  name: "Imperial pMC corporate vest"
+  description: "PMC corporate vest of the Imperial Marine Corps."
   components:
   - type: Sprite
     sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_corporate.rsi
@@ -148,8 +149,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhCap
-  name: "Republican jungle patrol cap"
-  description: "A jungle patrol cap of the Republican Army Corps. No protection."
+  name: "Republican patrol field cap"
+  description: "Patrol field cap of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_cap.rsi
@@ -159,8 +160,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhFlapcap
-  name: "Republican jungle flap cap"
-  description: "A jungle flap cap of the Republican Army Corps. No protection."
+  name: "Republican flap cap"
+  description: "Flap cap of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_flapcap.rsi
@@ -170,8 +171,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhM50Tankerhelmet
-  name: "Republican jungle M50 tanker helmet"
-  description: "A jungle M50 tanker helmet of the Republican Army Corps."
+  name: "Republican m50 tanker helmet"
+  description: "M50 tanker helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_m50tankerhelmet.rsi
@@ -182,7 +183,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhBooniehat
   name: "Republican jungle boonie"
-  description: "A jungle-pattern boonie of the Republican Army Corps. No protection."
+  description: "Jungle boonie of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_booniehat.rsi
@@ -192,8 +193,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhM10Helmet
-  name: "Republican jungle M10 helmet"
-  description: "A jungle M10 helmet of the Republican Army Corps."
+  name: "Republican m10 helmet (jungle hat pack)"
+  description: "M10 helmet (jungle hat pack) of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_m10helmet.rsi
@@ -203,8 +204,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhM10Corpsmanhelmet
-  name: "Republican jungle M10 corpsman helmet"
-  description: "A jungle M10 corpsman helmet of the Republican Army Corps."
+  name: "Republican m10 corpsman (jungle hat pack)"
+  description: "M10 corpsman (jungle hat pack) of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_m10corpsmanhelmet.rsi
@@ -214,8 +215,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhM11Helmet
-  name: "Republican jungle M11 helmet"
-  description: "A jungle M11 helmet of the Republican Army Corps."
+  name: "Republican m11 helmet (jungle hat pack)"
+  description: "M11 helmet (jungle hat pack) of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_m11helmet.rsi
@@ -226,7 +227,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadJhM30Pilothelmet
   name: "Republican M30 AA observer (jungle hat pack)"
-  description: "M30 air-defence observer helmet with jungle hat pack (USMC / CBRN)."
+  description: "M30 air-defence observer helmet with jungle hat pack of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/jh_m30pilothelmet.rsi
@@ -236,8 +237,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertCap
-  name: "Republican desert cap"
-  description: "A desert-pattern field cap of the Republican Army Corps. No protection."
+  name: "Republican desert patrol cap"
+  description: "Desert patrol cap of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_cap.rsi
@@ -248,7 +249,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertFlapcap
   name: "Republican desert flap cap"
-  description: "A desert flap cap of the Republican Army Corps. No protection."
+  description: "Desert flap cap of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_flapcap.rsi
@@ -259,7 +260,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertBooniehat
   name: "Republican desert boonie"
-  description: "A desert-pattern boonie of the Republican Army Corps. No protection."
+  description: "Desert boonie of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_booniehat.rsi
@@ -269,8 +270,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM10Mphelmet
-  name: "Republican desert M10 MP helmet"
-  description: "A desert M10 military police helmet of the Republican Army Corps."
+  name: "Republican m10 MP helmet"
+  description: "M10 MP helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m10mphelmet.rsi
@@ -281,7 +282,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM50Tankerhelmet
   name: "Republican desert M50 tanker helmet"
-  description: "A desert M50 tanker helmet of the Republican Army Corps."
+  description: "Desert M50 tanker helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m50tankerhelmet.rsi
@@ -292,7 +293,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM10Helmet
   name: "Republican desert M10 helmet"
-  description: "A desert M10 helmet of the Republican Army Corps."
+  description: "Desert M10 helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m10helmet.rsi
@@ -302,8 +303,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM10Corpsmanhelmet
-  name: "Republican desert M10 corpsman helmet"
-  description: "A desert M10 corpsman helmet of the Republican Army Corps."
+  name: "Republican desert M10 corpsman"
+  description: "Desert M10 corpsman of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m10corpsmanhelmet.rsi
@@ -314,7 +315,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM11Helmet
   name: "Republican desert M11 helmet"
-  description: "A desert M11 helmet of the Republican Army Corps."
+  description: "Desert M11 helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m11helmet.rsi
@@ -325,7 +326,7 @@
   parent: ClothingHeadBase
   id: DHRepublicClothingHeadDesertM30Pilothelmet
   name: "Republican desert M30 AA observer"
-  description: "Desert M30 air-defence observer helmet (USMC / CBRN)."
+  description: "Desert M30 air-defence observer helmet of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/desert_m30pilothelmet.rsi
@@ -335,7 +336,7 @@
 - type: entity
   parent: ClothingShoesBootsCombat
   id: DHRepublicClothingShoesSpikedBoots
-  name: "Republican spiked boots"
+  name: "Republican spiked combat boots"
   description: "Spiked combat boots of the Republican Army Corps."
   components:
   - type: Sprite
@@ -357,8 +358,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformStandardJungle
-  name: "Republican jungle fatigues"
-  description: "Jungle fatigues of the Republican Army Corps."
+  name: "Republican standard jungle fatigues"
+  description: "Standard jungle fatigues of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/marine_standard_jungle.rsi
@@ -368,8 +369,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformMedicJungle
-  name: "Republican jungle medic fatigues"
-  description: "Jungle medic fatigues of the Republican Army Corps."
+  name: "Republican medic jungle fatigues"
+  description: "Medic jungle fatigues of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/marine_medic_jungle.rsi
@@ -379,8 +380,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformEngineerJungle
-  name: "Republican jungle engineer fatigues"
-  description: "Jungle engineer fatigues of the Republican Army Corps."
+  name: "Republican engineer jungle fatigues"
+  description: "Engineer jungle fatigues of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/marine_engineer_jungle.rsi
@@ -390,8 +391,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHRepublicClothingUniformTankerJungle
-  name: "Republican jungle tanker coveralls"
-  description: "Jungle tanker coveralls of the Republican Army Corps."
+  name: "Republican tanker jungle fatigues"
+  description: "Tanker jungle fatigues of the Republican Army Corps."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/USCMC/marine_tanker_jungle.rsi
@@ -401,8 +402,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadMpBeret
-  name: "ONC MP beret"
-  description: "A military police beret of the Oceanic National Corporation. No protection."
+  name: "ONC Prodigy mP beret"
+  description: "MP beret (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/mp_beret.rsi
@@ -412,8 +413,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadMedicCap
-  name: "ONC medic cap"
-  description: "A medic field cap of the Oceanic National Corporation. No protection."
+  name: "ONC Prodigy medic cap"
+  description: "Medic cap (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/medic_cap.rsi
@@ -423,8 +424,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadEngineerCap
-  name: "ONC engineer cap"
-  description: "An engineer field cap of the Oceanic National Corporation. No protection."
+  name: "ONC Prodigy engineer cap"
+  description: "Engineer cap (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/engineer_cap.rsi
@@ -434,8 +435,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadHardHat
-  name: "ONC hard hat"
-  description: "A hard hat issued for ONC engineering work. Minimal impact protection."
+  name: "ONC Prodigy hard hat"
+  description: "Hard hat (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/hard_hat.rsi
@@ -445,8 +446,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadBlackBeanie
-  name: "ONC black beanie"
-  description: "A black knit cap worn by ONC ground crews. No protection."
+  name: "ONC Prodigy black beanie"
+  description: "Black beanie (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/black_beanie.rsi
@@ -456,8 +457,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadGreenBeanie
-  name: "ONC green beanie"
-  description: "A green knit cap worn by ONC ground crews. No protection."
+  name: "ONC Prodigy green beanie"
+  description: "Green beanie (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/green_beanie.rsi
@@ -467,8 +468,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadPilotHelmetGreen
-  name: "ONC green pilot helmet"
-  description: "A green-finished ONC pilot helmet."
+  name: "ONC Prodigy green pilot helmet"
+  description: "Green pilot helmet (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/pilot_helmet_green.rsi
@@ -478,8 +479,8 @@
 - type: entity
   parent: ClothingMaskBase
   id: DHOncClothingMaskNvg
-  name: "ONC night vision goggles"
-  description: "Night vision goggles issued to ONC scouts and night watches."
+  name: "ONC Prodigy nVGs"
+  description: "NVGs (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/nvg.rsi
@@ -489,8 +490,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadCommsHelmet
-  name: "ONC comms helmet"
-  description: "An ONC helmet with integrated communications mount."
+  name: "ONC Prodigy comms helmet"
+  description: "Comms helmet (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/comms_helmet.rsi
@@ -500,8 +501,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadFaceshieldHelmet
-  name: "ONC faceshield helmet"
-  description: "An ONC helmet with a transparent faceshield."
+  name: "ONC Prodigy faceshield helmet"
+  description: "Faceshield helmet (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/faceshield_helmet.rsi
@@ -511,8 +512,8 @@
 - type: entity
   parent: ClothingOuterBase
   id: DHOncClothingOuterBomberJacket
-  name: "ONC bomber jacket"
-  description: "A flight jacket worn by ONC aircrews. No armour."
+  name: "ONC Prodigy bomber jacket"
+  description: "Bomber jacket (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/bomber_jacket.rsi
@@ -522,8 +523,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHOncClothingUniformShirt
-  name: "ONC field shirt"
-  description: "A grey ONC field shirt for ship and base wear."
+  name: "ONC Prodigy prodigy shirt"
+  description: "Prodigy shirt (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/prodigy_shirt.rsi
@@ -533,8 +534,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterExternalWebbing
-  name: "ONC external webbing"
-  description: "Chest webbing worn over ONC armour or fatigues."
+  name: "ONC Prodigy external webbing"
+  description: "External webbing (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/external_webbing.rsi
@@ -544,8 +545,8 @@
 - type: entity
   parent: ClothingOuterBase
   id: DHOncClothingOuterEngineerJacket
-  name: "ONC engineer jacket"
-  description: "A work jacket for ONC engineers. No armour."
+  name: "ONC Prodigy engineer jacket"
+  description: "Engineer jacket (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/engineer_jacket.rsi
@@ -555,8 +556,8 @@
 - type: entity
   parent: ClothingOuterBase
   id: DHOncClothingOuterMedicalJacket
-  name: "ONC medical jacket"
-  description: "A medical service jacket of the Oceanic National Corporation."
+  name: "ONC Prodigy medical jacket"
+  description: "Medical jacket (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/medical_jacket.rsi
@@ -566,8 +567,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterMedicalVest
-  name: "ONC medical vest"
-  description: "A light medical vest with pouches for field dressings."
+  name: "ONC Prodigy medical vest"
+  description: "Medical vest (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/medical_vest.rsi
@@ -577,8 +578,8 @@
 - type: entity
   parent: ClothingOuterBase
   id: DHOncClothingOuterLabApron
-  name: "ONC lab apron"
-  description: "A laboratory apron used in ONC medical and research bays."
+  name: "ONC Prodigy lab apron"
+  description: "Lab apron (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/lab_apron.rsi
@@ -588,8 +589,8 @@
 - type: entity
   parent: ClothingOuterBase
   id: DHOncClothingOuterScientistCoat
-  name: "ONC scientist coat"
-  description: "A scientist coat of the Oceanic National Corporation."
+  name: "ONC Prodigy scientist coat"
+  description: "Scientist coat (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/scientist_coat.rsi
@@ -599,8 +600,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterBlackGeneralVest
-  name: "ONC black general vest"
-  description: "A black general-purpose vest of ONC ground forces."
+  name: "ONC Prodigy black general vest"
+  description: "Black general vest (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/black_general_vest.rsi
@@ -610,8 +611,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterGreenGeneralVest
-  name: "ONC green general vest"
-  description: "A green general-purpose vest of ONC ground forces."
+  name: "ONC Prodigy green general vest"
+  description: "Green general vest (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/green_general_vest.rsi
@@ -621,8 +622,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterBlackMagazineVest
-  name: "ONC black magazine vest"
-  description: "A black magazine vest for ONC riflemen."
+  name: "ONC Prodigy black magazine vest"
+  description: "Black magazine vest (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/black_magazine_vest.rsi
@@ -632,8 +633,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterGreenMagazineVest
-  name: "ONC green magazine vest"
-  description: "A green magazine vest for ONC riflemen."
+  name: "ONC Prodigy green magazine vest"
+  description: "Green magazine vest (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/green_magazine_vest.rsi
@@ -643,8 +644,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterBlackSidearmVest
-  name: "ONC black sidearm vest"
-  description: "A black vest with a sidearm holster for ONC security and officers."
+  name: "ONC Prodigy black sidearm vest"
+  description: "Black sidearm vest (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/black_sidearm_vest.rsi
@@ -654,8 +655,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterGreenSidearmVest
-  name: "ONC green sidearm vest"
-  description: "A green vest with a sidearm holster for ONC security and officers."
+  name: "ONC Prodigy green sidearm vest"
+  description: "Green sidearm vest (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/green_sidearm_vest.rsi
@@ -665,8 +666,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterAttachMedicalVest
-  name: "ONC medical attachment vest"
-  description: "A vest attachment for ONC medical kits and pouches."
+  name: "ONC Prodigy medical attachment vest"
+  description: "Medical attachment vest (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/attach_medical_vest.rsi
@@ -676,8 +677,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterCtToolVest
-  name: "ONC security tool vest"
-  description: "A tool vest for ONC corporate security technicians."
+  name: "ONC Prodigy cT tool vest"
+  description: "CT tool vest (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/ct_tool_vest.rsi
@@ -687,8 +688,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterPointmanVest
-  name: "ONC pointman vest"
-  description: "A reinforced pointman vest for ONC entry teams."
+  name: "ONC Prodigy pointman armor vest"
+  description: "Pointman armor vest (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/pointman_vest.rsi
@@ -698,8 +699,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHOncClothingUniformJeans
-  name: "ONC work jeans"
-  description: "Work jeans issued for ONC base and deck labour."
+  name: "ONC Prodigy jeans"
+  description: "Jeans (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/jeans.rsi
@@ -709,8 +710,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHOncClothingUniformWhiteShirt
-  name: "ONC white shirt"
-  description: "A white shirt for ONC support and office wear."
+  name: "ONC Prodigy white shirt"
+  description: "White shirt (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/white_shirt.rsi
@@ -720,8 +721,8 @@
 - type: entity
   parent: ClothingMaskPullableBase
   id: DHOncClothingMaskBalaclava
-  name: "ONC balaclava"
-  description: "A balaclava worn by ONC boarding and night teams."
+  name: "ONC Prodigy balaclava"
+  description: "Balaclava (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/balaclava.rsi
@@ -731,8 +732,8 @@
 - type: entity
   parent: ClothingBackpackMerc
   id: DHOncClothingBackpackSatchel
-  name: "ONC satchel"
-  description: "A side satchel of the Oceanic National Corporation."
+  name: "ONC Prodigy satchel"
+  description: "Satchel (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/satchel.rsi
@@ -742,8 +743,8 @@
 - type: entity
   parent: ClothingBackpackMerc
   id: DHOncClothingBackpackField
-  name: "ONC field backpack"
-  description: "A field backpack for ONC infantry."
+  name: "ONC Prodigy field backpack"
+  description: "Field backpack (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/backpack_field.rsi
@@ -753,8 +754,8 @@
 - type: entity
   parent: ClothingBackpackMerc
   id: DHOncClothingBackpackCtBackpack
-  name: "ONC security backpack"
-  description: "A backpack issued to ONC corporate security."
+  name: "ONC Prodigy cT backpack"
+  description: "CT backpack (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/ct_backpack.rsi
@@ -764,8 +765,8 @@
 - type: entity
   parent: ClothingBackpackMerc
   id: DHOncClothingBackpackRocketBackpack
-  name: "ONC rocket backpack"
-  description: "A specialized pack for carrying rocket munitions."
+  name: "ONC Prodigy rocket backpack"
+  description: "Rocket backpack (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/rocket_backpack.rsi
@@ -775,8 +776,8 @@
 - type: entity
   parent: ClothingBackpackMerc
   id: DHOncClothingBackpackMedicalSatchel
-  name: "ONC medical satchel"
-  description: "A medical satchel for ONC corpsmen."
+  name: "ONC Prodigy medical satchel"
+  description: "Medical satchel (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/medical_satchel.rsi
@@ -786,8 +787,8 @@
 - type: entity
   parent: ClothingBeltMilitaryWebbing
   id: DHOncClothingBeltGrenadeBelt
-  name: "ONC grenade belt"
-  description: "A belt for grenades issued to ONC grenadiers."
+  name: "ONC Prodigy grenade belt"
+  description: "Grenade belt (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/grenade_belt.rsi
@@ -798,8 +799,8 @@
 - type: entity
   parent: ClothingBeltMilitaryWebbing
   id: DHOncClothingBeltHandgunBelt
-  name: "ONC handgun belt"
-  description: "A handgun belt of the Oceanic National Corporation."
+  name: "ONC Prodigy handgun belt"
+  description: "Handgun belt (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/handgun_belt.rsi
@@ -810,8 +811,8 @@
 - type: entity
   parent: ClothingBeltMilitaryWebbing
   id: DHOncClothingBeltMagazineBelt
-  name: "ONC magazine belt"
-  description: "A magazine belt for ONC riflemen."
+  name: "ONC Prodigy magazine belt"
+  description: "Magazine belt (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/magazine_belt.rsi
@@ -822,8 +823,8 @@
 - type: entity
   parent: ClothingBeltMilitaryWebbing
   id: DHOncClothingBeltToolBelt
-  name: "ONC tool belt"
-  description: "A tool belt for ONC engineers and technicians."
+  name: "ONC Prodigy tool belt"
+  description: "Tool belt (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/tool_belt.rsi
@@ -834,8 +835,8 @@
 - type: entity
   parent: ClothingBeltMilitaryWebbing
   id: DHOncClothingBeltSlGrenadeBelt
-  name: "ONC squad leader grenade belt"
-  description: "A grenade belt issued to ONC squad leaders."
+  name: "ONC Prodigy sL grenade belt"
+  description: "SL grenade belt (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/sl_grenade_belt.rsi
@@ -846,8 +847,8 @@
 - type: entity
   parent: ClothingBeltMilitaryWebbing
   id: DHOncClothingBeltSwordBelt
-  name: "ONC sword belt"
-  description: "A ceremonial sword belt for ONC officers. No armour."
+  name: "ONC Prodigy sword belt"
+  description: "Sword belt (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/sword_belt.rsi
@@ -858,8 +859,8 @@
 - type: entity
   parent: ClothingBeltMilitaryWebbing
   id: DHOncClothingBeltMedicalBelt
-  name: "ONC medical belt"
-  description: "A medical belt with pouches for ONC corpsmen."
+  name: "ONC Prodigy medical belt"
+  description: "Medical belt (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/medical_belt.rsi
@@ -870,8 +871,8 @@
 - type: entity
   parent: ClothingBeltMilitaryWebbing
   id: DHOncClothingBeltGeneralBelt
-  name: "ONC general belt"
-  description: "A general-purpose belt of ONC ground forces."
+  name: "ONC Prodigy general belt"
+  description: "General belt (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/general_belt.rsi
@@ -882,8 +883,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadGhillieHelmetJungle
-  name: "ONC jungle ghillie helmet"
-  description: "A jungle ghillie cover for an ONC helmet."
+  name: "ONC Prodigy jungle ghillie helmet"
+  description: "Jungle ghillie helmet (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/ghillie_helmet_jungle.rsi
@@ -893,8 +894,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterGhillieArmorJungle
-  name: "ONC jungle ghillie armor"
-  description: "Jungle ghillie covering for ONC soft armour."
+  name: "ONC Prodigy jungle ghillie armor"
+  description: "Jungle ghillie armor (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/ghillie_armor_jungle.rsi
@@ -904,8 +905,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadGhillieHelmetDesert
-  name: "ONC desert ghillie helmet"
-  description: "A desert ghillie cover for an ONC helmet."
+  name: "ONC Prodigy desert ghillie helmet"
+  description: "Desert ghillie helmet (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/ghillie_helmet_desert.rsi
@@ -915,8 +916,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterGhillieArmorDesert
-  name: "ONC desert ghillie armor"
-  description: "Desert ghillie covering for ONC soft armour."
+  name: "ONC Prodigy desert ghillie armor"
+  description: "Desert ghillie armor (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/ghillie_armor_desert.rsi
@@ -926,8 +927,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadGhillieHelmetSnow
-  name: "ONC snow ghillie helmet"
-  description: "A snow ghillie cover for an ONC helmet."
+  name: "ONC Prodigy snow ghillie helmet"
+  description: "Snow ghillie helmet (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/ghillie_helmet_snow.rsi
@@ -937,8 +938,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterGhillieArmorSnow
-  name: "ONC snow ghillie armor"
-  description: "Snow ghillie covering for ONC soft armour."
+  name: "ONC Prodigy snow ghillie armor"
+  description: "Snow ghillie armor (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/ghillie_armor_snow.rsi
@@ -948,8 +949,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterUniformPouch
-  name: "ONC uniform pouch"
-  description: "A pouch clipped to ONC fatigues."
+  name: "ONC Prodigy uniform pouch"
+  description: "Uniform pouch (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/uniform_pouch.rsi
@@ -959,8 +960,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterBlackDropPouch
-  name: "ONC black drop pouch"
-  description: "A black dump pouch for empty magazines and loose kit."
+  name: "ONC Prodigy black drop pouch"
+  description: "Black drop pouch (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/black_drop_pouch.rsi
@@ -970,8 +971,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterGreenDropPouch
-  name: "ONC green drop pouch"
-  description: "A green dump pouch for empty magazines and loose kit."
+  name: "ONC Prodigy green drop pouch"
+  description: "Green drop pouch (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/green_drop_pouch.rsi
@@ -981,8 +982,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterBlackMagLegPouch
-  name: "ONC black mag leg pouch"
-  description: "A black leg pouch for spare magazines."
+  name: "ONC Prodigy black mag leg pouch"
+  description: "Black mag leg pouch (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/black_mag_leg_pouch.rsi
@@ -992,8 +993,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterGreenMagLegPouch
-  name: "ONC green mag leg pouch"
-  description: "A green leg pouch for spare magazines."
+  name: "ONC Prodigy green mag leg pouch"
+  description: "Green mag leg pouch (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/green_mag_leg_pouch.rsi
@@ -1003,8 +1004,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterBlackSidearmLegPouch
-  name: "ONC black sidearm leg pouch"
-  description: "A black leg holster pouch for a sidearm."
+  name: "ONC Prodigy black sidearm leg pouch"
+  description: "Black sidearm leg pouch (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/black_sidearm_leg_pouch.rsi
@@ -1014,8 +1015,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterGreenSidearmLegPouch
-  name: "ONC green sidearm leg pouch"
-  description: "A green leg holster pouch for a sidearm."
+  name: "ONC Prodigy green sidearm leg pouch"
+  description: "Green sidearm leg pouch (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/green_sidearm_leg_pouch.rsi
@@ -1025,8 +1026,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadSecBeret
-  name: "ONC security beret"
-  description: "A beret of ONC corporate security. No protection."
+  name: "ONC Prodigy security beret"
+  description: "Security beret (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/sec_beret.rsi
@@ -1036,8 +1037,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadSecCap
-  name: "ONC security cap"
-  description: "A field cap of ONC corporate security. No protection."
+  name: "ONC Prodigy security cap"
+  description: "Security cap (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/sec_cap.rsi
@@ -1047,8 +1048,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHOncClothingUniformSecFatigues
-  name: "ONC security fatigues"
-  description: "Fatigues of ONC corporate security."
+  name: "ONC Prodigy security fatigues"
+  description: "Security fatigues (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/sec_fatigues.rsi
@@ -1058,8 +1059,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadSecHelmet
-  name: "ONC security ballistic helmet"
-  description: "A ballistic helmet of ONC corporate security."
+  name: "ONC Prodigy security helmet"
+  description: "Security helmet (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/sec_helmet.rsi
@@ -1069,8 +1070,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterSecFlakvest
-  name: "ONC security flak vest"
-  description: "A flak vest of ONC corporate security."
+  name: "ONC Prodigy security flak vest"
+  description: "Security flak vest (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/sec_flakvest.rsi
@@ -1080,8 +1081,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterSecFlakvestlight
-  name: "ONC security light flak"
-  description: "A light flak vest of ONC corporate security."
+  name: "ONC Prodigy security light flak"
+  description: "Security light flak (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/sec_flakvestlight.rsi
@@ -1091,8 +1092,8 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: DHOncClothingOuterSecFlakvestmedical
-  name: "ONC security medical flak"
-  description: "A medical-marked flak vest of ONC corporate security."
+  name: "ONC Prodigy security medical flak"
+  description: "Security medical flak (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/sec_flakvestmedical.rsi
@@ -1102,8 +1103,8 @@
 - type: entity
   parent: ClothingUniformBase
   id: DHOncClothingUniformArtPartfatigues
-  name: "ONC artillery fatigues"
-  description: "Fatigues for ONC artillery crews."
+  name: "ONC Prodigy aRT fatigues"
+  description: "ART fatigues (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/art_partfatigues.rsi
@@ -1113,8 +1114,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: DHOncClothingHeadArtParthelmet
-  name: "ONC artillery helmet"
-  description: "A helmet for ONC artillery crews."
+  name: "ONC Prodigy aRT helmet"
+  description: "ART helmet (Prodigy)."
   components:
   - type: Sprite
     sprite: _CMU14/Clothing/PRODIGY_REDUX/art_parthelmet.rsi

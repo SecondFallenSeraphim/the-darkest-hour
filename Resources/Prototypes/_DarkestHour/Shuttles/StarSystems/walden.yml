@@ -1,8 +1,58 @@
 # Walden sector — dense star systems (siege overhaul). ACTIVE theatre (2026-12-17):
 # round-start maps + cruise/rift defaults. Legacy REP-27 / Tau / Varda / Helios are hidden.
-# Star is always at system origin (0,0); other bodies orbit around it.
+# Contested systems: star at origin (0,0); other bodies orbit around it.
+# VAL-1 is the empty transit / carrier spawn system: star is offset (Distress/Uprising style)
+# so assault StartPosition (-2000, 3000) is open space, not star-center.
 # LARGE Monolith-style disks via celestial_bodies.rsi. Playable: VAL-18-E, VAL-7-B, VAL-24-2f.
 # Asteroid belts = clusters of Asteroid bodies. Landables sit outside star radiation falloff.
+
+# =============================================================================
+# VAL-1 — Empty transit / staging. All assault carriers spawn here (StartPosition near origin).
+# Distant dim star only — no landables. Pattern: star far from map origin like Distress.
+# =============================================================================
+- type: dhStarSystem
+  id: DHSystemVAL1
+  name: dh-star-system-val1
+  bodies:
+  - id: Star
+    name: dh-celestial-val1
+    description: dh-celestial-val1-desc
+    kind: Star
+    position: 400000, 0
+    radius: 42000
+    visualRadius: 48000
+    color: "#E8DCC0"
+    radiation: 25
+    radiationFalloff: 140000
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: val18_star
+
+  - id: RockA
+    name: dh-celestial-val1-rock-a
+    description: dh-celestial-val1-rock-desc
+    kind: Asteroid
+    position: 90000, 55000
+    radius: 400
+    visualRadius: 900
+    color: "#9A8A70"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
+
+  - id: RockB
+    name: dh-celestial-val1-rock-b
+    description: dh-celestial-val1-rock-desc
+    kind: Asteroid
+    position: 120000, -30000
+    radius: 280
+    visualRadius: 700
+    color: "#8A7A65"
+    orbitParent: Star
+    sprite:
+      sprite: /Textures/_DarkestHour/Effects/celestial_bodies.rsi
+      state: asteroid
 
 # =============================================================================
 # VAL-18 — Frontier Eden; ONC held since 2317 EC; Imperial Coronada exits rift nearby

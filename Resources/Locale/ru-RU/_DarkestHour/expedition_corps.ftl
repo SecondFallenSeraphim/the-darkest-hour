@@ -61,6 +61,16 @@ dh-ek-set-engineer-carbine-name = Карабин: Firestarter-2S
 dh-ek-set-engineer-carbine-description = Укороченный Firestarter с четырьмя магазинами RAS.
 dh-ek-set-engineer-expedition-name = Карабин: Firestarter-2E
 dh-ek-set-engineer-expedition-description = Лёгкий экспедиционный карабин с четырьмя магазинами RAS.
+dh-ek-set-armor-ultralight-exit-name = Сверхлёгкое снаряжение для выхода
+dh-ek-set-armor-ultralight-exit-description = Мягкий жилет 1-го класса, запасная сверхлёгкая пластина и бинокль — лёгкий комплект для выхода на поверхность и разведки, не полный МБ-4.
+dh-ek-set-armor-modular-standard-name = Модульная броня: МБ-4
+dh-ek-set-armor-modular-standard-description = Стандартный экзоскелет МБ-4 с автомедиком и шлемом.
+dh-ek-set-armor-modular-light-name = Модульная броня: МБ-4Л
+dh-ek-set-armor-modular-light-description = Лёгкий экзоскелет МБ-4Л с автомедиком и шлемом.
+dh-ek-set-armor-modular-heavy-name = Модульная броня: МБ-4Т
+dh-ek-set-armor-modular-heavy-description = Тяжёлый экзоскелет МБ-4Т с автомедиком и шлемом.
+dh-ek-set-armor-modular-pilot-name = Модульная броня: МБ-4КП
+dh-ek-set-armor-modular-pilot-description = Пилотский экзоскелет МБ-4КП и шлем.
 dh-loadout-group-ek-webbing = Разгрузка
 
 ## Отделы и роли осады §15
@@ -80,7 +90,7 @@ dh-job-ek-transport-captain-desc = Командуйте транспортник
 dh-job-ek-engineering-officer-name = Инженерный офицер
 dh-job-ek-engineering-officer-desc = Руководите инженерией при обороне (отдельная роль, если ОНК обороняется).
 dh-job-ek-scout-officer-name = Офицер разведки
-dh-job-ek-scout-officer-desc = Ведите разведку ЭК.
+dh-job-ek-scout-officer-desc = Ведите разведку ЭК. Старт в сверхлёгком жилете 1-го класса для выхода; модульную броню берите со стойки при необходимости.
 dh-job-ek-ew-officer-name = Офицер РЭБ
 dh-job-ek-ew-officer-desc = Ведите радиоэлектронную борьбу ЭК.
 dh-job-ek-artillerist-name = Артиллерист транспортника

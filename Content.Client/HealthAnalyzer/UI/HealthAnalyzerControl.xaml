@@ -46,6 +46,19 @@
 
     <controls:Separator StyleClasses="LowDivider"/>
 
+    <!-- DarkestHour: кукла тела + показания выбранной зоны (паттерн CMU body scan / DH targeting doll). -->
+    <BoxContainer Name="BodyScanContainer" Margin="0 5 0 5" Orientation="Horizontal" Visible="False">
+        <BoxContainer Name="BodyDollHost" Orientation="Vertical" VerticalAlignment="Top" Margin="0 0 8 0" />
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Top">
+            <Label Name="SelectedPartTitle" StyleClasses="LabelHeading" />
+            <Label Name="SelectedPartSeverity" Margin="0 2 0 4" />
+            <BoxContainer Name="SelectedPartFindings" Orientation="Vertical" />
+            <Label Name="SelectedPartEmpty" Text="{Loc 'health-analyzer-window-part-healthy'}" Visible="False" FontColorOverride="#2f8f4a" />
+        </BoxContainer>
+    </BoxContainer>
+
+    <controls:Separator Name="GroupsDivider" StyleClasses="LowDivider"/>
+
     <BoxContainer
         Name="GroupsContainer"
         Margin="0 5 0 5"

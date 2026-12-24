@@ -1,4 +1,4 @@
-# DarkestHour: хирургические принадлежности. Спрайты — Shitmed (Goob Station), изначально /tg/station, CC-BY-SA-3.0.
+# DarkestHour: хирургические принадлежности. Bone gel/setter: CMU/RMC Surgery RSI; drapes remain DH. Other tools in Entities/Objects/Specific/Medical/surgery.yml use RMC art.
 
 - type: entity
   parent: BaseToolSurgery
@@ -7,10 +7,10 @@
   description: A tube of bone gel. Fuses sawn ribs and skull back together before the incision is closed.
   components:
   - type: Sprite
-    sprite: _DarkestHour/Objects/Specific/Medical/Surgery/bone-gel.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/bone_gel.rsi
     state: bone-gel
   - type: Item
-    sprite: _DarkestHour/Objects/Specific/Medical/Surgery/bone-gel.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/bone_gel.rsi
   - type: DHSurgicalTool
     kind: BoneGel
 
@@ -21,10 +21,10 @@
   description: Sets sawn and broken bones back into place.
   components:
   - type: Sprite
-    sprite: _DarkestHour/Objects/Specific/Medical/Surgery/bonesetter.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/bonesetter.rsi
     state: bonesetter
   - type: Item
-    sprite: _DarkestHour/Objects/Specific/Medical/Surgery/bonesetter.rsi
+    sprite: _RMC14/Objects/Medical/Surgery/bonesetter.rsi
     storedRotation: 90
   - type: DHSurgicalTool
     kind: BoneSetter

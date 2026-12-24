@@ -1,7 +1,10 @@
+using System.Linq;
 using Content.Server._DarkestHour.Assault;
 using Content.Server._DarkestHour.Supply;
 using Content.Shared._DarkestHour.Assault;
 using Content.Shared._DarkestHour.Intel;
+using Content.Shared._DarkestHour.Skills;
+using Content.Shared.Actions;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
@@ -14,6 +17,7 @@ using Content.Shared.Verbs;
 using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -22,9 +26,13 @@ namespace Content.Server._DarkestHour.Intel;
 /// <summary>
 /// Разведка штаба (CMU/RMC-паттерн): чтение папок → ключи дисков / пароли терминалов; сдача на intel-компьютер
 /// или homeworld-релей даёт очки командования (<see cref="DHCommandPointsSystem"/>).
+/// Каталог улик / View Intel / сканер документов — как CMU/RMC ViewIntelObjectives.
 /// </summary>
-public sealed partial class DHIntelSystem : EntitySystem
+public sealed partial class DHIntelSystem : SharedDHIntelSystem
 {
+    private static readonly ProtoId<DHSkillPrototype> IntelSkill = "DHSkillIntel";
+
+    [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private DHCommandPointsSystem _commandPoints = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
@@ -32,6 +40,7 @@ public sealed partial class DHIntelSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private DHSkillsSystem _skills = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
@@ -57,6 +66,16 @@ public sealed partial class DHIntelSystem : EntitySystem
 
         SubscribeLocalEvent<DHIntelComputerComponent, InteractUsingEvent>(OnComputerUsing);
         SubscribeLocalEvent<DHIntelComputerComponent, DHIntelSubmitDoAfterEvent>(OnComputerSubmit);
+        SubscribeLocalEvent<DHIntelComputerComponent, BoundUIOpenedEvent>(OnComputerReviewOpened);
+
+        SubscribeLocalEvent<DHViewIntelComponent, MapInitEvent>(OnViewIntelMapInit);
+        SubscribeLocalEvent<DHViewIntelComponent, ComponentShutdown>(OnViewIntelShutdown);
+        SubscribeLocalEvent<DHViewIntelComponent, DHViewIntelActionEvent>(OnViewIntelAction);
+        SubscribeLocalEvent<DHViewIntelComponent, InteractHandEvent>(OnViewIntelHand);
+        SubscribeLocalEvent<DHViewIntelComponent, BoundUIOpenedEvent>(OnViewIntelReviewOpened);
+
+        SubscribeLocalEvent<DHDocumentScannerComponent, AfterInteractEvent>(OnScannerAfterInteract);
+        SubscribeLocalEvent<DHDocumentScannerComponent, DHIntelScanDoAfterEvent>(OnScannerScan);
 
         SubscribeLocalEvent<DHHomeworldRelayComponent, InteractUsingEvent>(OnRelayUsing);
         SubscribeLocalEvent<DHHomeworldRelayComponent, DHIntelSubmitDoAfterEvent>(OnRelaySubmit);
@@ -84,6 +103,16 @@ public sealed partial class DHIntelSystem : EntitySystem
         Subs.BuiEvents<DHIntelDataTerminalComponent>(DHIntelPasswordUiKey.Key, subs =>
         {
             subs.Event<DHIntelPasswordMessage>(OnTerminalPassword);
+        });
+
+        Subs.BuiEvents<DHViewIntelComponent>(DHIntelReviewUiKey.Key, subs =>
+        {
+            subs.Event<DHIntelReviewRefreshMessage>(OnViewIntelReviewRefresh);
+        });
+
+        Subs.BuiEvents<DHIntelComputerComponent>(DHIntelReviewUiKey.Key, subs =>
+        {
+            subs.Event<DHIntelReviewRefreshMessage>(OnComputerReviewRefresh);
         });
     }
 
@@ -226,7 +255,8 @@ public sealed partial class DHIntelSystem : EntitySystem
         EnsurePaired();
         args.Handled = true;
         _popup.PopupEntity(Loc.GetString("dh-intel-reading-start", ("thing", Name(ent))), ent, args.User);
-        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, ent.Comp.Delay,
+        var delay = _skills.ScaleDelay(args.User, IntelSkill, ent.Comp.Delay);
+        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, delay,
             new DHIntelReadDoAfterEvent(), ent, used: ent)
         {
             BreakOnMove = true,
@@ -240,6 +270,12 @@ public sealed partial class DHIntelSystem : EntitySystem
             return;
 
         args.Handled = true;
+        FinishReadableProcessing(ent, args.User);
+    }
+
+    /// <summary>Чтение рукой или сканером: пометить прочитанным, сдать-готовым, записать улику.</summary>
+    private void FinishReadableProcessing(Entity<DHIntelReadableComponent> ent, EntityUid user)
+    {
         EnsurePaired();
 
         ent.Comp.IsRead = true;
@@ -251,18 +287,20 @@ public sealed partial class DHIntelSystem : EntitySystem
             Dirty(ent.Owner, item);
         }
 
-        _popup.PopupEntity(Loc.GetString("dh-intel-reading-finished", ("thing", Name(ent))), ent, args.User);
+        _popup.PopupEntity(Loc.GetString("dh-intel-reading-finished", ("thing", Name(ent))), ent, user);
 
         if (!string.IsNullOrEmpty(ent.Comp.RevealedCode))
         {
             var clue = ent.Comp.Clue is { } loc
                 ? Loc.GetString(loc, ("code", ent.Comp.RevealedCode))
                 : Loc.GetString("dh-intel-clue-generic", ("code", ent.Comp.RevealedCode));
-            _popup.PopupEntity(Loc.GetString("dh-intel-clue-found", ("clue", clue)), ent, args.User, PopupType.Medium);
+            _popup.PopupEntity(Loc.GetString("dh-intel-clue-found", ("clue", clue)), ent, user, PopupType.Medium);
+            RecordClue(user, ClassifyClue(ent.Comp.Clue), Name(ent), ent.Comp.RevealedCode, Name(ent));
         }
         else
         {
-            _popup.PopupEntity(Loc.GetString("dh-intel-reading-no-code"), ent, args.User);
+            _popup.PopupEntity(Loc.GetString("dh-intel-reading-no-code"), ent, user);
+            RecordClue(user, DHIntelClueKind.Document, Name(ent), string.Empty, Name(ent));
         }
     }
 
@@ -467,6 +505,8 @@ public sealed partial class DHIntelSystem : EntitySystem
             Dirty(disk.Owner, item);
         }
 
+        RecordClue(args.Actor, DHIntelClueKind.DiskKey, Name(disk), disk.Comp.EncryptionKey, Name(disk));
+
         if (!string.IsNullOrEmpty(disk.Comp.TerminalPassword))
         {
             _popup.PopupEntity(
@@ -474,6 +514,7 @@ public sealed partial class DHIntelSystem : EntitySystem
                 ent,
                 args.Actor,
                 PopupType.Medium);
+            RecordClue(args.Actor, DHIntelClueKind.TerminalPassword, Name(disk), disk.Comp.TerminalPassword, Name(disk));
         }
 
         _popup.PopupEntity(Loc.GetString("dh-intel-disk-reader-finished"), ent, args.Actor, PopupType.Medium);
@@ -648,6 +689,175 @@ public sealed partial class DHIntelSystem : EntitySystem
         var folded = Spawn(ent.Comp.Folded, _transform.GetMapCoordinates(ent));
         _hands.PickupOrDrop(args.User, folded);
         QueueDel(ent);
+    }
+
+    #endregion
+
+    #region View Intel / catalog / scanner
+
+    private void OnViewIntelMapInit(Entity<DHViewIntelComponent> ent, ref MapInitEvent args)
+    {
+        if (ent.Comp.AddAction)
+            _actions.AddAction(ent, ref ent.Comp.Action, ent.Comp.ActionId);
+    }
+
+    private void OnViewIntelShutdown(Entity<DHViewIntelComponent> ent, ref ComponentShutdown args)
+    {
+        _actions.RemoveAction(ent.Owner, ent.Comp.Action);
+        ent.Comp.Action = null;
+    }
+
+    private void OnViewIntelAction(Entity<DHViewIntelComponent> ent, ref DHViewIntelActionEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        OpenReviewUi(ent.Owner, args.Performer);
+    }
+
+    private void OnViewIntelHand(Entity<DHViewIntelComponent> ent, ref InteractHandEvent args)
+    {
+        // На intel-компьютере (AddAction=false): пустая рука открывает каталог, как RMC database console.
+        if (args.Handled || ent.Comp.AddAction)
+            return;
+
+        // SIGINT со вставленным диском — не перехватывать (сработает ввод ключа).
+        if (TryComp(ent, out DHIntelDiskReaderComponent? reader) &&
+            _container.TryGetContainer(ent, reader.ContainerId, out var container) &&
+            container.ContainedEntities.Count > 0)
+        {
+            return;
+        }
+
+        args.Handled = true;
+        OpenReviewUi(ent.Owner, args.User);
+    }
+
+    private void OnViewIntelReviewOpened(Entity<DHViewIntelComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        if (!args.UiKey.Equals(DHIntelReviewUiKey.Key))
+            return;
+
+        RefreshReviewUi(ent.Owner, args.Actor);
+    }
+
+    private void OnComputerReviewOpened(Entity<DHIntelComputerComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        if (!args.UiKey.Equals(DHIntelReviewUiKey.Key))
+            return;
+
+        RefreshReviewUi(ent.Owner, args.Actor);
+    }
+
+    private void OnViewIntelReviewRefresh(Entity<DHViewIntelComponent> ent, ref DHIntelReviewRefreshMessage args)
+    {
+        RefreshReviewUi(ent.Owner, args.Actor);
+    }
+
+    private void OnComputerReviewRefresh(Entity<DHIntelComputerComponent> ent, ref DHIntelReviewRefreshMessage args)
+    {
+        RefreshReviewUi(ent.Owner, args.Actor);
+    }
+
+    private void OpenReviewUi(EntityUid target, EntityUid actor)
+    {
+        RefreshReviewUi(target, actor);
+        _ui.OpenUi(target, DHIntelReviewUiKey.Key, actor);
+    }
+
+    private void RefreshReviewUi(EntityUid target, EntityUid actor)
+    {
+        var clues = TryComp(actor, out DHIntelKnowledgeComponent? knowledge)
+            ? knowledge.Clues.ToList()
+            : new List<DHIntelClueEntry>();
+        _ui.SetUiState(target, DHIntelReviewUiKey.Key, new DHIntelReviewState(clues));
+    }
+
+    private void OnScannerAfterInteract(Entity<DHDocumentScannerComponent> ent, ref AfterInteractEvent args)
+    {
+        if (args.Handled || !args.CanReach || args.Target is not { } target)
+            return;
+
+        if (!TryComp(target, out DHIntelReadableComponent? readable))
+            return;
+
+        args.Handled = true;
+
+        if (readable.IsRead)
+        {
+            _popup.PopupEntity(Loc.GetString("dh-intel-scanner-already"), target, args.User);
+            return;
+        }
+
+        if (_skills.Restricted(args.User) &&
+            !_skills.HasSkill(args.User, ent.Comp.Skill, ent.Comp.MinSkillLevel))
+        {
+            _skills.PopupMissing(args.User, ent.Comp.Skill, ent.Comp.MinSkillLevel);
+            return;
+        }
+
+        EnsurePaired();
+        var delay = _skills.ScaleDelay(args.User, ent.Comp.Skill, ent.Comp.Delay);
+        _popup.PopupEntity(Loc.GetString("dh-intel-scanner-start", ("thing", Name(target))), target, args.User);
+        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, delay,
+            new DHIntelScanDoAfterEvent(), ent, target, ent)
+        {
+            BreakOnMove = true,
+            NeedHand = true,
+        });
+    }
+
+    private void OnScannerScan(Entity<DHDocumentScannerComponent> ent, ref DHIntelScanDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || args.Target is not { } target)
+            return;
+
+        args.Handled = true;
+        if (!TryComp(target, out DHIntelReadableComponent? readable) || readable.IsRead)
+            return;
+
+        FinishReadableProcessing((target, readable), args.User);
+        _popup.PopupEntity(Loc.GetString("dh-intel-scanner-finished", ("thing", Name(target))), target, args.User,
+            PopupType.Medium);
+    }
+
+    private void RecordClue(EntityUid user, DHIntelClueKind kind, string title, string code, string source)
+    {
+        var knowledge = EnsureComp<DHIntelKnowledgeComponent>(user);
+        foreach (var existing in knowledge.Clues)
+        {
+            if (existing.Kind == kind &&
+                string.Equals(existing.Code, code, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(existing.Source, source, StringComparison.Ordinal))
+            {
+                return;
+            }
+        }
+
+        knowledge.Clues.Add(new DHIntelClueEntry
+        {
+            Kind = kind,
+            Title = title,
+            Code = code,
+            Source = source,
+        });
+        Dirty(user, knowledge);
+    }
+
+    private static DHIntelClueKind ClassifyClue(LocId? clue)
+    {
+        if (clue is not { } loc)
+            return DHIntelClueKind.Document;
+
+        var id = (string) loc;
+        if (id.Contains("disk", StringComparison.OrdinalIgnoreCase))
+            return DHIntelClueKind.DiskKey;
+        if (id.Contains("terminal", StringComparison.OrdinalIgnoreCase))
+            return DHIntelClueKind.TerminalPassword;
+        if (id.Contains("research", StringComparison.OrdinalIgnoreCase))
+            return DHIntelClueKind.Research;
+        return DHIntelClueKind.Document;
     }
 
     #endregion

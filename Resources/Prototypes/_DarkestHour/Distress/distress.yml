@@ -185,6 +185,8 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Transform
+  - type: DHAssaultFactionStation
+    faction: Expedition
   - type: StationJobs
     availableJobs:
       # ONC / ЭК — паритет §15 (4 отряда). При обороне MG/инж расширяются (см. internal/faction-roles-lobby.md).

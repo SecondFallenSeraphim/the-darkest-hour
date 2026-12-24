@@ -3,11 +3,12 @@
   id: BaseHealingItem
   abstract: true
   components:
+  # DarkestHour: CMU/RMC medical.rsi (gauze/ointment/kits); vanilla-only states stay overridden per entity
   - type: Sprite
-    sprite: Objects/Specific/Medical/medical.rsi
+    sprite: _RMC14/Objects/Medical/medical.rsi
   - type: Item
     size: Small
-    sprite: Objects/Specific/Medical/medical.rsi
+    sprite: _RMC14/Objects/Medical/medical.rsi
     heldPrefix: ointment
   # Inherited
   - type: StaticPrice
@@ -29,7 +30,7 @@
     heldPrefix: ointment
     storedSprite:
       state: ointment-storage
-      sprite: Objects/Specific/Medical/medical.rsi
+      sprite: _RMC14/Objects/Medical/medical.rsi
   - type: Healing
     damageContainers:
       - Biological

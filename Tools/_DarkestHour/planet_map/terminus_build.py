@@ -1332,6 +1332,7 @@ class World:
         b.item('Binoculars', rx0 + 4, ry0 + 4)
         b.ent('DHFieldPhoneRepublicHQ', rx1 - 1, ry1 - 1)
         b.ent('DHFieldPhoneRepublicBunker', rx1 - 1, ry0 + 2)
+        b.spawns('DHSpawnPointRepublicCommand', [(rx0 + 2 + i, ry0 + 2) for i in range(8)])
         # --- хранилище образца
         rx0, ry0, rx1, ry1 = rooms_n['vault']
         b.ent('DHExperimentalSample', (rx0 + rx1) // 2, ry1 - 2)

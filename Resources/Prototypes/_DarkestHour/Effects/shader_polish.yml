@@ -1,5 +1,6 @@
-# Lighting / shader polish (TDH-83): soft character rim + space/rift film grain.
-# No neon glow / bloom — dark soft rim only; grain is luminance noise.
+# Lighting / shader polish — Clarity look pack (recommended preview).
+# Soft Film / Hard Contact alternate numbers live in docs (preview pack); not applied here.
+# No neon glow / bloom — dark soft rim only; grain is luminance noise; world grade is untinted.
 
 - type: shader
   id: DHSoftCharacterRim
@@ -7,11 +8,11 @@
   path: "/Textures/Shaders/outline.swsl"
   params:
     outline_width: 1.0
-    # Dark soft contact rim (low alpha). Not cyan/neon.
-    outline_color: "#0A101866"
+    # Clarity: slightly denser dark contact rim, still not cyan/neon.
+    outline_color: "#080E166F"
     outline_fullbright: false
-    light_boost: 1.35
-    light_gamma: 1.05
+    light_boost: 1.5
+    light_gamma: 0.98
     light_whitepoint: 32.0
 
 - type: shader
@@ -19,4 +20,14 @@
   kind: source
   path: "/Textures/_DarkestHour/Shaders/film_grain.swsl"
   params:
-    intensity: 0.045
+    # Clarity: restrained cinematic dust (runtime also scales 0.022–0.038).
+    intensity: 0.038
+
+- type: shader
+  id: DHWorldGrade
+  kind: source
+  path: "/Textures/_DarkestHour/Shaders/world_grade.swsl"
+  params:
+    contrast: 1.08
+    mid_lift: 0.035
+    black_point: 0.02

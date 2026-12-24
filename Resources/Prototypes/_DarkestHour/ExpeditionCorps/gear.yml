@@ -40,6 +40,21 @@
     back:
     - DHIFAKFilled
 
+# Офицер разведки: сверхлёгкий жилет класса 1 + сканер документов (CMU/RMC intel).
+- type: startingGear
+  parent: DHEKGearBase
+  id: DHEKScoutOfficerGear
+  equipment:
+    id: DHEKDogtagsSergeant
+    ears: DHEKClothingHeadsetCommand
+    outerClothing: DHClothingOuterVestOnc
+  storage:
+    back:
+    - DHIFAKFilled
+    - Binoculars
+    - DHArmorPlateClass1
+    - DHDocumentScanner
+
 - type: startingGear
   parent: DHEKGearBase
   id: DHEKRiflemanGear

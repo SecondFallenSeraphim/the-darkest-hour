@@ -1,5 +1,12 @@
 # Сектор Вальден — плотные звёздные системы
 
+dh-star-system-val1 = Система VAL-1
+dh-celestial-val1 = VAL-1
+dh-celestial-val1-desc = Тусклая звезда на тихой транзитной трассе Вальдена. У начала отсчёта карты — пустой космос; здесь собираются авианосцы перед разрывным прыжком.
+dh-celestial-val1-rock-desc = Одинокий камень на трассе VAL-1.
+dh-celestial-val1-rock-a = Камень VAL-1
+dh-celestial-val1-rock-b = Камень VAL-1
+
 dh-star-system-val18 = Система VAL-18
 dh-celestial-val18 = VAL-18
 dh-celestial-val18-desc = Тёплая звезда главной последовательности на фронтире Вальдена. Внутренние орбиты яркие, но проходимые.

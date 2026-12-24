@@ -4,6 +4,12 @@
   id: DHWaldenSector
   name: dh-walden-sector-name
   systems:
+  - id: VAL-1
+    name: dh-walden-system-val1
+    body: dh-walden-system-val1-body
+    blurb: dh-walden-system-val1-blurb
+    position: 0.50, 0.48
+    color: "#C8B890"
   - id: VAL-18
     name: dh-walden-system-val18
     body: dh-walden-system-val18-body
@@ -29,6 +35,15 @@
     attacker: dh-walden-faction-onc
     defender: dh-walden-faction-republic
   links:
+  - from: VAL-1
+    to: VAL-18
+    label: dh-walden-link-transit
+  - from: VAL-1
+    to: VAL-7
+    label: dh-walden-link-transit
+  - from: VAL-1
+    to: VAL-24
+    label: dh-walden-link-transit
   - from: VAL-18
     to: VAL-7
     label: dh-walden-link-rift-lane

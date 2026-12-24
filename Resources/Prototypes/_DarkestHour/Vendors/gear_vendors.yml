@@ -467,6 +467,31 @@
         count: 3
       - proto: DHFieldSurgeryKitFilled
 
+# Сверхлёгкое снаряжение для выхода / деплоя (класс 1) — паритет с ОНК стойкой брони.
+- type: thiefBackpackSet
+  id: DHRepublicSetArmorUltralightExit
+  name: dh-republic-set-armor-ultralight-exit-name
+  description: dh-republic-set-armor-ultralight-exit-description
+  sprite:
+    sprite: _CMU14/Clothing/USCMC/jungle_armor_one.rsi
+    state: icon
+  content:
+  - DHClothingOuterVestRepublic
+  - DHArmorPlateClass1
+  - Binoculars
+
+- type: thiefBackpackSet
+  id: DHEmpireSetArmorUltralightExit
+  name: dh-empire-set-armor-ultralight-exit-name
+  description: dh-empire-set-armor-ultralight-exit-description
+  sprite:
+    sprite: _DarkestHour/Clothing/OuterClothing/Vests/imperial_flak.rsi
+    state: icon
+  content:
+  - DHClothingOuterVestImperial
+  - DHArmorPlateClass1
+  - Binoculars
+
 # Вендомат модулей МБ-4 (решение автора 2026-12-03): пластины всех классов, спецсистемы и ранец пластин — с лимитом
 # на бойца, вместо разделов «броня» и «пластины» в стойке снаряжения. Пластины другой стороны тоже встают (МБ-4 —
 # одна модель), но здесь — только свои.
@@ -487,13 +512,15 @@
     - id: armor
       name: dh-gear-section-armor
       entries:
+      - set: DHRepublicSetArmorUltralightExit
+        jobs: [ DHGarrisonScoutOfficer ]
       - proto: DHArmorSpecialAutoMed
       - proto: DHArmorSpecialStorage
       - proto: DHArmorSpecialTankStorage
       - proto: DHArmorSpecialShotgun
       - proto: DHArmorSpecialFlamer
-      - proto: DHArmorSpecialCamo # модуль маскировки: снайперы (решение автора 2026-12-03)
-        jobs: [ DHGarrisonSniper ]
+      - proto: DHArmorSpecialCamo # модуль маскировки: снайперы и разведка (решение автора 2026-12-03)
+        jobs: [ DHGarrisonSniper, DHGarrisonScoutOfficer ]
     - id: plates
       name: dh-gear-section-plates
       choices: 3
@@ -552,6 +579,8 @@
     - id: armor
       name: dh-gear-section-armor
       entries:
+      - set: DHEmpireSetArmorUltralightExit
+        jobs: [ DHCarrierScoutOfficer ]
       - proto: DHArmorSpecialAutoMed
       - proto: DHArmorSpecialStorage
       - proto: DHArmorSpecialTankStorage
@@ -560,7 +589,7 @@
       - proto: DHArmorSpecialLifeSupport
         jobs: [ DHCarrierPilot, DHCarrierAttackPilot ]
       - proto: DHArmorSpecialCamo # модуль маскировки: снайперы и разведка (решение автора 2026-12-03)
-        jobs: [ DHMarineWeaponsSpecialist ]
+        jobs: [ DHMarineWeaponsSpecialist, DHCarrierScoutOfficer ]
     - id: plates
       name: dh-gear-section-plates
       choices: 3

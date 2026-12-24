@@ -53,11 +53,11 @@ public sealed partial class DHAssaultRuleComponent : Component
     [DataField]
     public LocId CarrierName = "dh-assault-carrier-name";
 
-    /// <summary>Соседняя система, откуда авианосец начинает раунд (Walden default: VAL-18 for VAL-7 conflict).</summary>
+    /// <summary>Empty transit system where the carrier starts the round (Walden: VAL-1).</summary>
     [DataField]
-    public ProtoId<DHStarSystemPrototype> StartSystem = "DHSystemVAL18";
+    public ProtoId<DHStarSystemPrototype> StartSystem = "DHSystemVAL1";
 
-    /// <summary>Точка появления авианосца в соседней системе (метры от начала отсчёта системы).</summary>
+    /// <summary>Carrier spawn offset in the start system (metres from system origin; open space, not star-center).</summary>
     [DataField]
     public System.Numerics.Vector2 StartPosition = new(-2000f, 3000f);
 

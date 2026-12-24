@@ -19,7 +19,7 @@
 - type: radioChannel
   id: DHSquadGolf
   name: dh-chat-radio-squad-golf
-  keycode: 'G'
+  keycode: '0'
   frequency: 150.1
   color: "#7a9e6e"
   longRange: true

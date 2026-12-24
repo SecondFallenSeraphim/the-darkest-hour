@@ -30,7 +30,7 @@ G.TYPES.update({
 G.CONTRA.update({'onk': 'BaseSyndicateContraband', 'rmp': 'BaseSecurityContraband', 'lav': 'BaseSecurityContraband'})
 
 # armour class each bullet penetrates (DHPartArmor: class >= armour class goes through)
-PEN_CLASS = {'CLN': 1, 'CLB': 2, 'CLE': 0, 'RAS': 0, 'R': 3, 'FMG': 1, 'RUB': 0, 'LS': 1, 'LAP': 2, 'LHP': 0, 'LM': 2}
+PEN_CLASS = {'CLN': 1, 'CLB': 2, 'CLE': 0, 'RAS': 0, 'R': 6, 'FMG': 1, 'RUB': 0, 'LS': 1, 'LAP': 2, 'LHP': 0, 'LM': 2}
 PEN_CLASS_OVERRIDE = {'DHBullet10x44CLN': 2, 'DHBullet755x23LAP': 1, 'DHBullet762x90LAP': 3}
 
 CALIBERS = [
@@ -106,7 +106,7 @@ WEAPONS = [
       spread=(4, 42), wield=(-3, -28), snd=onk_snd(SND_RIFLE, 'gun_mar40'), slots=[BARREL, GRIP, OPTIC], size='Large'),
     W(id='DHWeaponRifleFS2R', sprite='fs2r', name='Firestarter-2R', faction='onk', kind='rifle',
       desc='The rail Firestarter: coils throw a 5.58x63mm-R slug through armour. A coil battery holds exactly one magazine — fifteen shots — then it has to be swapped or recharged.',
-      mags=['DHMagazineFS2R'], start='DHMagazineFS2RR', cal='558x63R', rate=2, modes=['SemiAuto'],
+      mags=['DHMagazineFS2R'], start='DHMagazineFS2RR', cal='558x63R', rate=0.2, modes=['SemiAuto'],
       spread=(1, 24), wield=(-1, -20), snd=onk_snd(SND_RAIL, 'gun_sniper'), slots=[GRIP, OPTIC], size='Huge', zoom=True,
       charge=('DHBatteryFS2R', SHOT_COST)),
     W(id='DHWeaponLMGFS2T', sprite='fs2t', name='Firestarter-2T', faction='onk', kind='lmg',
@@ -123,7 +123,7 @@ WEAPONS = [
       spread=(1, 26), wield=(-1, -22), snd=onk_snd(SND_BATTLE, 'gun_m4spr'), slots=[BARREL, OPTIC], size='Huge', zoom=True),
     W(id='DHWeaponRifleDS3R', sprite='ds3r', name='Destroyer-3R', faction='onk', kind='sniper',
       desc='The rail Destroyer: a 10x44mm-R slug through armour and cover. A coil battery holds exactly one magazine — ten shots — then it has to be swapped or recharged.',
-      mags=['DHMagazineDS3R'], start='DHMagazineDS3RR', cal='10x44R', rate=1, modes=['SemiAuto'],
+      mags=['DHMagazineDS3R'], start='DHMagazineDS3RR', cal='10x44R', rate=0.2, modes=['SemiAuto'],
       spread=(1, 20), wield=(-1, -18), snd=onk_snd(SND_RAIL, 'gun_vulture_fire'), slots=[OPTIC], size='Huge', wieldreq=True, zoom=True,
       charge=('DHBatteryDS3R', SHOT_COST)),
     W(id='DHWeaponPistolABZ9', sprite='abz9', name='Abuzforse-9', faction='onk', kind='pistol',

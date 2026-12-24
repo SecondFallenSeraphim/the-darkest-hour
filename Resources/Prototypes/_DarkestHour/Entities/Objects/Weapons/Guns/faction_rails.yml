@@ -122,7 +122,7 @@
     minAngle: -1
     maxAngle: -20
   - type: Gun
-    fireRate: 1.8
+    fireRate: 0.2
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
@@ -333,7 +333,7 @@
     minAngle: -1
     maxAngle: -18
   - type: Gun
-    fireRate: 2
+    fireRate: 0.2
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto

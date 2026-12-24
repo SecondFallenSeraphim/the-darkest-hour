@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/12/2026 08:00:00
-  entityCount: 4127
+  entityCount: 4129
 maps: []
 grids:
 - 1
@@ -20504,6 +20504,16 @@ entities:
     components:
     - type: Transform
       pos: 51.5,-94.5
+      parent: 1
+  - uid: 4128
+    components:
+    - type: Transform
+      pos: 42.5,-75.5
+      parent: 1
+  - uid: 4129
+    components:
+    - type: Transform
+      pos: 51.5,-75.5
       parent: 1
 - proto: DHSpawnPointImperialTechnician
   entities:

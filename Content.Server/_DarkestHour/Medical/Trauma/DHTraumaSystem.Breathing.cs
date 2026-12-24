@@ -1,3 +1,4 @@
+using Content.Shared._DarkestHour.Medical.LifeSupport;
 using Content.Shared._DarkestHour.Medical.Trauma;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -76,13 +77,22 @@ public sealed partial class DHTraumaSystem
     {
         var comp = ent.Comp;
         var seconds = (float) comp.Interval.TotalSeconds;
+
+        // Напряжение пневмоторакса растёт и без дыхания — аппарат его не лечит, только компенсирует удушье.
+        if (comp.Pneumothorax > 0f && !comp.ChestSealed && now >= comp.DecompressedUntil)
+            comp.Pneumothorax = MathF.Min(1f, comp.Pneumothorax + seconds / PneumothoraxGrowth);
+
+        // ИВЛ / жизнеобеспечение дышат за пациента — урон от удушья не накапливается.
+        if (TryComp<DHMachinePatientComponent>(ent, out var machines) &&
+            (machines.Ventilator != null || machines.LifeSupport != null))
+        {
+            return;
+        }
+
         var asphyxiation = 0f;
 
         if (comp.Pneumothorax > 0f)
         {
-            if (!comp.ChestSealed && now >= comp.DecompressedUntil)
-                comp.Pneumothorax = MathF.Min(1f, comp.Pneumothorax + seconds / PneumothoraxGrowth);
-
             // Дыхание само снимает ~1 удушья в секунду: лёгкий пневмоторакс — одышка, напряжённый — удушье.
             asphyxiation += 1.1f + 2f * comp.Pneumothorax;
             if (!incapacitated && _random.Prob(0.04f + 0.08f * comp.Pneumothorax))

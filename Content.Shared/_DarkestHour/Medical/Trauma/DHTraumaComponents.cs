@@ -258,11 +258,17 @@ public sealed partial class DHTraumaComponent : Component
     public float FireRateModifier = 1f;
 
     /// <summary>
-    /// Готовые строки травм для анализатора здоровья (переломы, кровотечения, осколки, органы, боль).
+    /// Глобальные строки для анализатора (боль, реанимация, импланты, стимуляторы) — не привязаны к части тела.
     /// Сервер обновляет раз в секунду и шлёт клиенту, только если изменились.
     /// </summary>
     [DataField, AutoNetworkedField]
     public List<string> Summary = new();
+
+    /// <summary>
+    /// Снимок травм по зонам для куклы медсканера (цвет + находки выбранной части).
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public List<DHAnalyzerPartStatus> AnalyzerParts = new();
 }
 
 /// <summary>

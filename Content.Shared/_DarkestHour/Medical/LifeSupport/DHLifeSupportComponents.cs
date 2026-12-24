@@ -36,7 +36,7 @@ public enum DHMedicalMachineKind : byte
     LifeSupport,
 }
 
-/// <summary>Аппарат стационара, к которому подключают пациента (койка или операционный стол рядом).</summary>
+/// <summary>Аппарат стационара: подключается к пациенту как капельница (drag-drop / глагол).</summary>
 [RegisterComponent]
 public sealed partial class DHMedicalMachineComponent : Component
 {
@@ -46,11 +46,11 @@ public sealed partial class DHMedicalMachineComponent : Component
     [ViewVariables]
     public EntityUid? Patient;
 
-    /// <summary>Пациента ищут в этом радиусе; дальше — трубки отсоединяются.</summary>
+    /// <summary>Радиус трубки; дальше — отсоединение. Drag-attach тоже в этом радиусе.</summary>
     [DataField]
     public float Range = 1.6f;
 
-    /// <summary>ИВЛ: сколько удушья снимается в секунду.</summary>
+    /// <summary>Сколько удушья (Asphyxiation) снимается в секунду, пока подключено.</summary>
     [DataField]
     public float AsphyxiationHeal = 3f;
 
