@@ -1,6 +1,5 @@
 using System.Numerics;
 using Content.Client.Weather;
-using Content.Shared._DarkestHour.CCVar;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.Maps;
@@ -8,22 +7,21 @@ using Content.Shared.Parallax;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Weather;
+using Content.Shared._DarkestHour.CCVar;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
 
 namespace Content.Client._DarkestHour.Environment;
 
 /// <summary>
-/// Decorative rain, fog and wet surfaces tied to the active map weather.
-/// Replaces the flat rain sprite; does not add a second rain layer.
-/// Drawn below FOV so precipitation cannot reveal hidden tiles.
+/// Fog, cloud cover and wet surfaces for the active map weather.
+/// Rain stays the existing Hybrisa sprite; this overlay does not draw streaks.
+/// Drawn below FOV so weather cannot reveal hidden tiles.
 /// </summary>
 public sealed partial class DHWeatherFxSystem : EntitySystem
 {
@@ -38,7 +36,6 @@ public sealed partial class DHWeatherFxSystem : EntitySystem
         _overlay = new DHWeatherFxOverlay();
         _overlays.AddOverlay(_overlay);
         _cfg.OnValueChanged(DHCVars.WeatherFx, OnFxChanged, true);
-        _cfg.OnValueChanged(DHCVars.WeatherFxRain, OnRainChanged, true);
         _cfg.OnValueChanged(DHCVars.WeatherFxFog, OnFogChanged, true);
     }
 
@@ -46,13 +43,11 @@ public sealed partial class DHWeatherFxSystem : EntitySystem
     {
         base.Shutdown();
         _cfg.UnsubValueChanged(DHCVars.WeatherFx, OnFxChanged);
-        _cfg.UnsubValueChanged(DHCVars.WeatherFxRain, OnRainChanged);
         _cfg.UnsubValueChanged(DHCVars.WeatherFxFog, OnFogChanged);
         _overlays.RemoveOverlay(_overlay);
     }
 
     private void OnFxChanged(bool enabled) => _overlay.Enabled = enabled;
-    private void OnRainChanged(float value) => _overlay.RainScale = value;
     private void OnFogChanged(float value) => _overlay.FogScale = value;
 }
 
@@ -69,12 +64,11 @@ public sealed partial class DHWeatherFxOverlay : Overlay
 
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
 
     public bool Enabled = true;
-    public float RainScale = 1f;
     public float FogScale = 1f;
 
     private readonly SharedMapSystem _map;
@@ -117,18 +111,16 @@ public sealed partial class DHWeatherFxOverlay : Overlay
         if (!TryGetRainFog(ResolveMapUid(args), out var rain, out var fog))
             return;
 
-        rain *= Math.Clamp(RainScale, 0f, 2f);
         fog *= Math.Clamp(FogScale, 0f, 2f);
-
+        // Fog builds after the rain: thin haze first, then cloud banks.
+        fog = EaseIn(EaseIn(fog));
         var wet = Math.Clamp(Math.Max(rain, fog), 0f, 1f);
+
         if (fog > 0.01f)
             DrawFog(args, fog);
 
         if (wet > 0.01f)
             DrawWetSurfaces(args, wet);
-
-        if (rain > 0.01f)
-            DrawRain(args, rain);
     }
 
     private EntityUid ResolveMapUid(in OverlayDrawArgs args)
@@ -168,7 +160,7 @@ public sealed partial class DHWeatherFxOverlay : Overlay
             else
             {
                 rain = Math.Max(rain, percent);
-                fog = Math.Max(fog, percent * 0.45f);
+                fog = Math.Max(fog, percent * 0.34f);
             }
         }
 
@@ -204,22 +196,12 @@ public sealed partial class DHWeatherFxOverlay : Overlay
                 var roofed = roofComp != null &&
                              _roof.IsRooved((grid.Owner, grid.Comp, roofComp), tile.GridIndices);
                 var open = _weather.CanWeatherAffect(weatherGrid, tile);
-
-                // Intact roof: rain never reaches the floor. Roof skin still darkens when wet.
                 if (!open && !roofed)
                     continue;
 
                 var bounds = _lookup.GetLocalBounds(tile, grid.Comp.TileSize);
-                if (open)
-                {
-                    handle.DrawRect(bounds, new Color(0.02f, 0.04f, 0.08f, 0.40f * wet));
-                    handle.DrawRect(bounds, new Color(0.62f, 0.74f, 0.86f, 0.07f * wet));
-                }
-                else
-                {
-                    handle.DrawRect(bounds, new Color(0.03f, 0.05f, 0.09f, 0.22f * wet));
-                    handle.DrawRect(bounds, new Color(0.64f, 0.76f, 0.88f, 0.09f * wet));
-                }
+                var dark = open ? 0.12f : 0.08f;
+                handle.DrawRect(bounds, new Color(0.03f, 0.05f, 0.08f, dark * wet));
             }
         }
 
@@ -233,6 +215,8 @@ public sealed partial class DHWeatherFxOverlay : Overlay
         handle.UseShader(_prototypes.Index(UnshadedShader).Instance());
         _grids.Clear();
         _map.FindGridsIntersecting(args.MapId, args.WorldAABB, ref _grids, approx: true, includeMap: true);
+
+        var time = (float) _timing.RealTime.TotalSeconds;
 
         foreach (var grid in _grids)
         {
@@ -249,14 +233,53 @@ public sealed partial class DHWeatherFxOverlay : Overlay
                 var open = _weather.CanWeatherAffect(weatherGrid, tile);
                 var roofed = roofComp != null &&
                              _roof.IsRooved((grid.Owner, grid.Comp, roofComp), tile.GridIndices);
-
-                // Outdoor haze is denser. Roof skin keeps a thin veil. Interiors stay clear.
-                var alpha = open ? 0.34f * fog : roofed ? 0.08f * fog : 0f;
-                if (alpha <= 0.01f)
+                if (!open && !roofed)
                     continue;
 
+                // Thin readable haze on every open tile. Cloud banks are drawn on a coarse grid
+                // so they stay soft blobs instead of tile-aligned blocks.
+                var haze = open ? 0.028f * fog : 0.012f * fog;
                 var bounds = _lookup.GetLocalBounds(tile, grid.Comp.TileSize);
-                handle.DrawRect(bounds, new Color(0.46f, 0.51f, 0.58f, alpha));
+                if (haze > 0.006f)
+                    handle.DrawRect(bounds, new Color(0.52f, 0.57f, 0.64f, haze));
+
+                if (!open)
+                    continue;
+
+                var gx = tile.GridIndices.X;
+                var gy = tile.GridIndices.Y;
+                // Sparse hashed placement so cloud banks do not sit on a regular lattice.
+                if (Hash(gx, gy) > 0.18f)
+                    continue;
+
+                var tileSize = grid.Comp.TileSize;
+                var offset = new Vector2((Hash(gx + 3.1f, gy - 1.7f) - 0.5f) * tileSize * 2.2f,
+                    (Hash(gx - 2.4f, gy + 4.8f) - 0.5f) * tileSize * 2.2f);
+                var center = bounds.Center + offset;
+                var cloud = CloudNoise(gx, gy, time);
+                var detail = CloudNoise(gx + 17, gy - 9, time * 1.35f);
+                if (cloud > 0.22f)
+                {
+                    var bank = (cloud - 0.22f) / 0.78f;
+                    var alpha = 0.14f * bank * fog;
+                    var radius = tileSize * (2.4f + Hash(gx + 8.2f, gy - 5.5f) * 1.8f);
+                    if (alpha > 0.010f)
+                    {
+                        handle.DrawCircle(center, radius * 1.35f, new Color(0.60f, 0.65f, 0.72f, alpha * 0.28f));
+                        handle.DrawCircle(center, radius, new Color(0.64f, 0.69f, 0.76f, alpha * 0.50f));
+                        handle.DrawCircle(center, radius * 0.62f, new Color(0.68f, 0.73f, 0.80f, alpha * 0.85f));
+                    }
+                }
+
+                if (detail > 0.54f)
+                {
+                    var puff = (detail - 0.54f) / 0.46f;
+                    var alpha = 0.06f * puff * fog;
+                    if (alpha > 0.010f)
+                        handle.DrawCircle(center + new Vector2(tileSize * 0.8f, -tileSize * 0.5f),
+                            tileSize * (1.1f + Hash(gx - 6.6f, gy + 2.2f) * 0.7f),
+                            new Color(0.70f, 0.74f, 0.80f, alpha));
+                }
             }
         }
 
@@ -264,90 +287,36 @@ public sealed partial class DHWeatherFxOverlay : Overlay
         handle.UseShader(null);
     }
 
-    private void DrawRain(in OverlayDrawArgs args, float rain)
+    private static float EaseIn(float value)
     {
-        var handle = args.WorldHandle;
-        handle.UseShader(_prototypes.Index(UnshadedShader).Instance());
-        _grids.Clear();
-        _map.FindGridsIntersecting(args.MapId, args.WorldAABB, ref _grids, approx: true, includeMap: true);
-
-        var time = (float) _timing.RealTime.TotalSeconds;
-        var wind = new Vector2(0.55f, -0.12f);
-
-        foreach (var grid in _grids)
-        {
-            _entities.TryGetComponent(grid.Owner, out RoofComponent? roofComp);
-            handle.SetTransform(_xform.GetWorldMatrix(grid.Owner));
-            var tiles = _map.GetTilesIntersecting(grid.Owner, grid.Comp, args.WorldBounds);
-            Entity<MapGridComponent?, RoofComponent?> weatherGrid = (grid.Owner, grid.Comp, roofComp);
-
-            while (tiles.MoveNext(out var tile))
-            {
-                if (_turf.IsSpace(tile) || !_weather.CanWeatherAffect(weatherGrid, tile))
-                    continue;
-
-                var bounds = _lookup.GetLocalBounds(tile, grid.Comp.TileSize);
-                DrawTileRain(handle, bounds, tile.GridIndices, time, rain, wind);
-            }
-        }
-
-        handle.SetTransform(Matrix3x2.Identity);
-        handle.UseShader(null);
+        value = Math.Clamp(value, 0f, 1f);
+        return value * value * (3f - 2f * value);
     }
 
-    private static void DrawTileRain(
-        DrawingHandleWorld handle,
-        Box2 bounds,
-        Vector2i tile,
-        float time,
-        float rain,
-        Vector2 wind)
+    private static float CloudNoise(int x, int y, float time)
     {
-        DrawTileRainDrop(handle, bounds, tile, time, rain, wind, salt: 0.17f, length: 0.42f, alpha: 0.46f, skip: 0.22f);
-        DrawTileRainDrop(handle, bounds, tile, time * 1.12f, rain, wind, salt: 0.73f, length: 0.55f, alpha: 0.62f, skip: 0.58f);
+        var drift = time * 0.035f;
+        var n = Smooth(x * 0.09f + drift, y * 0.09f - drift * 0.4f);
+        n = n * 0.70f + Smooth(x * 0.21f - drift * 0.6f, y * 0.19f + drift) * 0.30f;
+        return Math.Clamp(n, 0f, 1f);
     }
 
-    private static void DrawTileRainDrop(
-        DrawingHandleWorld handle,
-        Box2 bounds,
-        Vector2i tile,
-        float time,
-        float rain,
-        Vector2 wind,
-        float salt,
-        float length,
-        float alpha,
-        float skip)
+    private static float Smooth(float x, float y)
     {
-        var hash = Hash(tile.X + salt, tile.Y - salt);
-        if (hash < skip)
-            return;
-
-        var fall = new Vector2(0.16f, -1f) + wind * 0.2f;
-        fall = fall.Normalized() * Math.Min(length, bounds.Height * 0.55f);
-        var drop = (time * (1.5f + hash) + hash * 2.7f) % 1f;
-        var inset = 0.16f;
-        var x = bounds.Left + inset + (bounds.Width - inset * 2f) * (0.2f + hash * 0.6f);
-        var y = bounds.Top - inset - drop * Math.Max(0.05f, bounds.Height - inset * 2f - MathF.Abs(fall.Y));
-        var start = new Vector2(x, y);
-        var end = start + fall;
-
-        // Keep the whole streak inside the open tile so rain cannot leak onto a roofed neighbour.
-        start.X = Math.Clamp(start.X, bounds.Left + inset, bounds.Right - inset);
-        end.X = Math.Clamp(end.X, bounds.Left + inset, bounds.Right - inset);
-        start.Y = Math.Clamp(start.Y, bounds.Bottom + inset, bounds.Top - inset);
-        end.Y = Math.Clamp(end.Y, bounds.Bottom + inset, bounds.Top - inset);
-
-        var delta = end - start;
-        var len = delta.Length();
-        if (len < 0.08f)
-            return;
-
-        var mid = (start + end) * 0.5f;
-        var angle = new Angle(MathF.Atan2(delta.Y, delta.X));
-        var box = Box2.FromDimensions(mid - new Vector2(len * 0.5f, 0.025f), new Vector2(len, 0.05f));
-        handle.DrawRect(new Box2Rotated(box, angle, mid), new Color(0.78f, 0.86f, 0.95f, alpha * rain));
+        var x0 = MathF.Floor(x);
+        var y0 = MathF.Floor(y);
+        var fx = x - x0;
+        var fy = y - y0;
+        fx = fx * fx * (3f - 2f * fx);
+        fy = fy * fy * (3f - 2f * fy);
+        var a = Hash(x0, y0);
+        var b = Hash(x0 + 1f, y0);
+        var c = Hash(x0, y0 + 1f);
+        var d = Hash(x0 + 1f, y0 + 1f);
+        return Lerp(Lerp(a, b, fx), Lerp(c, d, fx), fy);
     }
+
+    private static float Lerp(float a, float b, float t) => a + (b - a) * t;
 
     private static float Hash(float x, float y)
     {

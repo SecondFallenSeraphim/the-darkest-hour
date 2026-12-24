@@ -1,0 +1,10 @@
+# Existing Hybrisa rain, drawn unshaded so the night street stays readable.
+# Stencil matches vanilla weather: blocked tiles write 1, rain draws elsewhere.
+- type: shader
+  id: DHWeatherRainDraw
+  kind: canvas
+  light_mode: unshaded
+  stencil:
+    ref: 1
+    op: Keep
+    func: NotEqual

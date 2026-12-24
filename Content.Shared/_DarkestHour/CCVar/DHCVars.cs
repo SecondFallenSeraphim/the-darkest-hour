@@ -68,13 +68,13 @@ public sealed class DHCVars
         CVarDef.Create("dh.world_grade_black_point", 0.02f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
-    /// Decorative rain, fog and wet surfaces. Off restores the previous weather sprites.
-    /// Does not change weather hazards, roofs or FOV.
+    /// Existing Hybrisa rain at the 64 look, plus fog, clouds and wet surfaces.
+    /// Off restores the previous weather sprites. Does not change weather hazards, roofs or FOV.
     /// </summary>
     public static readonly CVarDef<bool> WeatherFx =
         CVarDef.Create("dh.weather_fx", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
-    /// <summary>Rain streak density multiplier for the decorative weather overlay.</summary>
+    /// <summary>Unused rain density leftover; rain now uses the existing Hybrisa sprite.</summary>
     public static readonly CVarDef<float> WeatherFxRain =
         CVarDef.Create("dh.weather_fx_rain", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
