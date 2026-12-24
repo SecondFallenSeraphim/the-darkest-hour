@@ -173,7 +173,7 @@ public sealed partial class DHHangarCommand : LocalizedEntityCommands
         _map.SetTiles(ground.Owner, ground.Comp, bottom);
         _map.SetTiles(deck.Owner, deck.Comp, top);
         EntityUid Place(string id, float x, float y) =>
-            EntityManager.SpawnEntity(id, new EntityCoordinates(deck.Owner, new Vector2(x, y)));
+            EntityManager.SpawnAttachedTo(id, new EntityCoordinates(deck.Owner, new Vector2(x, y)));
 
         for (var x = -10; x <= 9; x++)
         {
@@ -193,8 +193,8 @@ public sealed partial class DHHangarCommand : LocalizedEntityCommands
         }
 
         Place("DHZLadder", 4.5f, -1.5f);
-        EntityManager.SpawnEntity("DHZLadder", new EntityCoordinates(ground.Owner, 4.5f, -1.5f));
-        EntityManager.SpawnEntity("AirCanister", new EntityCoordinates(ground.Owner, 5.5f, -.5f));
+        EntityManager.SpawnAttachedTo("DHZLadder", new EntityCoordinates(ground.Owner, 4.5f, -1.5f));
+        EntityManager.SpawnAttachedTo("AirCanister", new EntityCoordinates(ground.Owner, 5.5f, -.5f));
         Place("Railing", 5.5f, -2.5f);
         Place("Railing", 6.5f, -2.5f);
         Place("ClosetTool", -7.5f, 2.5f);
