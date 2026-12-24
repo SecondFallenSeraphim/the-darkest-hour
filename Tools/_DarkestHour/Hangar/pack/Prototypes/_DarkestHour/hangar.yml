@@ -86,10 +86,14 @@
 
 - type: startingGear
   id: DHBayKit
-  parent: DHBayKitV1
   equipment:
     head: DHBayHelmet
     outerClothing: DHBayVest
+    jumpsuit: DHRepublicClothingUniformFatigues
+    shoes: DHClothingShoesMagArmoredLightRepublic
+    gloves: DHRepublicClothingHandsGlovesCombat
+    back: DHRepublicClothingBackpack
+    belt: DHRepublicClothingBeltWebbing
   inhand:
   - DHBayRifle
 
