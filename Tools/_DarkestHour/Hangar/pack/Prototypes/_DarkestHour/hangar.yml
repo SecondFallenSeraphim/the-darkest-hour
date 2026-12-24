@@ -1,0 +1,248 @@
+# Mount this folder only on a local test server and its client.
+- type: tile
+  parent: FloorSteel
+  id: DHHangarSteel
+  sprite: /Textures/Tiles/_DarkestHour/hangar_steel.png
+  variants: 4
+
+- type: tile
+  parent: FloorConcrete
+  id: DHHangarConcrete
+  sprite: /Textures/Tiles/_DarkestHour/hangar_concrete.png
+  variants: 4
+
+- type: entity
+  id: DHBayCeiling
+  name: ceiling light
+  components:
+  - type: PointLight
+    color: "#f0f4ff"
+    radius: 8
+    energy: 1.3
+
+- type: entity
+  id: DHBayKey
+  name: dawn
+  components:
+  - type: PointLight
+    color: "#addfff"
+    radius: 12
+    energy: 7
+    falloff: 3
+    softness: 1.4
+    lightMask: ConeSingle
+    autoRot: true
+    castShadows: true
+
+- type: entity
+  id: DHBayWork
+  name: service light
+  components:
+  - type: PointLight
+    color: "#ffae67"
+    offset: "-0.23, 0.15"
+    radius: 6.5
+    energy: 3.8
+    falloff: 4
+    softness: 1.7
+    castShadows: true
+
+- type: entity
+  id: DHBayExit
+  name: emergency lamp
+  components:
+  - type: PointLight
+    color: "#ff4833"
+    radius: 3.5
+    energy: 1.5
+    castShadows: false
+
+- type: entity
+  parent: MobHuman
+  id: DHBayMarine
+  name: test marine
+  components:
+  - type: PointLight
+    enabled: false
+    lightMask: ConeSingle
+    autoRot: true
+    castShadows: true
+    color: "#def1ff"
+    radius: 8
+    energy: 5
+
+- type: startingGear
+  id: DHBayKitV1
+  equipment:
+    head: DHClothingHeadHelmetMB4Rep
+    outerClothing: DHClothingOuterVestRepublicMedium
+    jumpsuit: DHRepublicClothingUniformFatigues
+    shoes: DHClothingShoesMagArmoredLightRepublic
+    gloves: DHRepublicClothingHandsGlovesCombat
+    back: DHRepublicClothingBackpack
+    belt: DHRepublicClothingBeltWebbing
+  inhand:
+  - DHWeaponRifleRARM111
+
+- type: startingGear
+  id: DHBayKit
+  equipment:
+    head: DHBayHelmet
+    outerClothing: DHBayVest
+    jumpsuit: DHRepublicClothingUniformFatigues
+    shoes: DHClothingShoesMagArmoredLightRepublic
+    gloves: DHRepublicClothingHandsGlovesCombat
+    back: DHRepublicClothingBackpack
+    belt: DHRepublicClothingBeltWebbing
+  inhand:
+  - DHBayRifle
+
+- type: entity
+  parent: DHClothingHeadHelmetMB4Rep
+  id: DHBayHelmet
+  components:
+  - type: Clothing
+    clothingVisuals:
+      head:
+      - sprite: _DarkestHour/Hangar/kit.rsi
+        state: helmet
+        scale: 0.5, 0.5
+
+- type: entity
+  parent: DHClothingOuterVestRepublicMedium
+  id: DHBayVest
+  components:
+  - type: Clothing
+    clothingVisuals:
+      outerClothing:
+      - sprite: _DarkestHour/Hangar/kit.rsi
+        state: vest
+        scale: 0.5, 0.5
+
+- type: entity
+  parent: DHWeaponRifleRARM111
+  id: DHBayRifle
+  components:
+  - type: Item
+    inhandVisuals:
+      left:
+      - sprite: _DarkestHour/Hangar/kit.rsi
+        state: rifle-left
+        scale: 0.5, 0.5
+      right:
+      - sprite: _DarkestHour/Hangar/kit.rsi
+        state: rifle-right
+        scale: 0.5, 0.5
+
+# Parked display hull: no AI, moving turret or random damage layers in comparison frames.
+- type: entity
+  parent: BaseStructure
+  id: DHBayRoverV1
+  name: parked light vehicle
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: _RMC14/Structures/Vehicles/humvee.rsi
+    layers:
+    - state: humvee_base
+    - state: humveeturret_0
+    - state: humveecannon_0
+    - state: wheels_0
+      loop: false
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.9,-1.4,0.9,1.45"
+        layer: [ LargeMobLayer ]
+        mask: [ Impassable, LowImpassable ]
+
+- type: entity
+  parent: DHBayRoverV1
+  id: DHBayRover
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Hangar/rover.rsi
+    layers:
+    - state: parked
+      scale: 0.5, 0.5
+
+- type: entity
+  parent: BaseStructure
+  id: DHBayCaseV1
+  name: equipment case
+  components:
+  - type: Sprite
+    sprite: Structures/Storage/Crates/generic.rsi
+    layers:
+    - state: base
+    - state: closed
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        layer: [ LowImpassable ]
+
+- type: entity
+  parent: DHBayCaseV1
+  id: DHBayCase
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Hangar/kit.rsi
+    layers:
+    - state: case
+      scale: 0.5, 0.5
+
+- type: entity
+  parent: BaseStructure
+  id: DHBayLampV1
+  name: repair lamp
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/Lights/lights.rsi
+    layers:
+    - state: floodlight
+
+- type: entity
+  parent: DHBayLampV1
+  id: DHBayLamp
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Hangar/kit.rsi
+    layers:
+    - state: lamp
+      scale: 0.5, 0.5
+
+- type: entity
+  parent: BlastDoor
+  id: DHBayGate
+  components:
+  - type: Sprite
+    sprite: _DarkestHour/Hangar/gate.rsi
+    layers:
+    - state: closed
+      map: [ "enum.DoorVisualLayers.Base" ]
+      scale: 0.5, 0.5
+    - state: welded
+      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
+      map: [ "enum.WeldableLayers.BaseWelded" ]
+
+- type: entity
+  parent: DHBayGate
+  id: DHBayGateOpen
+  components:
+  - type: Door
+    state: Open
+  - type: Occluder
+    enabled: false
+  - type: Physics
+    canCollide: false
+  - type: Airtight
+    airBlocked: false
+  - type: RadiationBlocker
+    enabled: false
