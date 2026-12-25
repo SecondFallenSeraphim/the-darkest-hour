@@ -49,9 +49,9 @@ public sealed class DHLoadMapZStackTest : GameTest
             console.ExecuteCommand($"loadmap 101 {primary}");
             Assert.That(mapSystem.TryGetMap(loadId, out var loadedUid) && loadedUid != null, Is.True);
 
-            var loaded = loadedUid!.Value;
-            Assert.That(entityManager.TryGetComponent(loaded, out DHZLevelComponent? loadedLevel), Is.True);
-            Assert.That(loadedLevel!.Stack, Is.Not.EqualTo(42));
+            var loaded = loadedUid.Value;
+            Assert.That(entityManager.TryGetComponent(loaded, out DHZLevelComponent loadedLevel), Is.True);
+            Assert.That(loadedLevel.Stack, Is.Not.EqualTo(42));
 
             var stack = z.Levels(loadedLevel.Stack);
             Assert.That(stack.Select(entry => entry.Level), Is.EqualTo(new[] { -1, 0, 1 }));
@@ -99,7 +99,7 @@ public sealed class DHLoadMapZStackTest : GameTest
 
             Assert.That(mapSystem.TryGetMap(loadId, out var loaded) && loaded != null, Is.True);
             var z = server.System<DHZLevelSystem>();
-            Assert.That(z.TryGetLevel(loaded!.Value, out var level), Is.True);
+            Assert.That(z.TryGetLevel(loaded.Value, out var level), Is.True);
             Assert.That(z.Levels(level.Stack).Select(entry => entry.Level), Is.EqualTo(new[] { 0, 1 }));
             Assert.That(z.TryGetAdjacentMap(loaded.Value, 1, out _), Is.True);
         });
@@ -122,7 +122,7 @@ public sealed class DHLoadMapZStackTest : GameTest
 
             var created = server.System<DHZTransitSystem>().CreateEmptyLevel(ground, 1, out var error);
             Assert.That(created, Is.Not.Null, error);
-            var upper = created!.Value;
+            var upper = created.Value;
             var upperId = entityManager.GetComponent<TransformComponent>(upper).MapID;
 
             Assert.That(mapSystem.IsInitialized(upperId), Is.False);
