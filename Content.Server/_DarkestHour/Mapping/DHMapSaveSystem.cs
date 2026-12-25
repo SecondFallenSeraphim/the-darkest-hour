@@ -1,9 +1,14 @@
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using Content.Server._DarkestHour.Carrier;
+using Content.Server._DarkestHour.Levels;
+using Content.Shared._DarkestHour.HeavyGuns;
 using Content.Shared._DarkestHour.Levels;
+using Content.Shared.Gravity;
 using Robust.Shared.Console;
 using Robust.Shared.ContentPack;
+using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -14,6 +19,7 @@ namespace Content.Server._DarkestHour.Mapping;
 /// <summary>
 /// Makes plain <c>savemap</c> persist every Z-level and carrier deck linked to the target map.
 /// Path is the primary (level 0 / hull) file; siblings use <c>_pN</c>/<c>_mN</c> or <c>_deck</c>/<c>_island</c>.
+/// <c>loadmap</c> and mapping loads restore those siblings onto a fresh stack so leftover maps cannot reattach.
 /// </summary>
 public sealed partial class DHMapSaveSystem : EntitySystem
 {
@@ -22,7 +28,12 @@ public sealed partial class DHMapSaveSystem : EntitySystem
     [Dependency] private IResourceManager _resources = default!;
     [Dependency] private MapLoaderSystem _loader = default!;
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private MetaDataSystem _meta = default!;
+    [Dependency] private DHZLadderSystem _ladders = default!;
     [Dependency] private DHZLevelSystem _z = default!;
+    [Dependency] private DHZTransitSystem _transit = default!;
+
+    private bool _initializingStack;
 
     /// <summary>Carrier deck file suffixes next to the hull map, matching <see cref="DHCarrierDecksSystem"/>.</summary>
     private static readonly Dictionary<int, string> CarrierDeckSuffixes = new()
@@ -35,11 +46,13 @@ public sealed partial class DHMapSaveSystem : EntitySystem
     {
         base.Initialize();
         ReplaceSaveMapCommand();
+        ReplaceLoadMapCommand();
+        SubscribeLocalEvent<DHZLevelComponent, MapInitEvent>(OnZLevelMapInit);
     }
 
     public override void Shutdown()
     {
-        // Leave the replaced savemap callback registered; engine auto-command was removed at init.
+        // Leave the replaced command callbacks registered; engine auto-commands were removed at init.
         base.Shutdown();
     }
 
@@ -271,7 +284,7 @@ public sealed partial class DHMapSaveSystem : EntitySystem
     private void SaveCarrierDecksBeside(EntityUid mapUid, ResPath primaryPath, IConsoleShell? shell)
     {
         var stem = Stem(primaryPath);
-        var query = EntityQueryEnumerator<DHCarrierDecksComponent, TransformComponent>();
+        var query = AllEntityQuery<DHCarrierDecksComponent, TransformComponent>();
         while (query.MoveNext(out var hull, out var decks, out var xform))
         {
             if (xform.MapUid != mapUid)
@@ -300,7 +313,7 @@ public sealed partial class DHMapSaveSystem : EntitySystem
         count = 0;
 
         // Prefer an explicit carrier deck grid when present on this level.
-        var decks = EntityQueryEnumerator<DHCarrierDeckComponent, TransformComponent>();
+        var decks = AllEntityQuery<DHCarrierDeckComponent, TransformComponent>();
         while (decks.MoveNext(out var uid, out _, out var xform))
         {
             if (xform.MapUid != levelMap || uid == levelMap)
@@ -313,7 +326,7 @@ public sealed partial class DHMapSaveSystem : EntitySystem
         if (grid != null)
             return true;
 
-        var query = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+        var query = AllEntityQuery<MapGridComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var xform))
         {
             if (xform.MapUid != levelMap || uid == levelMap)
@@ -374,5 +387,294 @@ public sealed partial class DHMapSaveSystem : EntitySystem
             > 0 => $"level-{level}",
             _ => $"underground-{-level}",
         };
+    }
+
+    /// <summary>
+    /// After <c>loadmap</c> / mapping load: remint the Z-stack so leftover maps cannot reattach,
+    /// then load <c>_pN</c>/<c>_mN</c> siblings written by <c>savemap</c>.
+    /// Production round-start loads must not call this; planet-base prototypes already load those files.
+    /// </summary>
+    public bool TryRestoreLinkedMaps(MapId mapId, ResPath primaryPath, IConsoleShell? shell = null)
+    {
+        if (!_map.TryGetMap(mapId, out var mapUid) || mapUid == null)
+            return false;
+
+        if (!HasComp<DHZLevelComponent>(mapUid.Value))
+            return true;
+
+        var stack = _z.IsolateLoadedMap(mapUid.Value);
+        if (!_z.TryGetLevel(mapUid.Value, out var surface))
+            return false;
+
+        var stem = Stem(primaryPath);
+        var keyed = !string.IsNullOrWhiteSpace(surface.MapKey) ||
+                    !string.IsNullOrWhiteSpace(surface.MapAboveKey) ||
+                    !string.IsNullOrWhiteSpace(surface.MapBelowKey);
+
+        for (var level = 1; level <= DHZLevelComponent.MaxLevel; level++)
+            TryRestoreCompanion(mapUid.Value, mapId, stack, level, new ResPath($"{stem}_p{level}.yml"), keyed, shell);
+
+        for (var level = -1; level >= DHZLevelComponent.MinLevel; level--)
+            TryRestoreCompanion(mapUid.Value, mapId, stack, level, new ResPath($"{stem}_m{-level}.yml"), keyed, shell);
+
+        ApplyRestoredKeys(stack, keyed);
+        _z.RebuildMapLinks(stack);
+        _transit.SyncRoofs(stack);
+        _ladders.RefreshStack(stack);
+        return true;
+    }
+
+    private void TryRestoreCompanion(EntityUid surface, MapId primaryId, int stack, int level, ResPath path,
+        bool keyed, IConsoleShell? shell)
+    {
+        if (!LinkedFileExists(path) || _z.LevelMap(stack, level) != null)
+            return;
+
+        var sourceReady = _map.IsInitialized(primaryId) && !_map.IsPaused(primaryId);
+        var companion = _map.CreateMap(out var companionId, runMapInit: false);
+        if (!sourceReady)
+            _map.SetPaused(companionId, true);
+
+        _meta.SetEntityName(companion, level > 0
+            ? Loc.GetString("dh-zlevel-map-up", ("level", level))
+            : Loc.GetString("dh-zlevel-map-down", ("level", -level)));
+
+        var comp = EnsureComp<DHZLevelComponent>(companion);
+        comp.Stack = stack;
+        comp.Level = level;
+        if (keyed)
+            comp.MapKey = MapKey(level);
+        Dirty(companion, comp);
+
+        var gravity = EnsureComp<GravityComponent>(companion);
+        gravity.Enabled = true;
+        gravity.Inherent = true;
+        Dirty(companion, gravity);
+
+        _transit.CopyZMapBackdrop(surface, companion, copyParallax: level > 0);
+
+        if (!_loader.TryLoadGrid(companionId, path, out _))
+        {
+            shell?.WriteError(Loc.GetString("cmd-dhzload-failed"));
+            _map.DeleteMap(companionId);
+            return;
+        }
+
+        if (level < 0)
+            EnsureComp<DHUndergroundMapComponent>(companion);
+
+        MatchCompanionState(primaryId, companionId);
+        shell?.WriteLine(Loc.GetString("cmd-dhzload-done", ("level", level), ("map", companionId.ToString())));
+    }
+
+    private void ApplyRestoredKeys(int stack, bool keyed)
+    {
+        if (!keyed)
+            return;
+
+        var levels = _z.Levels(stack);
+        foreach (var (map, level) in levels)
+        {
+            if (!TryComp(map, out DHZLevelComponent? comp))
+                continue;
+
+            if (string.IsNullOrWhiteSpace(comp.MapKey))
+            {
+                comp.MapKey = MapKey(level);
+                Dirty(map, comp);
+            }
+        }
+
+        for (var i = 0; i < levels.Count; i++)
+        {
+            var (map, _) = levels[i];
+            if (!TryComp(map, out DHZLevelComponent? comp))
+                continue;
+
+            comp.MapBelowKey = i > 0 && TryComp(levels[i - 1].Map, out DHZLevelComponent? below) && below != null
+                ? below.MapKey
+                : string.Empty;
+            comp.MapAboveKey = i + 1 < levels.Count && TryComp(levels[i + 1].Map, out DHZLevelComponent? above) &&
+                               above != null
+                ? above.MapKey
+                : string.Empty;
+            Dirty(map, comp);
+        }
+    }
+
+    private void MatchCompanionState(MapId primaryId, MapId companionId)
+    {
+        if (_map.IsInitialized(primaryId))
+        {
+            if (!_map.IsInitialized(companionId))
+                _map.InitializeMap(companionId, unpause: !_map.IsPaused(primaryId));
+            _map.SetPaused(companionId, _map.IsPaused(primaryId));
+            return;
+        }
+
+        _map.SetPaused(companionId, true);
+    }
+
+    private bool LinkedFileExists(ResPath path)
+    {
+        var rooted = path.ToRootedPath();
+        return _resources.UserData.Exists(path) ||
+               _resources.UserData.Exists(rooted) ||
+               _resources.ContentFileExists(rooted);
+    }
+
+    private bool RemoveCommand(string command)
+    {
+        if (_console.AvailableCommands is Dictionary<string, IConsoleCommand> commands)
+        {
+            commands.Remove(command);
+            return true;
+        }
+
+        if (_console.AvailableCommands.ContainsKey(command))
+        {
+            Log.Error($"Could not replace {command}: AvailableCommands is not mutable");
+            return false;
+        }
+
+        return true;
+    }
+
+    private void ReplaceLoadMapCommand()
+    {
+        if (!RemoveCommand("loadmap"))
+            return;
+
+        _console.RegisterCommand(
+            "loadmap",
+            Loc.GetString("cmd-loadmap-desc"),
+            Loc.GetString("cmd-loadmap-help"),
+            LoadMapCommand,
+            LoadMapCompletions);
+    }
+
+    private void LoadMapCommand(IConsoleShell shell, string argStr, string[] args)
+    {
+        if (args.Length < 2 || args.Length > 6)
+        {
+            shell.WriteLine(Loc.GetString("cmd-loadmap-help", ("command", "loadmap")));
+            return;
+        }
+
+        if (!int.TryParse(args[0], out var intMapId))
+        {
+            shell.WriteError(Loc.GetString("cmd-parse-failure-integer", ("arg", args[0])));
+            return;
+        }
+
+        var mapId = new MapId(intMapId);
+        if (mapId == MapId.Nullspace)
+        {
+            shell.WriteError(Loc.GetString("cmd-loadmap-nullspace"));
+            return;
+        }
+
+        if (_map.MapExists(mapId))
+        {
+            shell.WriteError(Loc.GetString("cmd-loadmap-exists", ("mapId", mapId)));
+            return;
+        }
+
+        float x = 0;
+        if (args.Length >= 3 && !float.TryParse(args[2], out x))
+        {
+            shell.WriteError(Loc.GetString("cmd-parse-failure-float", ("arg", args[2])));
+            return;
+        }
+
+        float y = 0;
+        if (args.Length >= 4 && !float.TryParse(args[3], out y))
+        {
+            shell.WriteError(Loc.GetString("cmd-parse-failure-float", ("arg", args[3])));
+            return;
+        }
+
+        float rotation = 0;
+        if (args.Length >= 5 && !float.TryParse(args[4], out rotation))
+        {
+            shell.WriteError(Loc.GetString("cmd-parse-failure-float", ("arg", args[4])));
+            return;
+        }
+
+        var storeUids = false;
+        if (args.Length >= 6 && !bool.TryParse(args[5], out storeUids))
+        {
+            shell.WriteError(Loc.GetString("cmd-parse-failure-bool", ("arg", args[5])));
+            return;
+        }
+
+        var opts = new DeserializationOptions { StoreYamlUids = storeUids };
+        var path = new ResPath(args[1]);
+        _loader.TryLoadMapWithId(mapId, path, out _, out _, opts, new Vector2(x, y), new Angle(rotation));
+
+        if (!_map.MapExists(mapId))
+        {
+            shell.WriteLine(Loc.GetString("cmd-loadmap-error", ("path", args[1])));
+            return;
+        }
+
+        TryRestoreLinkedMaps(mapId, path, shell);
+        shell.WriteLine(Loc.GetString("cmd-loadmap-success", ("mapId", mapId), ("path", args[1])));
+    }
+
+    private CompletionResult LoadMapCompletions(IConsoleShell shell, string[] args)
+    {
+        switch (args.Length)
+        {
+            case 1:
+                return CompletionResult.FromHint(Loc.GetString("cmd-hint-savemap-id"));
+            case 2:
+                var opts = CompletionHelper.UserFilePath(args[1], _resources.UserData)
+                    .Concat(CompletionHelper.ContentFilePath(args[1], _resources));
+                return CompletionResult.FromHintOptions(opts, Loc.GetString("cmd-hint-savemap-path"));
+            case 3:
+                return CompletionResult.FromHint(Loc.GetString("cmd-hint-loadmap-x-position"));
+            case 4:
+                return CompletionResult.FromHint(Loc.GetString("cmd-hint-loadmap-y-position"));
+            case 5:
+                return CompletionResult.FromHint(Loc.GetString("cmd-hint-loadmap-rotation"));
+            case 6:
+                return CompletionResult.FromHint(Loc.GetString("cmd-hint-loadmap-uids"));
+        }
+
+        return CompletionResult.Empty;
+    }
+
+    /// <summary>
+    /// <c>mapinit</c> is registered after entity systems start, so this cascades from the map that was initialized
+    /// instead of replacing the engine command. Companion Z-maps stay frozen if only the surface is initialized.
+    /// </summary>
+    private void OnZLevelMapInit(Entity<DHZLevelComponent> ent, ref MapInitEvent args)
+    {
+        if (_initializingStack || ent.Comp.Stack <= 0)
+            return;
+
+        _initializingStack = true;
+        try
+        {
+            foreach (var (levelMap, _) in _z.Levels(ent.Comp.Stack))
+            {
+                if (levelMap == ent.Owner)
+                    continue;
+
+                var mapId = Transform(levelMap).MapID;
+                if (!_map.MapExists(mapId))
+                    continue;
+
+                if (!_map.IsInitialized(mapId))
+                    _map.InitializeMap(mapId);
+                else if (_map.IsPaused(mapId))
+                    _map.SetPaused(mapId, false);
+            }
+        }
+        finally
+        {
+            _initializingStack = false;
+        }
     }
 }

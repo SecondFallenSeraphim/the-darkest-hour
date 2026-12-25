@@ -617,7 +617,7 @@ public sealed partial class DHZTransitSystem : EntitySystem
                 continue;
 
             var lowerGrids = new List<Entity<MapGridComponent>>();
-            var lowerQuery = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+            var lowerQuery = AllEntityQuery<MapGridComponent, TransformComponent>();
             while (lowerQuery.MoveNext(out var gridUid, out var grid, out var xform))
             {
                 if (xform.MapUid == lowerMap)
@@ -697,7 +697,13 @@ public sealed partial class DHZTransitSystem : EntitySystem
         }
 
         var ground = _z.LevelMap(here.Stack, 0) ?? anyLevelMap;
-        var map = _map.CreateMap(out _);
+        var sourceMapId = Transform(anyLevelMap).MapID;
+        var sourceReady = _map.IsInitialized(sourceMapId) && !_map.IsPaused(sourceMapId);
+        // Mapping maps are paused and uninitialized. CreateMap() would map-init the new floor, so a later
+        // mapinit reports "already initialized" while the floor can still sit paused.
+        var map = _map.CreateMap(out var createdMapId, runMapInit: sourceReady);
+        if (!sourceReady)
+            _map.SetPaused(createdMapId, true);
         _meta.SetEntityName(map, level > 0
             ? Loc.GetString("dh-zlevel-map-up", ("level", level))
             : Loc.GetString("dh-zlevel-map-down", ("level", -level)));

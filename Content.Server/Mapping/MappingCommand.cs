@@ -19,6 +19,7 @@ namespace Content.Server.Mapping
         [Dependency] private SharedMapSystem _mapSystem = default!;
         [Dependency] private MappingSystem _mappingSystem = default!;
         [Dependency] private MapLoaderSystem _mapLoader = default!;
+        [Dependency] private Content.Server._DarkestHour.Mapping.DHMapSaveSystem _dhMaps = default!;
 
         public override string Command => "mapping";
 
@@ -140,6 +141,9 @@ namespace Content.Server.Mapping
                     shell.WriteError(Loc.GetString("cmd-mapping-error"));
                     return;
                 }
+
+                if (grid == null && args.Length >= 2)
+                    _dhMaps.TryRestoreLinkedMaps(mapId, new ResPath(args[1]), shell);
             }
             else
                 _mapSystem.CreateMap(out mapId, runMapInit: false);
