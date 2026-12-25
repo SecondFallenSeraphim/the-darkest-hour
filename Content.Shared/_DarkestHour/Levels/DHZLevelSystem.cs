@@ -60,7 +60,8 @@ public sealed partial class DHZLevelSystem : EntitySystem
     /// <summary>Карта уровня <paramref name="level"/> стопки <paramref name="stack"/>.</summary>
     public EntityUid? LevelMap(int stack, int level)
     {
-        var query = EntityQueryEnumerator<DHZLevelComponent>();
+        // Mapping maps stay paused; default queries skip them and drop level 0 from the stack.
+        var query = AllEntityQuery<DHZLevelComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
             if (comp.Stack == stack && comp.Level == level)
@@ -74,7 +75,7 @@ public sealed partial class DHZLevelSystem : EntitySystem
     public List<(EntityUid Map, int Level)> Levels(int stack)
     {
         var result = new List<(EntityUid, int)>();
-        var query = EntityQueryEnumerator<DHZLevelComponent>();
+        var query = AllEntityQuery<DHZLevelComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
             if (comp.Stack == stack)
@@ -294,10 +295,19 @@ public sealed partial class DHZLevelSystem : EntitySystem
         // Runtime references are derived from serialized keys and can be absent while maps are loading
         // or after topology changes. Resolve from the stack only when the fast runtime path is unavailable.
         if (string.IsNullOrWhiteSpace(sourceKey) || string.IsNullOrWhiteSpace(sourceLink))
+        {
+            // Unkeyed mapping stacks are ordered by height.
+            if (LevelMap(level.Stack, level.Level + direction) is { } byHeight)
+            {
+                adjacent = byHeight;
+                return true;
+            }
+
             return false;
+        }
 
         EntityUid? match = null;
-        var levels = EntityQueryEnumerator<DHZLevelComponent>();
+        var levels = AllEntityQuery<DHZLevelComponent>();
         while (levels.MoveNext(out var candidateMap, out var candidateLevel))
         {
             if (candidateMap == map || candidateLevel.Stack != level.Stack ||
@@ -337,8 +347,8 @@ public sealed partial class DHZLevelSystem : EntitySystem
     public int NewStack()
     {
         var max = 0;
-        var query = EntityQueryEnumerator<DHZLevelComponent>();
-        while (query.MoveNext(out var comp))
+        var query = AllEntityQuery<DHZLevelComponent>();
+        while (query.MoveNext(out _, out var comp))
         {
             max = Math.Max(max, comp.Stack);
         }

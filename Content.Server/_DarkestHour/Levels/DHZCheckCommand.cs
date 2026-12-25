@@ -56,7 +56,7 @@ public sealed partial class DHZCheckCommand : LocalizedEntityCommands
             }
 
             var grids = EntityManager.HasComponent<MapGridComponent>(levelMap) ? 1 : 0;
-            var gridQuery = EntityManager.EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+            var gridQuery = EntityManager.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
             while (gridQuery.MoveNext(out var gridUid, out _, out var gridXform))
             {
                 if (gridUid != levelMap && gridXform.MapUid == levelMap)
@@ -84,7 +84,7 @@ public sealed partial class DHZCheckCommand : LocalizedEntityCommands
         CheckMapLinks(levels, shell, ref errors, ref warnings);
         CheckRoofCoverage(here.Stack, levels, shell, ref warnings);
 
-        var ladderQuery = EntityManager.EntityQueryEnumerator<DHZLadderComponent, TransformComponent>();
+        var ladderQuery = EntityManager.AllEntityQueryEnumerator<DHZLadderComponent, TransformComponent>();
         while (ladderQuery.MoveNext(out var uid, out _, out var xform))
         {
             if (xform.MapUid == null || !_z.TryGetLevel(xform.MapUid, out var ladderLevel) ||
@@ -274,7 +274,7 @@ public sealed partial class DHZCheckCommand : LocalizedEntityCommands
         ref int warnings)
     {
         var gridsByMap = new Dictionary<EntityUid, List<(EntityUid Grid, MapGridComponent Component)>>();
-        var gridQuery = EntityManager.EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+        var gridQuery = EntityManager.AllEntityQueryEnumerator<MapGridComponent, TransformComponent>();
         while (gridQuery.MoveNext(out var gridUid, out var grid, out var xform))
         {
             if (xform.MapUid is not { } map ||

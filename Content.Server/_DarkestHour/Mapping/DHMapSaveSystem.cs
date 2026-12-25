@@ -271,7 +271,7 @@ public sealed partial class DHMapSaveSystem : EntitySystem
     private void SaveCarrierDecksBeside(EntityUid mapUid, ResPath primaryPath, IConsoleShell? shell)
     {
         var stem = Stem(primaryPath);
-        var query = EntityQueryEnumerator<DHCarrierDecksComponent, TransformComponent>();
+        var query = AllEntityQuery<DHCarrierDecksComponent, TransformComponent>();
         while (query.MoveNext(out var hull, out var decks, out var xform))
         {
             if (xform.MapUid != mapUid)
@@ -300,7 +300,7 @@ public sealed partial class DHMapSaveSystem : EntitySystem
         count = 0;
 
         // Prefer an explicit carrier deck grid when present on this level.
-        var decks = EntityQueryEnumerator<DHCarrierDeckComponent, TransformComponent>();
+        var decks = AllEntityQuery<DHCarrierDeckComponent, TransformComponent>();
         while (decks.MoveNext(out var uid, out _, out var xform))
         {
             if (xform.MapUid != levelMap || uid == levelMap)
@@ -313,7 +313,7 @@ public sealed partial class DHMapSaveSystem : EntitySystem
         if (grid != null)
             return true;
 
-        var query = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+        var query = AllEntityQuery<MapGridComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var xform))
         {
             if (xform.MapUid != levelMap || uid == levelMap)
