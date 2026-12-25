@@ -131,7 +131,7 @@ public sealed partial class DHZLadderSystem : EntitySystem
 
     public void RefreshStack(int stack)
     {
-        var ladders = EntityQueryEnumerator<DHZLadderComponent, TransformComponent>();
+        var ladders = AllEntityQuery<DHZLadderComponent, TransformComponent>();
         while (ladders.MoveNext(out var uid, out _, out var xform))
         {
             if (_z.TryGetLevel(xform.MapUid, out var level) && level.Stack == stack)
