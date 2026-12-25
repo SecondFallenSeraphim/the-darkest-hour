@@ -1,3 +1,4 @@
+using Content.Server.Atmos;
 using Content.Server.Atmos.Components;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -41,6 +42,9 @@ public partial class AtmosphereSystem
         SetMapGasMixture(uid, mixture, component, false);
         SetMapSpace(uid, space, component, false);
         RefreshAllGridMapAtmospheres(uid);
+
+        var ev = new MapAtmosphereChangedEvent(uid);
+        RaiseLocalEvent(uid, ref ev);
     }
 
     public void SetMapGasMixture(EntityUid uid, GasMixture mixture, MapAtmosphereComponent? component = null, bool updateTiles = true)

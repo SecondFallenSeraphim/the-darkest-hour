@@ -1,7 +1,11 @@
 using System.Numerics;
 using Content.Server._DarkestHour.Medical.Trauma;
+using Content.Server.Atmos;
+using Content.Server.Atmos.EntitySystems;
 using Content.Shared._DarkestHour.Levels;
 using Content.Shared.Actions;
+using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
@@ -86,6 +90,9 @@ public sealed partial class DHZTransitSystem : EntitySystem
         SubscribeLocalEvent<DHZGhostMoverComponent, MapInitEvent>(OnGhostMapInit);
         SubscribeLocalEvent<DHZGhostMoverComponent, DHGhostLevelUpActionEvent>(OnGhostUp);
         SubscribeLocalEvent<DHZGhostMoverComponent, DHGhostLevelDownActionEvent>(OnGhostDown);
+
+        SubscribeLocalEvent<GridInitializeEvent>(OnZGridAtmosInit);
+        SubscribeLocalEvent<MapComponent, MapAtmosphereChangedEvent>(OnMapAtmosphereChanged);
     }
 
     public override void Update(float frameTime)
@@ -726,6 +733,9 @@ public sealed partial class DHZTransitSystem : EntitySystem
         Dirty(map, gravity);
 
         CopyZMapBackdrop(ground, map, copyParallax: level > 0);
+        // The mapper may be standing on a companion whose air is already set, while ground is still vacuum.
+        if (anyLevelMap != ground)
+            InheritBreathableAtmosphere(anyLevelMap, map);
 
         var light = EnsureComp<MapLightComponent>(map);
         light.AmbientLightColor = level < 0
@@ -745,8 +755,7 @@ public sealed partial class DHZTransitSystem : EntitySystem
     /// </summary>
     public void CopyZMapBackdrop(EntityUid source, EntityUid target, bool copyParallax)
     {
-        if (TryComp<Content.Shared.Atmos.Components.MapAtmosphereComponent>(source, out var air))
-            _atmos.SetMapAtmosphere(target, air.Space, new Content.Shared.Atmos.GasMixture(air.Mixture));
+        CopyZMapAtmosphere(source, target);
 
         if (!copyParallax ||
             !TryComp<Content.Shared.Parallax.ParallaxComponent>(source, out var sourceParallax))
@@ -760,6 +769,177 @@ public sealed partial class DHZTransitSystem : EntitySystem
         var parallax = EnsureComp<Content.Shared.Parallax.ParallaxComponent>(target);
         parallax.Parallax = sourceParallax.Parallax;
         Dirty(target, parallax);
+    }
+
+    /// <summary>
+    /// Copy the source map's outside air onto a Z companion. Breathable surface air is applied even when it
+    /// lives on grid outside-mixture or empty tiles instead of <see cref="MapAtmosphereComponent"/>.
+    /// Space sources stay vacuum: empty tiles keep space gas and low pressure.
+    /// </summary>
+    private void CopyZMapAtmosphere(EntityUid source, EntityUid target)
+    {
+        if (!TryResolveOutsideAtmosphere(source, out var space, out var mixture))
+            return;
+
+        _atmos.SetMapAtmosphere(target, space, new GasMixture(mixture));
+    }
+
+    /// <summary>
+    /// Give a mapping Z map the surface atmosphere when that surface is breathable and the Z map is still vacuum.
+    /// Space Z maps are left alone.
+    /// </summary>
+    private void InheritBreathableAtmosphere(EntityUid source, EntityUid target)
+    {
+        if (source == target || MapHasBreathableAtmosphere(target))
+            return;
+
+        if (!TryResolveOutsideAtmosphere(source, out var space, out var mixture) || space)
+            return;
+
+        _atmos.SetMapAtmosphere(target, false, new GasMixture(mixture));
+    }
+
+    /// <summary>
+    /// After a Z stack map-inits, copy breathable ground air onto companions that are still vacuum.
+    /// Space stacks stay vacuum.
+    /// </summary>
+    public void InheritStackAtmosphere(int stack)
+    {
+        if (stack <= 0)
+            return;
+
+        var ground = _z.LevelMap(stack, 0);
+        if (ground is not { } groundMap)
+            return;
+
+        foreach (var (levelMap, level) in _z.Levels(stack))
+        {
+            if (level != 0)
+                InheritBreathableAtmosphere(groundMap, levelMap);
+        }
+    }
+
+    private void OnZGridAtmosInit(GridInitializeEvent ev)
+    {
+        if (Transform(ev.EntityUid).MapUid is { } map)
+            InheritStackAtmosphere(map);
+    }
+
+    private void OnMapAtmosphereChanged(Entity<MapComponent> ent, ref MapAtmosphereChangedEvent args)
+    {
+        if (!_z.TryGetLevel(ent.Owner, out var level) || level.Level != 0)
+            return;
+
+        if (!TryResolveOutsideAtmosphere(ent.Owner, out var space, out _) || space)
+            return;
+
+        foreach (var (levelMap, _) in _z.Levels(level.Stack))
+        {
+            if (levelMap != ent.Owner)
+                InheritBreathableAtmosphere(ent.Owner, levelMap);
+        }
+    }
+
+    private void InheritStackAtmosphere(EntityUid map)
+    {
+        if (!_z.TryGetLevel(map, out var level) || level.Level == 0)
+            return;
+
+        var ground = _z.LevelMap(level.Stack, 0);
+        if (ground is { } groundMap)
+            InheritBreathableAtmosphere(groundMap, map);
+    }
+
+    private bool MapHasBreathableAtmosphere(EntityUid map)
+    {
+        return TryComp<MapAtmosphereComponent>(map, out var air) &&
+               !air.Space &&
+               air.Mixture.Pressure > Atmospherics.WarningLowPressure;
+    }
+
+    /// <summary>
+    /// Outside air for a map: explicit non-space <see cref="MapAtmosphereComponent"/>, otherwise breathable
+    /// grid-outside or empty-tile air. Space maps resolve to space gas.
+    /// </summary>
+    private bool TryResolveOutsideAtmosphere(EntityUid source, out bool space, out GasMixture mixture)
+    {
+        space = true;
+        mixture = GasMixture.SpaceGas;
+
+        if (TryComp<MapAtmosphereComponent>(source, out var air) && !air.Space)
+        {
+            space = false;
+            mixture = air.Mixture;
+            return true;
+        }
+
+        // Space maps keep vacuum unless a grid already carries breathable outside air.
+        // Empty-tile sampling is only for maps with no MapAtmosphere, and only at inherit time.
+        if (TryGetBreathableGridOutside(source, out mixture))
+        {
+            space = false;
+            return true;
+        }
+
+        if (air == null && TrySampleBreathableEmptyTile(source, out mixture))
+        {
+            space = false;
+            return true;
+        }
+
+        if (TryComp(source, out air) && air.Space)
+        {
+            space = true;
+            mixture = air.Mixture;
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool TryGetBreathableGridOutside(EntityUid source, out GasMixture mixture)
+    {
+        mixture = GasMixture.SpaceGas;
+        var query = AllEntityQuery<DHGridMapAtmosphereComponent, TransformComponent>();
+        while (query.MoveNext(out _, out var outside, out var xform))
+        {
+            if (xform.MapUid != source || outside.Mixture is not { } gridAir)
+                continue;
+
+            if (gridAir.Pressure <= Atmospherics.WarningLowPressure)
+                continue;
+
+            mixture = gridAir;
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool TrySampleBreathableEmptyTile(EntityUid source, out GasMixture mixture)
+    {
+        mixture = GasMixture.SpaceGas;
+        var query = AllEntityQuery<MapGridComponent, TransformComponent>();
+        while (query.MoveNext(out var gridUid, out var grid, out var xform))
+        {
+            if (xform.MapUid != source)
+                continue;
+
+            foreach (var tile in _map.GetAllTiles(gridUid, grid))
+            {
+                if (!tile.Tile.IsEmpty)
+                    continue;
+
+                var sampled = _atmos.GetTileMixture(gridUid, source, tile.GridIndices, excite: false);
+                if (sampled == null || sampled.Pressure <= Atmospherics.WarningLowPressure)
+                    continue;
+
+                mixture = sampled;
+                return true;
+            }
+        }
+
+        return false;
     }
 
     #endregion

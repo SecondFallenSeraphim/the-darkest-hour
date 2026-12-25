@@ -671,6 +671,8 @@ public sealed partial class DHMapSaveSystem : EntitySystem
                 else if (_map.IsPaused(mapId))
                     _map.SetPaused(mapId, false);
             }
+
+            _transit.InheritStackAtmosphere(ent.Comp.Stack);
         }
         finally
         {
